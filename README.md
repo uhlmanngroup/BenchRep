@@ -33,7 +33,7 @@ Connect workflows by passing their manifest paths, or evaluate external embeddin
 ![BenchRep workflow chain](docs/assets/workflow-chain-light.svg#gh-light-mode-only)
 ![BenchRep workflow chain](docs/assets/workflow-chain-dark.svg#gh-dark-mode-only)
 
-<sub>*Dash-dot arrows mark optional connections. Wands mark configuration wizards.*</sub>
+<sub>*Dash-dot arrows mark optional connections. Wands mark configuration wizards. Prediction can skip the training manifest for certain supplied models.*</sub>
 
 ### Model families
 
