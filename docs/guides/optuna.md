@@ -1,42 +1,71 @@
 # Tune with Optuna
 
-<strong class="highlight">How can I automatically tune training hyperparameters to learn better representations?</strong> Here we use Optuna to tune a composite VAE on [MNIST](http://yann.lecun.com/exdb/mnist/), scoring each completed trial by how well its validation embeddings cluster by digit.
+<strong class="highlight">How can I tune training hyperparameters for better digit clustering?</strong> This example uses [Optuna](https://optuna.readthedocs.io/en/stable/) to tune a composite variational autoencoder (VAE) on [MNIST](http://yann.lecun.com/exdb/mnist/). Each "trial" trains one configuration. Trials that finish training export validation embeddings and receive a clustering score. During training, Optuna can stop a trial early based on its validation reconstruction error.
 
-Optuna selects hyperparameters, and BenchRep runs training, prediction, and evaluation for each trial. We apply the suggested settings through [Python config updates](configure-workflows/index.md#python-config-objects) and return the evaluation score to the study. A training callback also lets Optuna stop trials early based on validation reconstruction error.
-
-<strong class="highlight">Requirements.</strong> Install the Optuna extra which includes its dashboard:
-
-```bash
-python -m pip install "benchrep[optuna] @ git+https://github.com/uhlmanngroup/BenchRep.git"
-```
+[:material-script-text-outline: View script](https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/examples/usage/10_optuna_composite_vae.py){ .md-button }
+[:material-file-cog-outline: View configs](https://github.com/uhlmanngroup/BenchRep/tree/main/src/benchrep/examples/configs/10_optuna_composite_vae){ .md-button }
+{: .br-tutorial-resources }
 
 ## Run the example
 
-From the directory where you want to keep your data and outputs, run:
+The `optuna` extra installs Optuna, its Lightning pruning callback, and its dashboard. From the directory where you want to keep the data and outputs, run:
 
 ```bash
+python -m pip install "benchrep[optuna] @ git+https://github.com/uhlmanngroup/BenchRep.git"
 python -m benchrep.examples.usage.10_optuna_composite_vae
 ```
 
-The example attempts 10 trials and writes to `outputs/optuna_composite_vae/<timestamp>/`. Open <http://127.0.0.1:8080> to follow the study in the live dashboard.
+The first run downloads MNIST to `data/mnist/`. Allow some time for the study: the script attempts 10 trials in sequence, each with up to 10 training epochs. Trials that finish training also run prediction and evaluation. The script writes results to `outputs/optuna_composite_vae/<timestamp>/`. Open <http://127.0.0.1:8080> to follow progress while the study runs.
 
-!!! info "Trial 0 fails deliberately"
-    The example gives trial 0 incompatible datamodule settings to demonstrate error capture. It records the failure and proceeds to the next trial. 
+!!! note "Trial 0 fails deliberately"
+    To demonstrate error handling, the example sets `num_workers: 0` and `persistent_workers: true` for trial 0. This triggers a validation error before training starts:
 
-The [:material-script-text-outline: full script](https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/examples/usage/10_optuna_composite_vae.py) contains the complete implementation. The snippets below explain the key logic.
+    ```text
+    1 validation error for TrainingConfig
+    datamodule
+      Value error, `datamodule.persistent_workers=True` requires `datamodule.num_workers` to be greater than zero.
+    ```
 
-## Define the search space
+    The script catches and records the error, and Optuna continues with trial 1.
 
-An Optuna **study** contains a set of **trials**. Each trial requests hyperparameter values, runs the workflows, and returns a scalar objective. The supplied model combines an [MLP encoder][benchrep.architecture.encoders.mlp.MLPEncoder], a [Gaussian variational head][benchrep.architecture.heads.variational.GaussianVariationalHead], and an [MLP decoder][benchrep.architecture.decoders.mlp.MLPDecoder].
+## Configure the study
+
+An Optuna **study** runs a sequence of **trials**. The sampler suggests hyperparameters, the pruner decides whether to stop training early, and the objective returns a score for each completed trial. The script keeps the study history in `optuna.db` so the dashboard can read it during and after the run.
+
+```python
+storage = f"sqlite:///{(OUTPUT_DIR / 'optuna.db').resolve()}"
+study = optuna.create_study(
+    direction="minimize",
+    sampler=optuna.samplers.TPESampler(seed=SEED),
+    pruner=optuna.pruners.MedianPruner(
+        n_startup_trials=5,
+        n_warmup_steps=5,
+    ),
+    storage=storage,
+)
+```
+
+The pruner sees validation reconstruction MSE during training and treats lower values as better. The objective returns negative adjusted mutual information (AMI) after evaluation. Minimizing that value ranks completed trials by highest AMI.
+
+The pruner first needs at least 5 completed trials to build a reference and gives each trial a 5-epoch warmup. It compares the current trial’s best validation MSE so far with the median validation MSE reported by previously completed trials at the same epoch. See the [median pruner reference](https://optuna.readthedocs.io/en/stable/reference/generated/optuna.pruners.MedianPruner.html).
+
+!!! tip "Let the sampler use previous trial results"
+    The TPE sampler starts with random suggestions and uses previous trial results to guide later suggestions. Its default 10 startup trials keep this example in the random phase. For an adaptive search, increase `N_TRIALS` or lower the sampler's `n_startup_trials`. The sampler and pruner have separate startup settings. See the [TPE reference](https://optuna.readthedocs.io/en/stable/reference/samplers/generated/optuna.samplers.TPESampler.html).
+
+## Follow one trial
+
+The following excerpts follow `run_trial()` from the sampler's suggestions through training, prediction, and evaluation. See [Run your first workflow chain](first-workflow-chain.md#how-the-workflows-connect) for the basic manifest handoffs.
+
+### Sample and apply hyperparameters
+
+The composite VAE uses an [MLP encoder][benchrep.architecture.encoders.mlp.MLPEncoder], a [Gaussian variational head][benchrep.architecture.heads.variational.GaussianVariationalHead], and an [MLP decoder][benchrep.architecture.decoders.mlp.MLPDecoder]. Each trial samples four settings:
 
 | Hyperparameter | Search space | What changes |
-|---|---|---|
+| --- | --- | --- |
 | Learning rate | `1e-5` to `1e-2`, logarithmic | Adam learning rate |
-| Beta | `1e-4` to `1.0`, logarithmic | KL-divergence loss weight |
-| Latent dimension | `8`, `16`, `32`, `64` | Variational head output and decoder input |
+| Beta | `1e-4` to `1.0`, logarithmic | Weight of the KL divergence term |
+| Latent dimension | `8`, `16`, `32`, `64` | Variational head's latent dimension and decoder input dimension |
 | Hidden width | `64`, `128`, `256` | Encoder and decoder hidden-layer widths |
-
-Inside `run_trial()`, the `suggest_*` calls define these ranges and obtain values from the study’s sampler:
 
 ```python
 learning_rate = trial.suggest_float("learning_rate", 1e-5, 1e-2, log=True)
@@ -45,27 +74,32 @@ latent_dim = trial.suggest_categorical("latent_dim", [8, 16, 32, 64])
 hidden_width = trial.suggest_categorical("hidden_width", [64, 128, 256])
 ```
 
-The script applies those values with [`update_config()`][benchrep.update_config], which returns a validated copy of the base config. Its required `TrainingConfigContext` describes runtime component overrides; both flags are false here because the model and datamodule are built from configuration. See [Python config objects](configure-workflows/index.md#python-config-objects). For this composite VAE, update the variational head’s latent dimension and the decoder’s input dimension together so they match.
+[`update_config()`][benchrep.update_config] returns a new training config with the sampled values applied and the resulting config validated. The head's latent dimension and the decoder's input dimension change together. Setting `run.output_root` gives the trial its own directory. Both flags in `TrainingConfigContext` are false because BenchRep builds the model and datamodule from config. See [Python config objects](configure-workflows/index.md#python-config-objects).
 
 ```python
-from benchrep import TrainingConfigContext
+from benchrep import TrainingConfigContext, update_config
 
 CONFIG_CONTEXT = TrainingConfigContext(external_model=False, external_datamodule=False)
 components = "composite_model_components"
-config = update_config(BASE_CONFIG, {
-    "run.output_root": OUTPUT_DIR / f"trial_{trial.number:04d}",
-    "optimizer.params.lr": learning_rate,
-    "losses.regularization.0.weight": beta,
-    f"{components}.image_encoder.params.hidden_dims": [hidden_width],
-    f"{components}.image_decoder.params.hidden_dims": [hidden_width],
-    f"{components}.variational_head.params.latent_dim": latent_dim,
-    f"{components}.image_decoder.params.input_dim": latent_dim,
-}, context=CONFIG_CONTEXT)
+
+config = update_config(
+    BASE_CONFIG,
+    {
+        "run.output_root": OUTPUT_DIR / f"trial_{trial.number:04d}",
+        "optimizer.params.lr": learning_rate,
+        "losses.regularization.0.weight": beta,
+        f"{components}.image_encoder.params.hidden_dims": [hidden_width],
+        f"{components}.image_decoder.params.hidden_dims": [hidden_width],
+        f"{components}.variational_head.params.latent_dim": latent_dim,
+        f"{components}.image_decoder.params.input_dim": latent_dim,
+    },
+    context=CONFIG_CONTEXT,
+)
 ```
 
-## Prune during training
+### Train and prune
 
-Pass Optuna’s Lightning callback through the training entrypoint’s `runtime_callbacks` argument:
+Pass the pruning callback through `runtime_callbacks`. The callback is created in Python because it needs the current `trial`.
 
 ```python
 training_result = train_composite(
@@ -78,16 +112,11 @@ training_result = train_composite(
 )
 ```
 
-??? info "Runtime and configured callbacks"
-    `runtime_callbacks` accepts callback instances created in Python, such as this pruning callback bound to the current Optuna trial. These are added alongside callbacks configured through `additional_callbacks`, `checkpointing`, and `early_stopping`. See [Callbacks and checkpoints](../concepts/training/callbacks.md) for details.
+After each validation epoch during training, the callback reports reconstruction MSE and raises `TrialPruned` if the pruner stops the trial. This ends the trial before prediction and evaluation. For trials that finish training, the training YAML also selects the best checkpoint by validation reconstruction MSE. This keeps checkpoint selection on the same metric as beta changes the weight of the KL term. See [Callbacks and checkpoints](../concepts/training/callbacks.md) and the [Lightning pruning callback reference](https://optuna-integration.readthedocs.io/en/stable/reference/generated/optuna_integration.PyTorchLightningPruningCallback.html).
 
-At each validation epoch, the callback reports reconstruction MSE to Optuna and raises `TrialPruned` if the study’s pruner decides to stop the trial. See the [Lightning callback reference](https://optuna-integration.readthedocs.io/en/stable/reference/generated/optuna_integration.PyTorchLightningPruningCallback.html).
+### Score the validation embeddings
 
-In this training YAML checkpoints are also selected based on validation reconstruction MSE. This is to keep checkpoint selection consistent while beta, affecting KL loss, varies across trials.
-
-## Evaluate on the validation split
-
-Since training-time pruning uses the validation split, we reuse that split for prediction so the final clustering objective assesses the same samples. We pass [`training_result.datamodule.val_dataset`][benchrep.architecture.data.datamodule.BenchRepDataModule] to a new datamodule supplied through [`PredictionOverrides`][benchrep.PredictionOverrides], preserving the subset’s transforms and bypassing the prediction config’s dataset and transform settings. See [External models and datamodules](../concepts/extensibility/runtime-implementations.md) for the implementation contracts.
+The prediction YAML selects the best checkpoint and exports its latent means (`z_mu`) to AnnData. To score the trial on the same validation subset used during training, pass `training_result.datamodule.val_dataset` as the prediction dataset. The runtime datamodule retains that subset and its transforms. See [External models and datamodules](../concepts/extensibility/runtime-implementations.md) for the runtime override contract. The training manifest identifies the checkpoint, and the prediction manifest supplies the exported AnnData to evaluation.
 
 ```python
 validation_dataset = training_result.datamodule.val_dataset
@@ -105,11 +134,16 @@ prediction_result = predict_composite(
         ),
     ),
 )
+
+evaluation_result = evaluate(
+    config=example_config_path(EXAMPLE, stage="evaluation"),
+    overrides=EvaluationOverrides(
+        prediction_manifest_path=prediction_result.manifest_path,
+    ),
+)
 ```
 
-The prediction YAML exports the latent means (`z_mu`). Evaluation runs k-means with 10 clusters on those embeddings and computes AMI against the digit labels. The test split remains available for evaluating the selected configuration afterward.
-
-Following evaluation, the trial extracts its score using the path shown in `metrics.json`:
+Evaluation runs k-means with 10 clusters, with AMI measuring how closely the clustering agrees with the ground truth. Use the keys from `metrics.json` to retrieve the score:
 
 ```python
 ami = float(evaluation_result.get_metric(
@@ -121,58 +155,50 @@ if not math.isfinite(ami):
 return -ami
 ```
 
-The study minimizes negative AMI, so the best completed trial has the highest AMI. Pruning compares reconstruction errors separately. This favors trials that retain reconstruction ability, but introduces a tradeoff: a trial pruned for poor reconstruction could have produced useful clusters.
+With this setup, pruning saves time by stopping trials with poor reconstruction, though some of those trials might have produced useful clusters.
 
-## Configure the study
+## Run and record trials
 
-The script creates persistent storage, chooses a sampler and pruner, and then runs the objective repeatedly:
+You can pass `run_trial()` directly to `study.optimize()`. This example wraps it in `objective()` to record exceptions for `trials.csv` outside the workflow code. The wrapper saves the intended output directory before calling `run_trial()` and records the exception type and message as trial attributes if it fails.
+
+Trial 0 deliberately triggers a `pydantic.ValidationError`. The wrapper re-raises the error so Optuna marks the trial as failed. `catch=(ValidationError,)` would suffice for this case. The example uses `catch=(Exception,)` so the study continues after other trial errors too. The wrapper passes `TrialPruned` through separately so Optuna records the trial as pruned.
 
 ```python
-study = optuna.create_study(
-    direction="minimize",
-    sampler=optuna.samplers.TPESampler(seed=SEED),
-    pruner=optuna.pruners.MedianPruner(
-        n_startup_trials=5,
-        n_warmup_steps=5,
-    ),
-    storage=storage,
+study.optimize(
+    objective,
+    n_trials=N_TRIALS,
+    gc_after_trial=True,
+    catch=(Exception,),
+    callbacks=[save_trials_csv],
+    n_jobs=1,
 )
 ```
 
-These settings allow pruning after 5 completed trials, starting at epoch index 5 of each subsequent trial. See Optuna’s [median pruner reference](https://optuna.readthedocs.io/en/stable/reference/generated/optuna.pruners.MedianPruner.html) for details.
+The CSV callback updates `trials.csv` after each trial, and the script writes it again on exit. When adapting the example, remove the deliberate failure and narrow `catch` to the exceptions you expect.
 
-!!! tip "A longer study for adaptive sampling"
-    TPE starts with random sampling, then uses trial results to guide suggestions. We use 10 trials to keep the example fast, but TPE’s default `n_startup_trials=10` keeps them all in the random phase. Increase `N_TRIALS` or lower the sampler’s `n_startup_trials` to enable adaptive sampling. Sampler and pruner startup settings are independent. See the [TPE reference](https://optuna.readthedocs.io/en/stable/reference/samplers/generated/optuna.samplers.TPESampler.html).
+??? warning "Parallel trials"
+    Keep `n_jobs=1` in each process. Optuna uses threads for higher values, and **concurrent BenchRep workflows require separate processes**. Have each worker load the same named study from shared storage, such as `JournalStorage` on one machine or PostgreSQL across machines. Use a common output root with a distinct directory per trial, assign CPUs or GPUs to each worker, and divide the trial budget among workers. Keep the dashboard and CSV export in one process. See Optuna's [parallel optimization guide](https://optuna.readthedocs.io/en/stable/tutorial/10_key_features/004_distributed.html) and PyTorch's [multiprocessing guidance](https://docs.pytorch.org/docs/stable/notes/multiprocessing.html) for GPU process startup.
 
-## Handle failed trials
+## Inspect the outputs
 
-Trial 0 deliberately sets incompatible `num_workers` and `persistent_workers` values. The objective wrapper records the exception type and message through `trial.set_user_attr()`, then re-raises it. With `catch=(Exception,)`, Optuna marks the trial as `FAIL` and continues. 
+Open `outputs/optuna_composite_vae/<timestamp>/`. A completed trial has a separate run directory for each BenchRep workflow.
 
-The wrapper handles `TrialPruned` separately to avoid recording expected pruning as an error. For your own studies, you can narrow `catch` to the errors you expect (e.g. `ValidationError` would have sufficed in this example). Remove the deliberate failure when running an actual search.
+```text
+<timestamp>/
+├── optuna.db
+├── trials.csv
+└── trial_0001/             # Representative completed trial
+    ├── training/<run_id>/
+    ├── prediction/<run_id>/
+    └── evaluation/<run_id>/
+```
 
-## Inspect the results
+`optuna.db` stores the study history, including per-epoch MSE for the dashboard. `trials.csv` lists trial states, sampled parameters, timings, output directories, and captured errors. Filter to `COMPLETE` trials when comparing the `value` column. Those values are negative AMI. A pruned trial can have its last reported MSE in that column, and a failed trial may have no output directory. The script prints the best completed trial's AMI with its original sign.
 
-The dashboard updates while the study runs. It includes objective values, sampled parameters, parameter importance, intermediate reconstruction errors, and trial states. 
-
-| Output | Contents |
-|---|---|
-| `trials.csv` | Trial numbers, states, objective values, parameters, timings, and user attributes |
-| `optuna.db` | Persistent study history, including intermediate values for the dashboard |
-| `trial_XXXX/` | BenchRep workflow outputs and provenance for that trial |
-
-The CSV updates after each trial and on exit, recording output paths and captured errors. Its `value` column contains negative AMI for completed trials and the last reported MSE for pruned trials. Failed trials may have no output directory.
-
-The live dashboard stops when the script exits. To inspect the saved study later:
+To inspect the saved study after the live dashboard stops, pass its SQLite database to the [Optuna Dashboard CLI](https://optuna-dashboard.readthedocs.io/en/latest/getting-started.html):
 
 ```bash
 optuna-dashboard "sqlite:///outputs/optuna_composite_vae/<timestamp>/optuna.db"
 ```
 
-See the [dashboard documentation](https://optuna-dashboard.readthedocs.io/en/latest/getting-started.html) for more information.
-
-???+ warning "Parallel trials"
-    Keep `n_jobs=1`: Optuna uses threads for higher values, while BenchRep requires separate processes for concurrent trials.
-
-    Create a named study shared by all workers, each running `study.optimize(..., n_jobs=1)`. Replace SQLite with `JournalStorage` and `JournalFileBackend` on one machine, or PostgreSQL/MySQL across machines. See Optuna’s [multiprocessing guide](https://optuna.readthedocs.io/en/stable/tutorial/10_key_features/004_distributed.html#multi-process-optimization) and [SQLite guidance](https://optuna.readthedocs.io/en/stable/faq.html#how-can-i-solve-the-error-that-occurs-when-performing-parallel-optimization-with-sqlite3).
-
-    Use a shared output root, separate trial directories, and explicit CPU/GPU allocations. Keep dashboard and CSV export in one coordinating process. For GPU workers, use `spawn` as described in [PyTorch’s guidance](https://docs.pytorch.org/docs/stable/notes/multiprocessing.html). Trial counts apply per worker, so divide the total accordingly.
+To trace a trial's score back to its embeddings, config, and checkpoint, start with its evaluation manifest. See [Trace an evaluation result](trace-an-evaluation-result.md).
