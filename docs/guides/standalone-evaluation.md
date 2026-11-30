@@ -23,10 +23,10 @@ python -m pip install "benchrep[scverse,xgboost] @ git+https://github.com/uhlman
 python -m benchrep.examples.usage.09_standalone_evaluation_workflow
 ```
 
-The example reads packaged inputs without training a model or downloading MNIST. It prints the input shapes and annotations, then the evaluation status, output directory, and manifest path.
+The example reads packaged inputs without training a model or downloading MNIST. It prints the input shapes and annotations then the usual output information.
 
 ???+ warning "Runtime and resource requirements"
-    The YAML runs multiple probes with five-fold cross-validation, including a nested search for the acquisition-batch target. Several estimators use `n_jobs: -1` to use all available CPU cores. To shorten the run, copy the YAML and trim the `selected` lists for the digit-label and stroke-width probes. For a quicker check of the other analyses, set `metrics.predictability.enabled: false`. Pass the edited YAML as `config` in the Python call below.
+    The YAML runs multiple probes with five-fold cross-validation, with a nested search for the acquisition-batch logistic regression. Several estimators use `n_jobs: -1`. To shorten the run, trim the `selected` lists for the probes in the config. For a quicker check of the other analyses, set `metrics.predictability.enabled: false` and pass the edited config as shown in [Configure workflows](configure-workflows/index.md).
 
 ## Supply artifacts directly
 
@@ -64,7 +64,7 @@ source:
   reconstructions_path: outputs/external/reconstruction_bundle
 ```
 
-With this config, BenchRep selects default analyses for the inputs you supply. If you adapt the example YAML, also disable any explicitly enabled analysis or export that requires an input you omit. The two pipelines process their observations independently. See [Inputs and evaluation pipelines](../concepts/evaluation/inputs.md).
+The embedding and reconstruction pipelines run independently, so you can supply either input on its own or both together. BenchRep selects default analyses for the inputs you supply. If you omit an input when adapting the example YAML, disable any analyses or exports that were explicitly enabled and that require that input. See [Inputs and evaluation pipelines](../concepts/evaluation/inputs.md).
 
 #### Prepare an AnnData file
 
@@ -78,6 +78,7 @@ adata = package_matrix_as_anndata(
     sample_ids=sample_ids,
     labels=labels,
     label_key="label",
+    metadata=None,
 )
 write_h5ad(adata, "outputs/external/embeddings.h5ad")
 ```
@@ -86,7 +87,16 @@ This puts the sample IDs in `adata.obs.index` and the labels in `adata.obs["labe
 
 #### Prepare a reconstruction bundle
 
-Save aligned inputs and reconstructions as tensors or NumPy arrays of shape `(B, H, W)` or `(B, C, H, W)`, with identical shapes and sample and channel order. Save the image annotations alongside them, with one value per image in each field.
+Put the following files in one directory and write each with `torch.save`, including when the images are NumPy arrays.
+
+| File | Required | Contents |
+| --- | --- | --- |
+| `input.pt` | Yes | Original images as a PyTorch tensor or NumPy array. |
+| `reconstruction.pt` | Yes | Reconstructed images in the same sample and channel order as `input.pt`. |
+| `obs.pt` | Yes | A dictionary mapping annotation names, such as `label` or `sample_id`, to lists with one value per image pair. |
+| `reconstruction_export_metadata.pt` | No | BenchRep’s prediction workflow writes this file. To name channels in your own bundle, save a dictionary with a `channel_names` list in channel order. |
+
+Both image arrays must have the same shape, either `(B, H, W)` or `(B, C, H, W)`. In `obs.pt`, the value at index `i` in each field describes the pair `inputs[i]` and `reconstructions[i]`. If you have no annotations, use `{"sample_id": list(range(len(inputs)))}`.
 
 ```python
 from pathlib import Path
@@ -100,7 +110,7 @@ torch.save(reconstructions, bundle / "reconstruction.pt")
 torch.save({"label": labels}, bundle / "obs.pt")
 ```
 
-Here, `labels` follows the order of the saved image pairs. Use the bundle's annotation names when configuring grid stratification. For optional channel names and the full bundle format, see [Reconstruction evaluation](../concepts/evaluation/reconstructions.md#supply-aligned-images).
+To stratify the reconstruction grid by label, set `plots.params.reconstruction_grid.stratify_by` to `label`, the field name used in `obs.pt`. If your bundle has no labels, remove `stratify_by` when adapting the example YAML. See [Reconstruction evaluation](../concepts/evaluation/reconstructions.md#supply-aligned-images) for the full bundle format.
 
 ## Analyze the embeddings
 
@@ -110,36 +120,61 @@ Most analyses use `adata.X`. In this YAML, UMAP and Leiden explicitly use `X`, w
 
 ### Probe digit identity, stroke width, and acquisition batch
 
-A predictability probe fits a supervised estimator on the saved embeddings. Each key under `metrics.predictability.targets` names a column in `adata.obs`. For the digit and stroke-width targets, `cv.group_key: acquisition_batch` holds out entire batches when testing whether the embeddings retain those properties. The batch probe tests whether the embeddings carry information about the simulated acquisition conditions.
+Configure predictability one target at a time under `metrics.predictability.targets`. Each key names a column in `adata.obs` that the probes try to predict from the saved embeddings. All three targets include a dummy baseline that predicts without using the embeddings.
 
-| Target | Task and score | Five-fold split |
-| --- | --- | --- |
-| `digit_label` | Classification, balanced accuracy | `stratified_group_kfold` keeps batches together while aiming to balance digit labels across folds |
-| `mean_stroke_width` | Regression, R² | `group_kfold` keeps batches together |
-| `acquisition_batch` | Classification, balanced accuracy | `stratified_kfold` distributes examples of each batch across folds |
+| Target | Task and score | Five-fold split | Probes                                                                  |
+| --- | --- | --- |-------------------------------------------------------------------------|
+| `digit_label` | Classification, balanced accuracy | `stratified_group_kfold` holds out entire acquisition batches while aiming for similar digit proportions across folds. | Dummy, logistic regression, k-nearest neighbors, random forest, RBF-SVM |
+| `mean_stroke_width` | Regression, R² | `group_kfold` holds out entire acquisition batches. | Dummy, regression counterparts of the digit probes, plus XGBoost        |
+| `acquisition_batch` | Classification, balanced accuracy | `stratified_kfold` distributes examples from each batch across folds. | Dummy and logistic regression                                           |
 
-Each target compares its fitted probes with a dummy baseline. The digit target uses logistic regression, k-nearest neighbors, random forest, and RBF-SVM. The stroke-width target uses their regression counterparts and adds XGBoost.
-
-The acquisition-batch target searches over logistic regression's `C`. These fields come from `metrics.predictability.targets.acquisition_batch`.
+The first two targets use `cv.group_key: acquisition_batch` to test whether digit identity and stroke width are predictable on unseen batches. The batch target asks whether batch identity itself is predictable. Its configuration also shows how a baseline and a tuned probe can share the same splits and scoring:
 
 ```yaml
-tuning:
-  enabled: true
-  inner_cv:
-    n_splits: 3
-params:
-  linear:
-    model: logistic_regression
-    C: [0.1, 1.0, 10.0]
+metrics:
+  predictability:
+    enabled: true
+    targets:
+      acquisition_batch:
+        selected: [dummy, linear]
+        task: classification
+        cv:
+          method: stratified_kfold
+          n_splits: 5
+          scoring: balanced_accuracy
+        tuning:
+          enabled: true
+          inner_cv:
+            n_splits: 3
+        params:
+          dummy:
+            strategy: most_frequent
+          linear:
+            model: logistic_regression
+            C: [0.1, 1.0, 10.0]
+        overwrite: false
 ```
 
-For each outer fold, the three-fold inner search chooses `C` using the outer training partition. The selected estimator is scored on that fold's held-out observations. To turn off the search, set `tuning.enabled: false` for this target and give `params.linear.C` a scalar value such as `1.0`. See [Predictability probes](../concepts/evaluation/predictability.md) for split strategies and tuning options.
+At the target level, `selected` names the probes to run, `task` sets classification or regression, and `cv` sets the splits and scoring shared by those probes. `overwrite: false` protects existing results for this target in `adata.uns["benchrep"]["metrics"]["predictability"]`.
+
+Under `params`, each probe in `selected` has its own settings. Here, `params.dummy.strategy` makes the baseline predict the most frequent batch in each training fold, and `params.linear.model` selects logistic regression.
+
+With `tuning.enabled: true`, BenchRep uses lists under tunable probe settings as search candidates and keeps scalar settings fixed. For each outer fold, a three-fold search within its training data picks `C`. The resulting logistic regression is then scored on the outer fold’s held-out data. To use a fixed `C`, disable tuning and set `params.linear.C` to a scalar such as `1.0`.
+
+Use `inspect_registry("predictability_probe")` to list probe names. For the settings each probe accepts, see the [evaluation schema reference](../reference/schemas/evaluation.md). For split strategies and tuning options, see [Predictability probes](../concepts/evaluation/predictability.md).
 
 ## Measure and visualize reconstruction error
 
-The bundle contains selected input–reconstruction pairs with two channels, morphology and skeleton. The example computes MAE, MSE, RMSE, and maximum absolute error on **all pairs in the bundle**. It sets `metrics.reconstruction.reduction: both` to report global and per-channel values.
+The bundle contains paired inputs and reconstructions with two channels, morphology and skeleton. The evaluation config uses three sections to score the pairs, export individual images, and build comparison grids.
 
-For visual inspection, `reconstruction.export_tiffs: true` writes the first 12 pairs and their error maps, as set by `reconstruction.n_examples`. The grid settings sample one saved pair per digit and plot each channel separately.
+!!! note "Image exports require a reconstruction bundle" 
+    Evaluation requires a complete reconstruction bundle (`input.pt`, `reconstruction.pt`, and `obs.pt`) to export images. For models that produce embeddings without reconstructions, embedding evaluation still works independently. Evaluation does not currently export input images on their own.
+
+Under `metrics.reconstruction`, the example computes MAE, MSE, RMSE, and maximum absolute error over **all pairs in the bundle**. With `reduction: both`, BenchRep reports each metric across both channels together and for each channel separately.
+
+The top-level `reconstruction` section controls TIFF exports and error map generation. With `export_tiffs: true` and `n_examples: 12`, BenchRep exports the inputs, reconstructions, and error maps for the first 12 pairs as separate images. The `error_maps.kinds` setting selects the types of error maps used by both the TIFFs and the comparison grids.
+
+Under `plots.params.reconstruction_grid`, the example samples one saved pair per digit and plots each channel separately, alongside its error maps.
 
 ```yaml
 plots:
@@ -151,24 +186,69 @@ plots:
       channel_selection: all
 ```
 
-Both exports use the error-map kinds selected under `reconstruction.error_maps.kinds`. The example saves both embedding figures and reconstruction grids in PNG, PDF, and SVG. See [Figures and visualization](../concepts/evaluation/figures.md) for selection and coloring options.
+The example saves the reconstruction grids and embedding figures in PNG, PDF, and SVG. See [Figures and visualization](../concepts/evaluation/figures.md) for selection and coloring options.
 
 ## Inspect the outputs
 
-Open the output directory printed by the script.
+Open the output directory printed by the script. The tree shows the layout of this run with representative filenames. The figures shown as PNGs below were also saved as PDF and SVG.
 
-| Location | Contents |
+```text
+./
+├── artifacts/
+│   ├── anndata/
+│   │   └── evaluated_anndata.h5ad
+│   └── reconstructions/
+│       ├── inputs/
+│       │   └── input_example_0000_test_01933.tif
+│       ├── predictions/
+│       │   └── prediction_example_0000_test_01933.tif
+│       └── error_maps/
+│           └── absolute/
+│               └── error_map_absolute_example_0000_test_01933.tif
+├── figures/
+│   ├── anndata/
+│   │   ├── reductions/
+│   │   │   ├── colored_by/digit_label/X_umap.png
+│   │   │   └── uncolored/X_umap.png
+│   │   └── diagnostics/
+│   │       ├── pca/X_pca_cumulative_variance.png
+│   │       └── clustering/kmeans/cluster_sizes.png
+│   └── reconstructions/
+│       └── reconstruction_grid_channel_0000_page_001.png
+└── records/
+    ├── configs/
+    │   ├── original_config.yaml
+    │   └── resolved_config.yaml
+    ├── logs/
+    │   ├── benchrep.run.log
+    │   └── stderr.log
+    ├── metadata/
+    │   ├── evaluation_manifest.yaml
+    │   └── evaluation_runtime_environment.yaml
+    └── metrics/
+        └── metrics.json
+```
+
+Use `evaluated_anndata.h5ad` to work with the added reductions, cluster assignments, and embedding analysis results in Python. For individual images, match the input, reconstruction, and error-map TIFFs by their shared suffix, such as `example_0000_test_01933`. Reconstruction grids are named by channel and page.
+
+If an expected output is missing, check `evaluation_result.status_report.status` and look for issues in `evaluation_manifest.yaml`. The manifest records the input and output paths and lists the AnnData keys where evaluation results are stored. Independent analyses can still produce results after a recoverable failure.
+
+### Find a metric
+
+`records/metrics/metrics.json` groups results by analysis. These paths show where to find representative results from this run. Each dot separates one JSON key from the next.
+
+| Result | Key path in `metrics.json` |
 | --- | --- |
-| `records/metrics/metrics.json` | Consolidated metrics and probe results |
-| `artifacts/anndata/evaluated_anndata.h5ad` | AnnData with the added reductions, cluster assignments, and metrics |
-| `figures/anndata/` | Embedding projections, PCA diagnostics, and clustering figures |
-| `figures/reconstructions/` | Input–reconstruction grids with error maps |
-| `artifacts/reconstructions/` | TIFFs of selected inputs, reconstructions, and error maps |
-| `records/metadata/evaluation_manifest.yaml` | Input paths, run status, and output locations |
+| K-means silhouette score | `clustering.internal.kmeans.metrics.silhouette.value` |
+| K-means adjusted Rand index against digit labels | `clustering.external.kmeans.metrics.adjusted_rand_index.value` |
+| Mean of each embedding dimension | `embedding.metrics.mean.values` |
+| Digit-label linear probe scores | `predictability.digit_label.probes.linear` |
+| Global reconstruction MAE | `reconstruction.metrics.global.mae.value` |
+| Reconstruction MAE for the morphology channel | `reconstruction.metrics.per_channel.morphology.mae.value` |
 
-Check `evaluation_result.status_report.status` and the issues recorded in the manifest when an expected result is missing. Independent analyses can still produce results after a recoverable failure.
+The probe entry contains `fold_scores`, `mean_score`, and `std_score`. For a tuned probe, it also records the selected parameters in `best_params_by_fold`.
 
-To retrieve the digit-label linear probe's mean balanced accuracy from Python, use [`get_metric()`][benchrep.workflows.evaluate.EvaluationWorkflowResult.get_metric] with the same nesting as `metrics.json`.
+To retrieve the digit-label linear probe’s mean balanced accuracy from Python, pass the same keys in order to [`get_metric()`][benchrep.workflows.evaluate.EvaluationWorkflowResult.get_metric]:
 
 ```python
 score = evaluation_result.get_metric(
@@ -176,5 +256,7 @@ score = evaluation_result.get_metric(
 )
 print(f"Linear-probe balanced accuracy: {score:.1%}")
 ```
+
+This run prints `Linear-probe balanced accuracy: 93.6%`.
 
 For more on reading the run records, see [Trace an evaluation result](trace-an-evaluation-result.md).
