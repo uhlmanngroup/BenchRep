@@ -1,49 +1,84 @@
 # Configuration semantics
 
-A configuration describes an experiment: which components to use, how to connect them, and how to run and evaluate them. BenchRep checks that description and derives the settings needed for execution. Understanding that distinction helps explain why a valid YAML file is not necessarily a valid experiment.
+A workflow begins with an **authored configuration** for a training, prediction, or evaluation run. BenchRep combines the supplied settings with any section replacements, then uses the workflow’s Pydantic schema to apply defaults and validate the result. This produces the **effective configuration**. **Workflow-specific resolvers** then check broader compatibility and determine run-dependent values. The resulting **run specification** guides component construction and workflow execution.
 
-## One configuration, several ways to author it
+<figure style="width: 720px; max-width: 100%; margin-inline: auto;">
+  <a class="br-image-light" href="../../assets/concepts/configuration/config-progression-light.svg">
+    <img src="../../assets/concepts/configuration/config-progression-light.svg"
+         style="width: 100%; height: auto;"
+         alt="Authored YAML or Python configuration passes through composition, Pydantic validation, and resolution to produce a run specification and saved resolved configuration.">
+  </a>
+  <a class="br-image-dark" href="../../assets/concepts/configuration/config-progression-dark.svg">
+    <img src="../../assets/concepts/configuration/config-progression-dark.svg"
+         style="width: 100%; height: auto;"
+         alt="Authored YAML or Python configuration passes through composition, Pydantic validation, and resolution to produce a run specification and saved resolved configuration.">
+  </a>
+  <figcaption style="width: 100%; max-width: none; margin-inline: auto; box-sizing: border-box;">
+  Authored settings and optional section replacements become a validated effective configuration. Resolution returns a run specification whose resolved configuration the workflow serializes as YAML.
+  </figcaption>
+</figure>
 
-Workflow entrypoints accept a YAML path or the matching Python config object through `config`. Editing a file, building a config in Python, and using the wizard are ways to author that input; they do not create different kinds of workflows.
+## YAML, Python, or a little help from the wizard
 
-Each stage has its own schema: [`TrainingConfig`][benchrep.assembly.schemas.training_config_schema.TrainingConfig], [`PredictionConfig`][benchrep.assembly.schemas.prediction_config_schema.PredictionConfig], or [`EvaluationConfig`][benchrep.assembly.schemas.evaluation_config_schema.EvaluationConfig]. See [Configure workflows](../../guides/configure-workflows/index.md) for the authoring routes in practice.
+Whether you have a base or are starting from scratch, you can generate or edit a configuration in YAML, in Python, or in an interactive wizard. The workflow entrypoint accepts either a YAML path or a Python config object through `config`.
 
-## Sections, components, and parameters
+A training config follows [`TrainingConfig`][benchrep.assembly.schemas.training_config_schema.TrainingConfig] whether you write it in YAML or build it in Python. Prediction and evaluation use their own schemas, [`PredictionConfig`][benchrep.assembly.schemas.prediction_config_schema.PredictionConfig] and [`EvaluationConfig`][benchrep.assembly.schemas.evaluation_config_schema.EvaluationConfig]. See [Configure workflows](../../guides/configure-workflows/index.md) for examples of each way to get started.
 
-Top-level sections group related settings, such as the training `encoder`, `optimizer`, and `dataset`. Nested fields describe each section. Many component sections use a registered `name` and constructor arguments under `params`:
+## Inside a workflow configuration
+
+Each workflow’s configuration is organized into top-level sections corresponding to fields on its config object. Training covers the model, data, and fitting process. Prediction covers inference and exports. Evaluation covers its inputs and analyses. Across those workflows, sections serve a few broad purposes.
+
+| Purpose | Examples |
+| --- | --- |
+| Select components for BenchRep to build | Training `encoder`, `dataset`, and `optimizer`; individual loss terms |
+| Identify inputs and the run’s output location | Prediction and evaluation `source`; training and evaluation `run` |
+| Control execution | Training `trainer`, `datamodule`, and `reproducibility`; prediction `data` and `inference` |
+| Describe structure and data flow | `transform_pipelines`, Composite model declarations and assembly, loss wiring |
+| Choose analyses and outputs | Prediction `exports`; evaluation `reductions`, `clustering`, `metrics`, and `plots` |
+| Configure a model or datamodule supplied through Python | Training and prediction `overrides` |
+
+The sections also affect one another. The model family and any supplied model or datamodule affect which training sections are required and which ones BenchRep uses. Some sections refer to names declared elsewhere, as Composite assembly steps do when connecting components and outputs. Evaluation groups use fields such as `enabled` and `selected` to determine which analyses run. The requirements and defaults for these choices are specific to each section.
+
+Component sections often use a registered `name` and constructor arguments under `params`. For example, a training config can select an MLP encoder like this:
 
 ```yaml
 encoder:
-  name: mlp
+  name: fully_connected
   params:
     input_shape: [1, 28, 28]
     output_dim: 32
     hidden_dims: [256, 128]
 ```
 
-Here `mlp` selects a registered encoder by name or alias, while `params` supplies its constructor arguments. External components use the same interface where the registry supports custom registration.
+BenchRep looks up `fully_connected` in the encoder registry, identifies it as an alias of `mlp`, and passes `params` to its constructor. Another encoder may require different arguments. Registered custom components use the same selection mechanism where supported.
 
-The schema determines which sections and fields are allowed; the component contract determines how an implementation fits into the model or workflow. Not every section follows the same `name`/`params` structure. Use the [schema reference](../../reference/schemas/index.md) for configuration fields and the [component catalogue](../../reference/components.md) for names and constructor details.
+How `params` is validated also depends on the section. Some schemas define permitted fields, some allow additional fields, and some provide a named `*_kwargs` field to pass arguments through. The [schema reference](../../reference/schemas/index.md) documents each section’s fields and rules for additional keys, while the [component catalogue](../../reference/components.md) lists built-in components and their arguments. See [Composite models](../models/composite.md) for connections between components and [Python overrides](overrides.md) for supplied implementations.
 
 ## From authored settings to execution
 
+A configuration takes several forms as BenchRep prepares a run:
+
 | Form | What it represents |
 | --- | --- |
-| Authored configuration | The choices you supplied, including omitted fields and explicit nulls in a YAML or wizard draft |
-| Effective configuration | The typed configuration obtained after composing the base input with section overrides and applying schema defaults |
-| Resolved configuration | Settings interpreted in context, including applicable inheritance, derived values, and runtime override decisions |
+| Authored configuration | The choices you supply, including which fields you leave unspecified |
+| Effective configuration | The typed configuration after composition and schema validation, including schema defaults |
+| Resolved configuration | Settings interpreted for the run, including applicable inheritance and derived values |
 
-Composition determines **which settings are supplied**. Schema validation checks their types, allowed values, and schema-level relationships. Resolution checks broader compatibility and determines **how those settings will be used**.
+The **composer** brings your settings together, applying any section replacements before schema validation. The schema checks individual fields and their relationships and supplies defaults. This establishes the effective configuration that the workflow will use.
 
-For example, a VAE latent dimension must be positive at schema validation. During construction, the model builder uses that dimension for the canonical decoder. Prediction can resolve `checkpoint: best` to a particular checkpoint using the training manifest.
+Some valid settings still need interpretation before they can be acted on. A **resolver** uses the configuration, runtime overrides, and any relevant upstream records to check compatibility and determine concrete execution choices. For example, schema validation can accept `checkpoint: best`, but prediction needs the training manifest to identify that checkpoint and check that its file exists.
 
-A resolved config remains configuration data. A **run specification** contains the resulting execution instructions; a **run context** identifies the run and its output directories. Builders and workflow execution use these objects to construct components and perform the work. Follow one configuration through these steps in [Workflow implementation](workflow-anatomy.md).
+The resolver returns a **run specification** containing the resolved configuration and the decisions BenchRep uses to build components and execute the workflow. Some decisions must wait until input data is loaded; a **finalizer** can then refine the execution plan using information that was unavailable during resolution.
+
+BenchRep also creates a [`RunContext`][benchrep.runtime.run_context.RunContext], giving the run its identity and a centralized place to store and access its output paths.
+
+[Workflow implementation](workflow-anatomy.md) follows these steps through a run and links to the underlying code.
 
 ## Omitted, null, and empty are different inputs
 
-These states express different choices; their meaning depends on the field. An empty collection explicitly supplies no entries. `null` supplies a null value, which a field may reject or interpret as inheritance, disabling, or another documented behavior. Omission uses the field's default or omission rule.
+Leaving out a field, setting it to `null`, and supplying an empty collection can express different intentions. Omission lets BenchRep follow the field’s default or inheritance rule. An explicit `null` may request inheritance, disable something, or be rejected, depending on the field. An empty collection supplies no entries, which can differ from letting BenchRep choose them.
 
-Take prediction's `transform_pipelines` as an example, when using a config-built datamodule:
+For example, prediction’s `transform_pipelines` distinguishes between inheriting transforms and explicitly choosing none when using a config-built datamodule:
 
 | Supplied value | Interpretation |
 | --- | --- |
@@ -52,19 +87,21 @@ Take prediction's `transform_pipelines` as an example, when using a config-built
 | `[]` | Apply no configured transform pipelines |
 | A nonempty list | Use the supplied pipelines instead of inherited ones |
 
-This equivalence between omission and null is specific to this field. The Reference documents **If omitted** and **If null** separately for each field.
+Omission and `null` happen to mean the same thing here, but that equivalence does not apply everywhere. E.g. for an evaluation random-forest probe, omitting `random_state` uses seed `137`, while `null` means BenchRep does not pass `random_state` to scikit-learn, which then uses its own default (`None`). The [schema reference](../../reference/schemas/index.md) documents **If omitted** and **If null** separately for each field.
 
 ## Defaults and inherited settings
 
-A **schema default** supplies an omitted value without consulting another run. A **resolved value** can depend on other sections, the selected family, or upstream records.
+Some defaults are defined directly in the schema; others depend on the run. These **dynamic defaults** are determined during resolution using other settings or runtime information. Resolution can also inherit settings from an upstream run.
 
-Prediction illustrates the difference: its config controls inference and exports, while selected settings can inherit from training. This is explicit field-level behavior, not a general merge of the training and prediction YAMLs. See [Loading models for prediction](../prediction/loading-models.md).
+Prediction, for example, can reuse selected training settings through the training manifest. This happens field by field, according to supported inheritance rules. It does not merge the training and prediction configurations wholesale. See [Loading models for prediction](../prediction/loading-models.md) for which settings carry over.
 
-To check what took effect, inspect the saved `resolved_config.yaml`. Prediction and evaluation manifests also list inherited fields under `config_inheritance`, distinguishing them from explicitly supplied settings and defaults.
+The saved `resolved_config.yaml` shows the configuration after resolution. Prediction and evaluation manifests also identify inherited fields under `config_inheritance`, so you can see which settings came from an upstream run.
 
 ## Editing a config in Python
 
-[`update_config()`][benchrep.update_config] returns a validated copy after changing existing field paths:
+[`update_config()`][benchrep.update_config] lets you change individual fields in a typed config while keeping the original reusable. It returns a validated copy, so the edited values must still satisfy the workflow’s schema.
+
+For example, you can change a model’s latent dimension without rebuilding the rest of its configuration:
 
 ```python
 from benchrep import TrainingConfigContext, update_config
@@ -79,20 +116,15 @@ training_config = update_config(
 )
 ```
 
-The base remains reusable. This updates a field within the existing configuration; [section overrides](overrides.md#replace-a-config-section) instead replace a complete section.
+The validation context supplies relevant runtime information, such as whether a model or datamodule will be provided through Python. You can reuse the same context when parsing and updating a config; see [Validation context](../../reference/configuration.md#validation-context) for each workflow’s requirements.
 
-The required context supplies information about runtime overrides and, for
-prediction, the selected model family. It can be reused between parsing and
-updating a config. See [Validation context](../../reference/configuration.md#validation-context)
-for the fields required by each workflow stage. Validated objects contain schema
-defaults, but updates preserve which fields were explicitly supplied so those
-defaults do not become authored values in the original config record.
+Updates preserve the distinction between explicitly supplied fields and schema defaults, which matters when BenchRep records the authored configuration. To replace a complete section instead of editing fields within it, use [section overrides](overrides.md#replace-a-config-section).
 
-## Paths follow their source
+??? note "A valid config does not guarantee a successful run"
+    Configs returned by [`load_example_config()`][benchrep.examples.load_example_config] or [`update_config()`][benchrep.update_config] have passed schema validation, but have not yet been used to run a workflow. Resolution performs further compatibility checks, while some problems—such as incompatible tensor shapes or unavailable runtime dependencies—may only become apparent when loading data or executing components.
 
-Ordinary relative paths supplied in configuration are interpreted from the process's **working directory**, not automatically from the YAML's directory. For example, `root: data/mnist` still refers to your working directory when the YAML came from a packaged example. Fields declared as paths also expand `~` to the home directory.
+## How paths are resolved and recorded
 
-Artifact paths read from manifests have separate handling: relative recorded paths are resolved against the relevant manifest directory. Checkpoint selectors also have their own rules. See [Manifests and provenance](../results/provenance.md) and [Prediction source fields](../../reference/schemas/prediction.md).
+Ordinary relative paths in configuration are interpreted from the process’s **working directory**. Moving the YAML file does not change where those paths point. For example, `root: data/mnist` refers to `data/mnist` beneath the working directory, even when the YAML comes from a packaged example. Path fields also expand `~` to your home directory.
 
-??? note "A valid config is not a completed runtime check"
-    Schema validation does not execute your component. Resolution can check declared interfaces and compatibility, but actual data shapes, component execution, and runtime dependencies can still fail later. A config object returned by [`load_example_config()`][benchrep.examples.load_example_config] or [`update_config()`][benchrep.update_config] has passed schema validation, not an entire workflow run.
+Even when you supply relative paths in configuration, BenchRep records the resulting run and artifact locations as absolute paths in the manifest. If you later edit those entries **inside the manifest file** to use relative paths, BenchRep interprets them relative to that manifest’s directory. Paths within embedded configurations retain their usual configuration rules. See [Manifests and provenance](../results/provenance.md) for details, and [Prediction source fields](../../reference/schemas/prediction.md) for checkpoint selection rules.
