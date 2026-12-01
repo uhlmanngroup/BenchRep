@@ -58,6 +58,22 @@ Canonical models allow your choice of compatible encoder and decoder within thei
 
 ### Why separate model families?
 
+<figure style="width: 480px; max-width: 100%; margin-inline: auto;">
+  <a class="br-image-light" href="../../assets/model-family-flexibility-light.svg">
+    <img src="../../assets/model-family-flexibility-light.svg"
+         style="width: 100%; height: auto;"
+         alt="Modeling flexibility across the Composite, AE, VAE, and YOYO families">
+  </a>
+  <a class="br-image-dark" href="../../assets/model-family-flexibility-dark.svg">
+    <img src="../../assets/model-family-flexibility-dark.svg"
+         style="width: 100%; height: auto;"
+         alt="Modeling flexibility across the Composite, AE, VAE, and YOYO families">
+  </a>
+  <figcaption style="width: 100%; max-width: none; margin-inline: auto; box-sizing: border-box;">
+    Model families fall on a continuum of modeling flexibility, Composite models can only be assembled from config, and YOYO requires a supplied model implementation. AE and VAE support both routes within their family contracts.
+</figcaption>
+</figure>
+
 <strong class="highlight">Canonical models prioritize ease of use:</strong> the family establishes how components interact, how losses receive their inputs, and other behavior that would otherwise require explicit configuration. They are implemented as conventional, subclassable AE/VAE classes, keeping their behavior directly readable and customizable without depending on the composite graph machinery.
 
 <strong class="highlight">Non-canonical models prioritize flexibility.</strong> Composite uses a general model implementation to execute the architectures and objectives you declare. That generality requires more explicit contracts and wiring. Keeping its implementation separate from canonical models lets them remain straightforward and _canonical_ while Composite accommodates a wider range of architectures.
