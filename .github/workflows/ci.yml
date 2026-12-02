@@ -24,6 +24,7 @@ on:
 
 permissions:
   contents: read
+  id-token: write
 
 concurrency:
   # Ordinary pushes must not cancel a weekly/manual full run.
@@ -250,6 +251,15 @@ jobs:
           python -m coverage json -o outputs/ci/coverage/coverage.json
           python -m coverage xml -o outputs/ci/coverage/coverage.xml
           python -m coverage html -d outputs/ci/coverage/html
+
+      - name: Upload coverage to Codecov
+        if: ${{ !cancelled() && hashFiles('outputs/ci/coverage/coverage.xml') != '' }}
+        uses: codecov/codecov-action@v7
+        with:
+          use_oidc: true
+          files: outputs/ci/coverage/coverage.xml
+          disable_search: true
+          fail_ci_if_error: true
 
       - name: Save test reports and usage logs
         if: always()
