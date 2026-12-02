@@ -65,7 +65,7 @@ nav:
     - concepts/workflows/index.md
     - Workflows and model families: concepts/workflows/workflows.md
     - Configuration semantics: concepts/workflows/configuration.md
-    - Python overrides: concepts/workflows/overrides.md
+    - Overrides: concepts/workflows/overrides.md
     - Configuration wizards: concepts/workflows/wizards.md
     - Workflow implementation: concepts/workflows/workflow-anatomy.md
     - Wizard implementation: concepts/workflows/wizard-architecture.md
@@ -76,8 +76,9 @@ nav:
     - Splits and dataloaders: concepts/data/datamodules.md
   - Models & objectives:
     - concepts/models/index.md
-    - Canonical models: concepts/models/canonical.md
-    - Composite models: concepts/models/composite.md
+    - Canonical families: concepts/models/canonical.md
+    - Composite family: concepts/models/composite.md
+    - YOYO family: concepts/models/yoyo.md
     - Architecture component contracts: concepts/models/component-contracts.md
     - Losses and objectives: concepts/models/losses.md
     - Loss-weight schedules: concepts/models/loss-weight-schedules.md
