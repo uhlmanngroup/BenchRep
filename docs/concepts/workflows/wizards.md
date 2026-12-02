@@ -6,15 +6,19 @@ The wizard **authors and reviews** a configuration; it does not train, predict, 
 
 ## Start from a draft or a blank configuration
 
-[`configure_workflow()`][benchrep.configure_workflow] accepts a stage, an optional base config, and an optional overrides object. A base YAML can be incomplete or contain invalid entries: opening it for editing does not require a successful workflow run or a fully valid draft.
+[`configure_workflow()`][benchrep.configure_workflow] accepts a workflow stage, an optional base config, and an optional overrides object. Pass a YAML path or a matching Python config object through `config`, or omit it to start a new draft. With no arguments, the launcher opens a Composite training wizard.
 
-For training and prediction, the launcher's `model_family` controls which model sections are appropriate. It defaults to composite; use [`AUTOENCODER_FAMILY`](../../reference/interfaces.md#model-families) or [`VAE_FAMILY`](../../reference/interfaces.md#model-families) for a canonical model. The family is fixed for that wizard session, so an incompatible model name or section in the base YAML is flagged rather than silently changing families. Evaluation has no model family.
+As the wizard is also meant to facilitate reviewing and editing configurations, incomplete or invalid sections and fields are flagged for correction or removal rather than preventing the wizard from opening. The YAML itself must still parse correctly.
 
-The launcher starts a local server and normally opens the browser at <http://127.0.0.1:8050>. The calling Python script waits until you finish or cancel; `port` and `open_browser` control the browser connection.
+For training and prediction, the launcher's `model_family` selects one of the 4 families: [`AUTOENCODER_FAMILY`](../../reference/interfaces.md#model-families), [`VAE_FAMILY`](../../reference/interfaces.md#model-families), [`COMPOSITE_FAMILY`](../../reference/interfaces.md#model-families) (the default), or [`YOYO_FAMILY`](../../reference/interfaces.md#model-families). This choice determines which configuration sections the wizard presents and remains fixed throughout the session. An incompatible model name or section in the base YAML is flagged for correction or removal. Evaluation has no model family.
+
+YOYO additionally requires a model override when launching the wizard. The wizard configures the applicable data, execution, and export settings, while your supplied model owns its architecture and training behavior. Export field names are checked against actual outputs only when prediction runs.
+
+The launcher starts a local server and normally opens the browser at <http://127.0.0.1:8050>, with a configurable `port` and an `open_browser` flag.
 
 ## Edit with the schema beside you
 
-The editor organizes fields by section. Its **Documentation** panel follows the selected section and exposes schema descriptions, registered components, aliases, and constructor signatures. **Preview YAML draft** shows the current authored settings as YAML.
+The editor organizes fields by section. Its **Documentation** panel follows the selected section or field and shows schema descriptions, registered components, aliases, and constructor signatures. **Preview YAML draft** shows the current authored settings as YAML.
 
 <figure>
   <a class="br-image-light" href="../../assets/configuration-wizard-light.png">
@@ -28,20 +32,23 @@ The editor organizes fields by section. Its **Documentation** panel follows the 
 
 Field menus distinguish **Omit**, **Null**, **Empty**, and **Value** where supported. These preserve different authored choices; their effects are defined by the field, as explained in [Configuration semantics](configuration.md#omitted-null-and-empty-are-different-inputs).
 
-The sidebar marks local validity in green, issues in red, and valid omitted or null sections with a neutral dash. Unexpected fields or sections remain visible so you can remove them. These indicators describe the current **local state**, not whether the complete experiment is executable.
+The sidebar marks sections that pass **local** checks in green and issues in red. A neutral dash marks omitted or null sections whose use will be checked during final validation. Unexpected fields or sections remain visible so you can remove them. A green section does not guarantee that it is compatible with the rest of the configuration.
 
 ## Review the complete configuration
 
-**Review & finish → Check configuration** evaluates the draft as a whole:
+**Review & finish → Check configuration** evaluates the draft as a whole, using the workflow's schema and resolver:
 
-| Check | What it establishes                                                                                                                                    |
-| --- |--------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Schema validation | The composed draft satisfies the workflow schema and its field compatibility rules (e.g. through [`TrainingConfig.model_validate()`][benchrep.assembly.schemas.training_config_schema.TrainingConfig])                                                     |
-| Resolution | Sections, selected components, upstream settings, and runtime override requirements form a coherent workflow (e.g. through `resolve_training_config()`) |
-| Dependencies | Known dependencies for enabled features are available; missing dependencies are reported (e.g. Torchview and Graphviz for model graph export)          |
-| Export destination | The authored and resolved YAMLs have valid save locations without overwriting existing files                                                           |
+| Check | Purpose |
+| --- | --- |
+| Complete config | Validates the sections together against the workflow schema |
+| Workflow compatibility | Resolves component choices, inherited settings, and runtime override requirements |
+| Required packages | Checks known dependencies for enabled features and reports missing packages or tools |
+| Export destination | Checks that both YAML files can be saved without overwriting existing files |
+| Model graph | Renders a specification preview for Composite models, when available |
 
-A collection of locally valid sections can still fail here. Changes to the draft or export settings require another check before saving.
+The **Workflow compatibility** check calls the same resolver that the workflow’s entrypoint normally invokes before constructing components. This performs the broader compatibility checks described in [Configuration semantics](configuration.md#from-authored-settings-to-execution) and produces the resolved preview. To execute the workflow, you still pass the saved authored YAML or returned `config` to an entrypoint, where resolution runs again as usual.
+
+A collection of locally valid sections can still fail here. Failed checks block saving; warnings, such as an unavailable graph preview, do not. Changes to the draft or export settings require another check before saving.
 
 <figure>
   <a class="br-image-light" href="../../assets/guides/configuration-wizard/review-and-finish-light.png">
@@ -53,7 +60,9 @@ A collection of locally valid sections can still fail here. Changes to the draft
 <figcaption>Review separates the validation results from the authored and resolved YAML previews.</figcaption>
 </figure>
 
-The **Authored YAML** preserves the choices in the draft, including omissions and explicit nulls. The **Resolved YAML** shows the interpretation produced during review. For composite configurations, review can also preview the specification graph to inspect declared wiring without constructing or training the model; this requires Graphviz.
+The **Authored YAML** preserves the choices in the draft, including omissions and explicit nulls. The **Resolved YAML** shows the configuration after resolution, including derived and inherited settings. These are the two versions saved when you finish.
+
+For Composite models, review can also preview the specification graph so you can inspect the declared wiring without constructing or training the model. This preview requires Graphviz.
 
 <figure>
   <a class="br-image-light" href="../../assets/configuration-wizard-composite-spec-graph-light.png">
@@ -71,18 +80,19 @@ The **Authored YAML** preserves the choices in the draft, including omissions an
 </figure>
 
 ??? note "What a successful review does not guarantee"
-    Review does not instantiate and exercise every component. It cannot establish that all custom dependencies are available, that real batches satisfy every runtime expectation, or that the run will fit in memory. Some optional outputs, such as an unavailable graph preview, can produce a warning without blocking configuration export. Execution still performs its own checks.
+    Review does not build the model or run data through it. Missing custom dependencies, incompatible tensor shapes, or insufficient memory may only become apparent when the workflow runs. Execution still performs its own checks.
 
 ## Save and continue in Python
 
-**Save & finish** writes authored and resolved YAMLs and returns a [`ConfiguredWorkflow`][benchrep.gui.shared.results.ConfiguredWorkflow]. **Cancel** returns `None`.
+**Save & finish** writes both YAML files to the chosen export directory and returns a [`ConfiguredWorkflow`][benchrep.gui.shared.results.ConfiguredWorkflow] dataclass instance with the fields listed below. **Cancel** returns `None`.
 
-| Returned value | Use |
-| --- | --- |
-| `config` and `overrides` | Execute the configured workflow in the current Python process |
-| `config_path` | Run later from the saved authored YAML, supplying any required runtime objects again |
-| `authored_config` | Inspect the authored mapping, including omitted versus explicit values |
-| `resolved_config` and `resolved_config_path` | Inspect the interpretation produced during review |
+| Field | What it contains                                                                       |
+| --- |----------------------------------------------------------------------------------------|
+| `config` | The validated Pydantic config object before resolution, ready to pass to the workflow  |
+| `overrides` | Runtime implementations and manifest-path overrides still needed for execution         |
+| `config_path` | The saved authored YAML path, for later runs                                           |
+| `authored_config` | The authored settings as a mapping, preserving omitted keys and explicit nulls         |
+| `resolved_config` and `resolved_config_path` | The config produced during review and its saved YAML, for inspecting resolved settings |
 
 After a training wizard launched for the VAE family, the same script can continue with:
 
@@ -96,14 +106,19 @@ if wizard_result is not None:
     )
 ```
 
-!!! tip "Which config should you use?"
-    Prefer the authored configuration for subsequent runs: it preserves instructions such as selecting the best checkpoint or inheriting upstream settings. For example, resolution replaces `checkpoint: best` with an absolute checkpoint path; reusing the resolved YAML keeps that specific path rather than selecting the best checkpoint for the next run.
+???+ tip "Which config should you use?"
+    Use `wizard_result.config` or the saved authored YAML for subsequent runs, so the workflow resolves your choices again. For example, resolution replaces `checkpoint: best` with an absolute checkpoint path. Reusing the resolved YAML would no longer select the best checkpoint for the next run; it would reuse the previously selected checkpoint instead.
 
 ## Overrides enter and leave the wizard
 
-The wizard accepts the same workflow-specific override bundles described in [Python overrides](overrides.md). Supplying them upfront lets it account for runtime implementations and upstream runs when determining which sections need configuration and checking the draft. For example, pass [`overrides=PredictionOverrides(training_manifest_path=training_result.manifest_path)`][benchrep.PredictionOverrides] to review a prediction config against the run you just trained.
+The wizard accepts the same workflow-specific overrides objects described in [Overrides](overrides.md), using them as context to tailor the editor and its validation checks. Supplying a model or datamodule at launch tells it which construction settings your implementation replaces. For example, `TrainingOverrides(model=my_model)` removes the training draft’s `model`, `encoder`, `decoder`, `losses`, and `optimizer` sections. A datamodule override similarly removes the data-construction settings it replaces.
 
-Supplied section overrides appear as read-only sections in the draft. On save, their values become part of the authored config and are removed from the returned override bundle. Other inputs needed at execution, like runtime objects and supplied manifest overrides, are retained. Forwarding both [`wizard_result.config`][benchrep.gui.shared.results.ConfiguredWorkflow]
- and [`wizard_result.overrides`][benchrep.gui.shared.results.ConfiguredWorkflow] preserves that combination without re-applying config replacements.
+For prediction and evaluation, an upstream manifest is taken into account during review whether its path comes from an override, the base config, or the wizard’s `source` section. A manifest-path override takes precedence over the configured path.
+
+Sections supplied through `config_components` replace the matching draft sections and appear as read-only. Their values are saved in the authored config, so the returned overrides object has `config_components=None`: those replacements have already been applied. The original overrides object is unchanged; reusing it instead of the returned `overrides` would simply apply the same section replacements again.
+
+Model and datamodule classes or instances remain in `wizard_result.overrides`, alongside any manifest-path overrides. Forward this object together with `wizard_result.config` when calling the workflow, as in the example above.
+
+When reusing the saved authored YAML, supply those remaining overrides again: the YAML cannot recreate Python implementations, and a manifest path supplied through an override is not automatically written into it.
 
 For how the editor preserves draft state and manages review internally, see [Wizard implementation](wizard-architecture.md).
