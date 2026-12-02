@@ -81,7 +81,7 @@ Configs select registered components by name. Inspect the registries to see what
 
 BenchRep has 4 model families. Each defines how you configure or supply a model, what interface it must follow, and how BenchRep interprets its outputs.
 
-<figure style="width: 640px; max-width: 100%; margin-inline: auto;">
+<figure style="width: 480px; max-width: 100%; margin-inline: auto;">
   <a class="br-image-light" href="assets/model-family-flexibility-light.svg">
     <img src="assets/model-family-flexibility-light.svg"
          style="width: 100%; height: auto;"
@@ -93,7 +93,7 @@ BenchRep has 4 model families. Each defines how you configure or supply a model,
          alt="Modeling flexibility across the Composite, AE, VAE, and YOYO families">
   </a>
   <figcaption style="width: 100%; max-width: none; margin-inline: auto; box-sizing: border-box;">
-  Composite offers the most control in config. YOYO gives you the most freedom to supply a model. AE and VAE support both routes within family contracts.
+  Composite offers the most control in config. YOYO gives you the most freedom to supply a model. AE & VAE support both routes within family contracts.
 </figcaption>
 </figure>
 
