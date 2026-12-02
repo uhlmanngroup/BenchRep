@@ -4,6 +4,8 @@ Fields for [`TrainingConfig`][benchrep.assembly.schemas.training_config_schema.T
 
 Expand a field to see its type, description, constraints, and omission/null behavior. Defaults shown here are schema declarations; workflow resolution can derive additional settings. See [Reading this reference](index.md#reading-this-reference).
 
+For YOYO, supply the model through [`TrainingOverrides`][benchrep.TrainingOverrides]. Model, loss, and optimizer construction sections are bypassed; an omitted checkpoint monitor resolves to last-only saving. See [YOYO](../../concepts/models/yoyo.md) and [checkpointing](../../concepts/training/callbacks.md#choose-what-to-save).
+
 ## Workflow configuration
 
 ::: benchrep.assembly.schemas.training_config_schema.TrainingConfig

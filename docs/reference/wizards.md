@@ -4,7 +4,7 @@
 
 ## Launch a wizard
 
-Import the launcher from `benchrep`. With no arguments it opens a training wizard for the composite family. Select a canonical family using the [family constants](interfaces.md#model-families); evaluation does not take a model family.
+Import the launcher from `benchrep`. With no arguments it opens a training wizard for the composite family. Select a family using the [family constants](interfaces.md#model-families); YOYO also requires a model override. Evaluation does not take a model family.
 
 ::: benchrep.configure_workflow
     options:

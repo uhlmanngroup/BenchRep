@@ -18,6 +18,10 @@ Use [overrides](configuration.md) to replace config sections or supply supported
     options:
       heading_level: 3
 
+::: benchrep.train_yoyo
+    options:
+      heading_level: 3
+
 ## Prediction
 
 ::: benchrep.predict_ae
@@ -32,6 +36,10 @@ Use [overrides](configuration.md) to replace config sections or supply supported
     options:
       heading_level: 3
 
+::: benchrep.predict_yoyo
+    options:
+      heading_level: 3
+
 ## Evaluation
 
 ::: benchrep.evaluate
@@ -40,7 +48,7 @@ Use [overrides](configuration.md) to replace config sections or supply supported
 
 ## Compatibility policy
 
-Training and prediction accept this policy for supported runtime compatibility checks.
+Canonical training and prediction accept this policy for annotation sanity checks. Composite and YOYO entrypoints do not accept it. See [runtime contracts](../concepts/extensibility/runtime-implementations.md#compatibility-checks-and-runtime-checks).
 
 ::: benchrep.runtime.utils.CompatibilityPolicy
     options:

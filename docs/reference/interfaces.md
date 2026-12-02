@@ -11,6 +11,7 @@ These contracts define what an external component must accept or return. The [re
 | Loss-weight schedule | Constructor returning an object satisfying [`LossWeightSchedule`][benchrep.architecture.losses.weight_schedules.LossWeightSchedule] |
 | Evaluation metric | [`EvaluationMetric`][benchrep.evaluation.metrics.contracts.EvaluationMetric] |
 | Whole canonical model | Runtime class or instance inheriting the matching model base |
+| YOYO model | Runtime `LightningModule` class or instance; selected exports checked at runtime |
 | Datamodule | Runtime `LightningDataModule` class or instance; [`BenchRepDataModule`][benchrep.architecture.data.datamodule.BenchRepDataModule] is the supplied implementation |
 
 Optimizers, learning-rate schedulers, loggers, and callbacks follow the corresponding PyTorch or Lightning interfaces. Their registry-specific calling conventions appear in the [catalogue](components.md).
@@ -144,7 +145,7 @@ Register the wrapper, not its bare `fn`. The selected registry determines the me
 
 ## Whole-model overrides
 
-Whole-model overrides are supported by the canonical autoencoder and VAE training and prediction entrypoints. Composite models are assembled from configuration. The base classes below establish the prediction contract; your model must also implement the Lightning behavior needed by the requested workflow.
+Whole-model overrides are optional for canonical autoencoder and VAE entrypoints, required for YOYO, and currently unsupported for Composite. YOYO accepts a `LightningModule` without a BenchRep model base. See the [contract comparison](../concepts/extensibility/runtime-implementations.md#compatibility-checks-and-runtime-checks) for how model-only, datamodule-only, and paired overrides differ. The base classes below establish the prediction contract; your model must also implement the Lightning behavior needed by the requested workflow.
 
 ::: benchrep.interfaces.models.BenchRepAutoencoderModel
     options:
@@ -186,6 +187,10 @@ The canonical batch and forward contracts are dictionaries. Prediction contracts
     options:
       heading_level: 3
 
+### YOYO prediction outputs
+
+No fixed prediction dataclass or return annotation is required. Enabled exports read named tensor fields from mapping keys or object attributes. AnnData requires explicit `keys`, a vector-valued `primary_key`, and `mode: custom`; reconstruction export requires explicit pairs in custom mode. Optional `sample_id`, `label`, and `metadata` fields supply annotations. See [YOYO output selection](../concepts/prediction/exports.md#yoyo-output-selection) for tensor shapes and name precedence.
+
 ## Model families
 
 Import these constants from `benchrep.interfaces.model_families`, for example when launching a wizard. They select existing family contracts; constructing a family spec does not register a new model family.
@@ -195,6 +200,7 @@ Import these constants from `benchrep.interfaces.model_families`, for example wh
 | `AUTOENCODER_FAMILY` | `autoencoder` | [`BenchRepAutoencoderModel`][benchrep.interfaces.models.BenchRepAutoencoderModel] |
 | `VAE_FAMILY` | `vae` | [`BenchRepVAEModel`][benchrep.interfaces.models.BenchRepVAEModel] |
 | `COMPOSITE_FAMILY` | `composite` | Not supported |
+| `YOYO_FAMILY` | `yoyo` | `LightningModule` (required) |
 
 ::: benchrep.interfaces.model_families.ModelFamilySpec
     options:
@@ -231,6 +237,8 @@ The architecture contracts above use [`TensorStructure`][benchrep.architecture.c
 ::: benchrep.interfaces.contracts.PredictionMetadata
     options:
       heading_level: 3
+
+The following `SupportedModel` and `SupportedModelBaseClass` aliases describe the canonical/Composite types used internally; they do not enumerate arbitrary YOYO LightningModules.
 
 ::: benchrep.interfaces.model_families.SupportedModel
     options:

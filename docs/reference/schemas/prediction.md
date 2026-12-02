@@ -4,6 +4,8 @@ Fields for [`PredictionConfig`][benchrep.assembly.schemas.prediction_config_sche
 
 Expand a field to see its type, description, constraints, and omission/null behavior. Defaults shown here are schema declarations; workflow resolution can derive additional settings. See [Reading this reference](index.md#reading-this-reference).
 
+Canonical and Composite prediction require a training manifest and checkpoint. YOYO also supports standalone prediction and `checkpoint: null`, but enabled exports require explicit custom selections. See [loading rules](../../concepts/prediction/loading-models.md) and [YOYO exports](../../concepts/prediction/exports.md#yoyo-output-selection).
+
 ## Workflow configuration
 
 ::: benchrep.assembly.schemas.prediction_config_schema.PredictionConfig
@@ -27,6 +29,8 @@ Expand a field to see its type, description, constraints, and omission/null beha
       merge_init_into_class: false
 
 ## Inference and composite rewiring
+
+See [Composite assembly input overrides](../../concepts/workflows/overrides.md#adjust-composite-wiring-for-prediction) for how prediction can adjust the assembly inherited from training.
 
 ::: benchrep.assembly.schemas.prediction_config_schema.PredictionInferenceConfig
     options:
