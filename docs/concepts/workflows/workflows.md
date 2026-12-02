@@ -52,7 +52,7 @@ For a config-built model, the selected family must agree with the model named in
 
 Canonical models allow your choice of compatible encoder and decoder within their predefined topology; they also support passing compatible whole-model implementations. Composite models let you declare connections and loss inputs but do not accept whole-model implementations. YOYO requires a complete model implementation. All four families accept a datamodule override. See [Models & objectives](../models/index.md) for the comparison and links to each family’s implementation and contracts.
 
-[Register a component](../extensibility/registration.md) when you want BenchRep to build it from configuration. Use [Python overrides](overrides.md) to supply a model or datamodule directly.
+[Register a component](../extensibility/registration.md) when you want BenchRep to build it from configuration. Use [Overrides](overrides.md) to supply a model or datamodule directly.
 
 [`evaluate()`][benchrep.evaluate] has no model-family argument: it consumes artifacts rather than executing the model that produced them.
 

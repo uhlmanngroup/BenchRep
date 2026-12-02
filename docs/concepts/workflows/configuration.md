@@ -52,7 +52,7 @@ encoder:
 
 BenchRep looks up `fully_connected` in the encoder registry, identifies it as an alias of `mlp`, and passes `params` to its constructor. Another encoder may require different arguments. Registered custom components use the same selection mechanism where supported.
 
-How `params` is validated also depends on the section. Some schemas define permitted fields, some allow additional fields, and some provide a named `*_kwargs` field to pass arguments through. The [schema reference](../../reference/schemas/index.md) documents each section’s fields and rules for additional keys, while the [component catalogue](../../reference/components.md) lists built-in components and their arguments. See [Composite models](../models/composite.md) for connections between components and [Python overrides](overrides.md) for supplied implementations.
+How `params` is validated also depends on the section. Some schemas define permitted fields, some allow additional fields, and some provide a named `*_kwargs` field to pass arguments through. The [schema reference](../../reference/schemas/index.md) documents each section’s fields and rules for additional keys, while the [component catalogue](../../reference/components.md) lists built-in components and their arguments. See [Composite models](../models/composite.md) for connections between components and [Overrides](overrides.md) for supplied implementations.
 
 ## From authored settings to execution
 
