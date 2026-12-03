@@ -65,6 +65,7 @@ xgboost = ["xgboost"]
 test = [
     "pytest>=8",
     "pytest-sugar",
+    "pytest-cov",
 ]
 gui-test = [
     "benchrep[gui,test]",

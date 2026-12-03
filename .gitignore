@@ -53,3 +53,7 @@ packages_BenchRep.png
 
 # Build artifacts, including links used by strict editable installs
 /build/
+
+# Coverage
+.coverage
+coverage.json
