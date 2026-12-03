@@ -1,69 +1,119 @@
 # Workflow implementation
 
-A workflow coordinates configuration, component construction, execution, and recording. Its entrypoint does not implement the model or evaluation algorithm itself: it prepares the objects and instructions those implementations need, calls them, and records their outcomes.
+A workflow entrypoint coordinates configuration, component construction, execution, and recording. It delegates work to schemas, resolvers, builders, runtime checks, and record writers, passing their results from one operation to the next.
 
-The 3 workflows share this organization, but have separate orchestration functions. Training and prediction use Lightning; evaluation builds and runs artifact-processing pipelines. Understanding the shared boundaries makes it easier to follow either a normal run or a change to the implementation.
+Training, prediction, and evaluation follow the same broad anatomy, although their preparation and execution differ. This page follows that sequence through the implementation. [Configuration semantics](configuration.md) and [Overrides](overrides.md) explain the corresponding rules for configuring a workflow.
 
-## Configuration, specifications, and live objects
+<figure>
+  <a class="br-image-light" href="../../assets/concepts/configuration/workflow-anatomy-light.svg">
+    <img src="../../assets/concepts/configuration/workflow-anatomy-light.svg"
+         alt="Shared workflow anatomy, from entrypoint inputs through configuration, execution, and final records.">
+  </a>
+  <a class="br-image-dark" href="../../assets/concepts/configuration/workflow-anatomy-dark.svg">
+    <img src="../../assets/concepts/configuration/workflow-anatomy-dark.svg"
+         alt="Shared workflow anatomy, from entrypoint inputs through configuration, execution, and final records.">
+  </a>
+  <figcaption>
+    The winding route follows the major operations performed or invoked by a
+    workflow entrypoint. Training, prediction, and evaluation share this structure,
+    though applicable inputs and runtime details vary by workflow. Inputs and
+    outputs appear beside the relevant stages; repeated object labels indicate
+    reuse. Workflow-specific types use descriptive names, while shared types
+    retain their Python names. Yellow boxes can represent individual objects or
+    collections of objects; unboxed labels describe simple values or grouped
+    arguments. “On disk” labels identify saved files.
+  </figcaption>
+</figure>
 
-Several objects describe the same run at different points. They serve different purposes:
+## I. Enter the workflow
 
-| Object | What it contains | Who uses it |
-| --- | --- | --- |
-| Workflow config | Typed settings, first effective and then resolved | Schemas, resolvers, builders, and records |
-| Run specification | Execution decisions derived from the config and context | Builders, workflow orchestration, exporters |
-| Run context | Run identity and output-directory paths | Logging, callbacks, artifact writers, manifest writers |
-| Runtime objects | Instantiated models, datamodules, trainers, or evaluation pipelines | Execution |
-| Workflow result | Resolved settings, outcomes, paths, and stage-specific runtime results | The calling Python code |
+The public entrypoint selects the workflow and, for training or prediction, the model family. For example, `train_vae()` delegates to `_train()` with `VAE_FAMILY`. Family specifications use `ModelFamilySpec`; canonical families extend it with the expected model base class and batch/output contracts. The other training entrypoints use the same runner; prediction has an equivalent `_predict()` runner. Evaluation is orchestrated by a single `evaluate()` independent of model family.
 
-A run specification does not contain a trained model. For example, `TrainingRunSpec` contains resolved loss specifications and, for composite models, a graph specification. Builders turn those descriptions into actual modules. Prediction specifications additionally identify the checkpoint and export selections; evaluation specifications identify artifacts and the analysis steps to perform.
+The runner registers the built-in components and identifies whether each supplied model or datamodule comes from configuration, an external class, or an external instance. It then creates the context needed to validate the configuration. For training, this is a `TrainingConfigContext` dataclass whose `external_model` and `external_datamodule` flags tell schema validators which construction requirements can be lifted. The actual classes and instances remain in the overrides object.
 
-## I. Compose and validate the inputs
+The entrypoints and runners live in [`workflows`](https://github.com/uhlmanngroup/BenchRep/tree/main/src/benchrep/workflows). Validation contexts and parsers are defined together in [`assembly/schemas/parsing.py`](https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/assembly/schemas/parsing.py).
 
-Each public entrypoint fixes the stage and, for training or prediction, the model family. It identifies which inputs come from configuration and which are supplied as runtime overrides.
+## II. Compose and validate the configuration
 
-The shared composition layer then:
+`compose_effective_config()` reads the base YAML or accepts a typed config object, applies any top-level section replacements supplied in the overrides object that was passed to the entrypoint, and passes the resulting mapping to the workflow's parser. A complete typed config with no section replacements passes through directly. When composition involves typed sections, it also preserves which fields were explicitly supplied, so later inheritance and authored-record handling can still distinguish an omitted value from an explicit choice.
 
-1. Reads the base YAML, accepts the matching config object, or starts from supplied config components.
-2. Replaces any top-level sections supplied through `config_components`.
-3. Parses the resulting mapping with the workflow schema, using override information as validation context.
+The schemas are nested Pydantic models. `TrainingConfig`, for example, contains section models such as `TrainingCheckpointConfig`, while other sections contain further models, lists, or mappings of models. Type annotations and `Field` declarations define accepted values, constraints, and defaults. `@field_validator` methods normalize or check individual fields; `@model_validator` methods enforce relationships within a section or across the complete config. For example, `TrainingCheckpointConfig` checks that its settings allow a checkpoint to be saved, while `TrainingConfig` checks which model and data sections are required together.
 
-This context matters: a supplied model or datamodule can remove configuration requirements for the construction it replaces. The override object itself remains outside the configuration; it is not converted into YAML. A matching typed config object with no section replacements is already validated and is passed through directly.
+The parser invokes that validation rather than reimplementing it. `parse_training_config()` calls `TrainingConfig.model_validate()`, translating `TrainingConfigContext` into the context mapping that Pydantic exposes to validators through `ValidationInfo.context`. The same validation call therefore applies the nested schemas' rules and the enclosing schema's rules with knowledge of the runtime inputs supplied to the entrypoint.
 
-Composition also retains the source path and original YAML mapping for provenance. See [Configuration semantics](configuration.md) and [Python overrides](overrides.md) for the user-visible rules. The shared implementation is in [`assembly/config.py`](https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/assembly/config.py).
+Composition returns a `ConfigCompositionResult` containing the effective config, source information, and composition messages. For YAML input, it also retains the original path and mapping. This is a generic dataclass: `ConfigCompositionResult[TrainingConfig]`, for example, identifies the type of its `effective_config` field. The `@overload` signatures on `compose_effective_config()` describe the matching schema, context, component, and return types for each workflow to type checkers and editors; one shared implementation performs the composition at runtime.
 
-## II. Resolve the intended execution
+See [`assembly/config.py`](https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/assembly/config.py) for composition and [`assembly/schemas`](https://github.com/uhlmanngroup/BenchRep/tree/main/src/benchrep/assembly/schemas) for the nested configuration models.
 
-The stage's resolver interprets the effective config in context. It resolves names and aliases, checks compatibility, follows supported upstream inheritance, and produces a run specification containing the resolved config.
+## III. Resolve the execution specification
 
-Consider prediction with `checkpoint: best`. Schema validation can establish that `best` is an allowed selector. Resolution reads the training manifest, finds the recorded checkpoint, and supplies its concrete path to execution. It also determines which training settings are inherited and how selected outputs will be exported. Model construction and checkpoint tensor loading happen later.
+The workflow passes the effective config to its resolver. Resolution interprets the settings in the selected family and upstream-run context, checks compatibility, and prepares instructions for construction and execution. It uses specialized helpers where needed: `resolve_training_config()`, for example, delegates composite wiring to `resolve_composite_model_config()`, canonical loss configuration to `resolve_canonical_loss_configs()`, and gradient norm inspection configuration to `resolve_gradient_norm_configs()`, to name a few.
 
-Resolution therefore goes beyond checking individual fields, but does not execute the experiment. A composite graph can have valid references and ports while a component still fails on real tensor dimensions. Evaluation also finalizes some automatic choices after loading its inputs—for example, choices that depend on available AnnData observation columns.
+The result is a workflow-specific run specification, such as `TrainingRunSpec`, defined as a frozen dataclass. It contains the resolved config alongside execution information that is useful to downstream code. In training, this includes component sources, `LossSpec` objects, and a `CompositeModelSpec` when applicable. The config holds settings; these additional specifications describe how to assemble and use them. Builders later turn them into live components.
 
-The stage resolvers live in [`assembly/resolvers`](https://github.com/uhlmanngroup/BenchRep/tree/main/src/benchrep/assembly/resolvers). Model-specific resolution is explained alongside [composite assembly](../models/composite.md) and [losses](../models/losses.md).
+Prediction and evaluation also resolve upstream records into their run specifications. Prediction derives model-building instructions, checkpoint selection, and export specifications; evaluation derives artifact inputs and an `EvaluationStepSpec` describing the analyses to perform. Reading a manifest belongs here, while loading checkpoint tensors or evaluation data happens during runtime preparation.
 
-## III. Construct and execute
+Schema validation already checks relationships between fields and sections. Resolution adds checks that require the selected family, registered implementations, upstream records, or derived specifications. These responsibilities are implemented in [`assembly/resolvers`](https://github.com/uhlmanngroup/BenchRep/tree/main/src/benchrep/assembly/resolvers).
 
-After resolution, the workflow creates its run context and initializes logging and configuration records. It then prepares the required runtime objects:
+## IV. Initialize the run
 
-| Workflow | Construction and execution |
-| --- | --- |
-| Training | Builds or accepts a datamodule and model, configures a Lightning trainer and callbacks, and calls `trainer.fit()` |
-| Prediction | Builds or accepts the model and datamodule, loads the selected checkpoint weights, calls `trainer.predict()`, and interprets the returned batches for export |
-| Evaluation | Loads the selected artifacts, constructs the applicable analysis pipelines, and runs their configured steps |
+The run specification supplies the identity settings used by `RunContext.create()`. This creates the run directory and its stage-specific subdirectories, then returns a `RunContext` dataclass holding the run name and output paths. Logging, callbacks, exporters, and manifest writers share those paths throughout the run. This context concerns the run's identity and filesystem layout; the earlier configuration context supplies information for schema validation.
 
-Builders instantiate registered classes and factories using resolved instructions. This is also where construction-dependent information becomes available: for example, the canonical model builder can use an encoder's declared dimensions to construct a compatible decoder or variational head.
+`setup_run_logger()` initializes BenchRep's local run log, and `save_config_records()` saves the supplied original config when present and the resolved config. Recording therefore begins before execution. Training and prediction also apply their resolved reproducibility settings before constructing components, including the seed and any configured float32 matrix-multiplication precision.
 
-A runtime class override is instantiated with its configured constructor arguments; an instance is used directly. The applicable construction branch is bypassed, while the surrounding workflow still manages execution and records. See [External models and datamodules](../extensibility/runtime-implementations.md).
+See [`runtime/run_context.py`](https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/runtime/run_context.py), [`records/logs.py`](https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/records/logs.py), and [`records/configs.py`](https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/records/configs.py).
 
-Within training, the model owns its forward computation, objective, and optimizer hooks; Lightning owns the training loop. Within evaluation, pipeline steps own the individual algorithms. The workflow coordinates these systems rather than duplicating their implementations. Stage-specific details are covered under [Training](../training/index.md), [Prediction](../prediction/index.md), and [Evaluation](../evaluation/index.md).
+## V. Prepare runtime objects and inputs
 
-## IV. Record outcomes and return
+### Component construction
 
-The workflow gathers stage outcomes, writes supported artifacts and a manifest, and returns its result object when execution reaches that return path. The result exposes live Python objects where appropriate; the manifest records serializable settings, artifact locations, and provenance for later processes.
+Builders such as `build_dataset()`, `build_datamodule()`, and `build_model()` turn resolved settings and specifications into live objects. Where configuration selects an implementation by name, a registry supplies the corresponding class or callable. Builders then provide its constructor arguments and dependencies. For example, `build_model()` dispatches to model-specific builders that assemble the architecture, loss terms, and optimizer setup.
 
-This is why chaining workflows normally passes a manifest path: the next workflow resolves the saved run's records instead of depending on the previous process's live objects. Required external implementations still need to be supplied again.
+Some construction must be deferred. `build_optimizer_factory()` returns a callable that captures the selected optimizer class and arguments; the model later calls it with its parameters from `configure_optimizers()`. The scheduler factory follows the same pattern, waiting for the optimizer to exist. These factories let model construction carry the necessary configuration forward until the required objects are available.
 
-<strong class="highlight">Finalization is not a universal exception handler.</strong> Invalid configuration can fail before a run directory exists. Construction failures and unhandled runtime errors can interrupt execution before a manifest is written. Other failures are deliberately recoverable: prediction can report failed exports, evaluation can retain successful steps, and training handles certain interruptions and optional inspection failures. Training can also write a failure manifest and then raise when post-training checkpoint validation fails.
+For supplied implementations, `build_runtime_component()` is called: it instantiates the supplied class using the resolved arguments provided in the overrides config section, or returns an instance directly. `build_trainer()` assembles the Lightning trainer with the applicable experiment logger and callbacks, including `runtime_callbacks` if supplied to the training entrypoint. It uses `RunContext` for managed output locations.
 
-See [Statuses and failures](../results/statuses.md) for these distinctions. For source navigation, start with the stage functions in [`workflows`](https://github.com/uhlmanngroup/BenchRep/tree/main/src/benchrep/workflows) and the [Codebase map](../codebase-map.md).
+These functions live in [`assembly/builders`](https://github.com/uhlmanngroup/BenchRep/tree/main/src/benchrep/assembly/builders); name lookup and component registration are implemented in [`assembly/registries`](https://github.com/uhlmanngroup/BenchRep/tree/main/src/benchrep/assembly/registries).
+
+### Runtime checks and source inputs
+
+Once the model is available, training calls `validate_train_contract_compatibility()` and prediction calls `validate_predict_contract_compatibility()`. These functions handle compatibility checks for canonical workflows using a model or datamodule override. They return without performing checks for Composite or YOYO workflows, or when both components come from configuration.
+
+For a model override, they perform a **nominal check**: the model must inherit from the expected family base class. They also perform a **structural check** on the `predict_step()` return annotation: the declared output must be a dataclass with the required fields and matching field annotations, but need not inherit from BenchRep’s output dataclass. If the datamodule comes from configuration, equivalent structural checks apply to the relevant hooks’ batch annotations. When only the datamodule is overridden, they instead record the batch structure expected by the model, so later execution errors can include that information.
+
+The returned `PreconditionResult` carries any compatibility warnings and the information needed for those error messages. These functions inspect types and annotations without fetching a test batch. Checks on actual batches and predictions happen later, when those values are consumed or produced.
+
+Source preparation checks the inputs that must be loaded. Prediction uses `prepare_predict_source_inputs()` to load the selected checkpoint and validate its state-dictionary structure before calling `model.load_state_dict()`. Evaluation uses `prepare_evaluate_source_inputs()` to load and validate its AnnData and reconstruction inputs.
+
+Some evaluation decisions require those loaded inputs. `finalize_evaluation_step_spec()` determines automatic external-clustering-metric enablement from the available AnnData observation columns. The workflow uses `dataclasses.replace()` to put the completed step specification into a new run specification before constructing the evaluation pipeline.
+
+Runtime checks live in the stage-specific validation modules under [`runtime`](https://github.com/uhlmanngroup/BenchRep/tree/main/src/benchrep/runtime). Before execution, `write_runtime_environment()` also records the software and hardware environment together with workflow context, including trainer settings where applicable.
+
+## VI. Execute the prepared workflow
+
+Training calls `trainer.fit()` and prediction calls `trainer.predict()`. Lightning manages the loops and invokes the model and datamodule hooks, including `training_step()`, `predict_step()`, and `configure_optimizers()` on the model as appropriate. The model implements the forward computation, objective, and optimizer configuration; the workflow coordinates the call and collects its outcome. The boundaries between those implementations are described in [Extension interfaces](../../reference/interfaces.md).
+
+Evaluation uses `AnnDataEvaluationPipeline` and `ReconstructionEvaluationPipeline`. An `EvaluationStep` wraps an ordinary function with its parameters, dependencies, enablement, and status. The AnnData pipeline passes the updated object from one step to the next. The reconstruction pipeline gives each step the same reconstruction input and collects outputs by step name.
+
+Step wrappers also enforce the output contracts and manage recoverable failures. `AnnDataEvaluationStep`, for example, operates on a copy and adopts the returned AnnData only when the step succeeds. `RecoverableEvaluationStepError` lets the pipeline retain earlier results and skip dependent work; other exceptions propagate. The algorithms remain ordinary functions called by these wrappers. See [`evaluation/pipelines.py`](https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/evaluation/pipelines.py).
+
+The execution calls run inside the `capture_console_streams()` context manager, which copies stderr into the run's log files, along with stdout when `capture_stdout=True`, while preserving terminal output. It restores the original streams when the block exits, including when execution raises an exception.
+
+!!! warning "Stdout capture can produce very large logs"
+    Use `capture_stdout=True` mainly for diagnosing short runs. The saved `stdout.log` retains repeated progress-bar updates that would normally overwrite the same line in the terminal, so it can grow rapidly during training. Stdout capture is disabled by default.
+
+## VII. Check results and export artifacts
+
+Training checkpoints are written by callbacks during execution. Afterwards, `validate_training_checkpoint_outputs()` checks the produced files against the checkpoint settings. Prediction applies its family-specific output checks through `validate_prediction_outputs()` before attempting exports.
+
+`export_prediction_outputs()` and `export_evaluation_outputs()` handle artifact serialization. Their result dataclasses, `PredictionExportResult` and `EvaluationExportResult`, carry artifact paths and operation outcomes, allowing the workflow to distinguish successful computation from successful export. Evaluation also collects the outcomes already tracked by its pipeline steps.
+
+The exporters live in [`records/prediction_exports.py`](https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/records/prediction_exports.py) and [`records/evaluation_exports.py`](https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/records/evaluation_exports.py). See [Artifacts](../results/artifacts.md) for the saved formats.
+
+## VIII. Finalize records and return
+
+Status builders combine the collected outcomes and issues into a workflow-specific report. For example, `build_evaluation_status_report()` summarizes analysis and export outcomes into an `EvaluationStatusReport`. The manifest writer then combines that report with the run specification, run context, composition information, and artifact paths to produce the saved record. See [`runtime/status`](https://github.com/uhlmanngroup/BenchRep/tree/main/src/benchrep/runtime/status) and [`records/manifests.py`](https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/records/manifests.py).
+
+The entrypoint returns a result dataclass containing the resolved config, run specification, run context, status report, and manifest path, together with stage-specific objects and outputs. `TrainingWorkflowResult`, for example, exposes the model, datamodule, trainer, and checkpoint callback. These live Python objects remain available to the caller; the manifest supplies serializable provenance for later processes. See [Results and statuses](../../reference/results.md) for the returned fields and [Manifests and provenance](../results/provenance.md) for the saved records.
+
+Finalization is reached only when earlier operations complete or their failures are explicitly handled. Configuration errors can occur before a run directory exists, and construction or execution errors can propagate before a manifest is written. Training can also write a failure manifest and then raise when checkpoint validation fails. The handling of recoverable outcomes, interruptions, and failures is explained in [Statuses and failures](../results/statuses.md).
