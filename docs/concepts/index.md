@@ -1,6 +1,8 @@
 # Concepts & design
 
-Explore how BenchRep interprets configurations, builds models, runs workflows, and records their results. Each section opens with an introductory **overview**. The **section pages** then explain how to use a feature and how it works. For more complex features, dedicated **Implementation** pages trace the steps from configuration to execution.
+Explore how BenchRep interprets configurations, builds models, runs workflows, and records their results. Each section begins with an introductory **overview**, followed by **section pages** explaining how its features work and how to use them.
+
+For a detailed technical look at BenchRep’s internal infrastructure, see **Workflow implementation** under **Workflows & configuration**. It follows a run chronologically from configuration processing to final records and returned results, explaining how the entrypoint coordinates multiple layers of validation, resolution, component construction, source loading, execution, artifact export, bookkeeping, and finalization.
 
 For runnable examples, see [Tutorials](../guides/index.md). To find the code behind a feature, open the [Codebase map](codebase-map.md).
 
