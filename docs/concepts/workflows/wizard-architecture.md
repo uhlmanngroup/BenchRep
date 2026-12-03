@@ -1,79 +1,49 @@
 # Wizard implementation
 
-The wizard is a configuration editor connected to BenchRep's schemas, registries, and resolvers. Its central design choice is to keep an **unfinished editor state** separate from a **validated workflow config**. That lets it preserve an incomplete value, an unexpected field, or an omitted key while showing what needs attention.
+The wizard is a Dash application that connects an interactive editor to BenchRep's schemas, registries, and resolvers. Its central design choice is to keep the **unfinished draft** separate from the **validated configuration**. Users can therefore work through incomplete or invalid settings without losing their edits.
 
-The [configuration wizard guide](wizards.md) explains its controls and returned values. This page follows how those controls become a reviewed configuration that the calling Python script can use.
+[Configuration wizards](wizards.md) explains how to use the editor. This page covers the main implementation boundaries and where to look when changing its behavior.
 
-## One editor engine, workflow-specific rules
+## One shared editor, workflow-specific rules
 
-Training, prediction, and evaluation each provide their own sections and contextual rules to a shared Dash editor:
+The app factories in [`gui/train.py`](https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/gui/train.py), [`gui/predict.py`](https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/gui/predict.py), and [`gui/evaluate.py`](https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/gui/evaluate.py) prepare the workflow context and connect it to `build_workflow_app()`, the shared form engine. Layouts, controls, and most callbacks are defined in Python using Dash and Dash Mantine Components; client-side JavaScript handles interactions such as focus, scrolling, and graph navigation.
 
-| Layer | Responsibility |
-| --- | --- |
-| Schema-derived editor specification | Describes field structure: objects, lists, mappings, choices, and alternative types |
-| Shared editor state and forms | Retain entered values, render controls, collect the draft, and display errors |
-| Workflow rules | Select appropriate sections, suggest compatible choices, adapt editors, and connect review to the matching resolver |
-| Review session | Store checked results, control saving, and return the configuration to Python |
+An `EditorSpec` describes a field's structure from its Pydantic annotation and metadata. The shared renderer uses it to create scalar controls, nested groups, and editable lists or mappings. Open-ended values, such as arbitrary parameter dictionaries, use JSON editing. A `SectionSpec` connects a section to its editor type, documentation, suggestions, and additional checks. Some sections also use adapters where the editor's layout differs from the configuration's structure.
 
-The shared editor derives structural information from Pydantic annotations and field metadata. Ordinary scalar fields become controls; nested models become grouped fields; lists and mappings become editable collections. More open-ended values, such as arbitrary parameter dictionaries, can use JSON editing.
+Generic editing behavior belongs in [`gui/shared`](https://github.com/uhlmanngroup/BenchRep/tree/main/src/benchrep/gui/shared). Section selection, family-specific behavior, and contextual suggestions belong in [`gui/rules`](https://github.com/uhlmanngroup/BenchRep/tree/main/src/benchrep/gui/rules). Adding a field to an existing schema-backed section usually needs no new control code; adding a section requires a corresponding section declaration in the workflow rules.
 
-Workflow rules add knowledge that a type annotation alone cannot provide. For example, the selected family determines which architecture sections are appropriate; registry contracts guide component and loss choices; a prediction manifest supplies information about the model being loaded.
+## Keep the draft independent of the visible form
 
-These responsibilities are separated in [`gui/shared`](https://github.com/uhlmanngroup/BenchRep/tree/main/src/benchrep/gui/shared) and [`gui/rules`](https://github.com/uhlmanngroup/BenchRep/tree/main/src/benchrep/gui/rules). The stage app factories connect them rather than maintaining separate form engines.
+Only the active section's editor is mounted in the page. All sections retain their state in browser-side `dcc.Store` components, and Python callbacks collect edits before switching sections. The draft therefore does not depend on keeping every control visible or mounted.
 
-## Preserve editing state before validation
+Each field's editor node holds its value, a stable identifier, and a mode: `omit`, `null`, `empty`, or `value`. This preserves the distinctions described in [Configuration semantics](configuration.md#omitted-null-and-empty-are-different-inputs). Identifiers remain stable when list entries move or mapping keys change, and switching between alternative types retains the edits made in each branch.
 
-Each field has an editor node containing its value, a stable identifier, and its mode: `omit`, `null`, `empty`, or `value`. Nested nodes retain list entries, mapping keys, and alternative-type branches. Stable identifiers let the interface track a field even when a list is reordered or a mapping key changes.
+`collect_node()` converts this state into authored data and collection errors. Validation reports problems without replacing the draft with Pydantic's coerced output. For example, malformed JSON remains available for correction, and unexpected fields remain visible for removal. State and collection live in [`state.py`](https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/gui/shared/state.py); form updates and section switching live in [`forms.py`](https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/gui/shared/forms.py).
 
-This state is stored separately from the currently displayed controls. Changing sections therefore does not require reconstructing the draft from whatever happens to be visible in the browser.
+## Use context to guide editing
 
-When the editor collects a node:
+Local checks validate editable section values and apply the relevant workflow rules. Errors retain their field paths so they can appear beside the affected controls and contribute to the sidebar status. These checks provide feedback while editing; the complete workflow is validated during review.
 
-- **Omit** leaves its key out of the authored mapping.
-- **Null** includes the key with `None`.
-- **Empty** includes an appropriate empty value.
-- **Value** contributes the entered value, including incomplete text where necessary to show an error.
+Workflow context adds information that field types alone cannot supply. Runtime overrides determine which construction settings are bypassed, while supplied `config_components` become read-only sections. `PredictionSourceContext` reads the training manifest to explain inherited settings and suggest compatible choices. `EvaluationSourceContext` inspects source metadata, such as observation column and representation names, without loading the image or representation arrays. These source previews guide editing without silently copying inherited values into the authored draft.
 
-Collection preserves the authored choices; it does not replace the draft with Pydantic's validated or coerced output. For example, a malformed JSON field can remain visible with its error rather than disappearing. Unexpected fields are also retained so the user can identify and remove them.
+The Documentation panel also reuses backend information. [`layout.py`](https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/gui/shared/layout.py) calls the schema and registry discovery helpers to show field descriptions, component aliases, constructors, and contracts. Changes to that information should originate in the schemas or registered implementations rather than a separate wizard-only description.
 
-The implementation is in [`state.py`](https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/gui/shared/state.py). `EditorSpec` describes a field's structure; editor nodes hold its current state; `collect_node()` converts that state back into draft data and collection errors.
+## Review and save a checked configuration
 
-## Local checks and documentation
+**Check configuration** sends the authored mapping to a `ReviewSession` held in the Python process. Workflow-specific adapters call the same parsers and resolvers used by the entrypoints, supplying the appropriate family and override context. Resolution operates on a copy of the parsed config, preserving both the authored choices and the validated config that will be returned to the caller.
 
-Each section is checked against its original schema type, then against applicable local and contextual rules. Validation errors retain their field paths so the form can attach messages to the relevant controls. The sidebar summarizes those section results; it does not stand in for validation of the whole workflow.
+Review also checks known feature dependencies and export destinations. For Composite models, it can render a graph from the resolved specification without constructing the model. These checks do not execute the workflow; runtime components and actual data still need to be checked when it runs.
 
-The Documentation panel uses schema and registry descriptions to show field behavior, aliases, constructors, and contracts. It follows the active section or selected field, while workflow-specific presentation rules supply compatible suggestions. The same registry and schema information underlies [discovery in Python](../extensibility/discovery.md).
+The session retains the checked draft, parsed config, resolved run specification, and report. It also records a fingerprint of the draft and export settings. Saving compares the current inputs with that fingerprint on the server, so an enabled browser button alone cannot authorize an outdated save. Prediction and evaluation also check source changes: both track manifest contents, and evaluation additionally tracks artifact file metadata. This guards against changes between review and saving, without guaranteeing that every external input will remain unchanged afterwards.
 
-Python-supplied `config_components` are incorporated into the draft but shown as read-only sections. Runtime overrides can remove the sections whose construction they bypass. These are launch-context decisions, distinct from an invalid or incompatible entry that the user must edit or remove.
+The authored and resolved YAML files are written without overwriting existing files. If saving the second file fails, the first is removed. Review results and save decisions are managed together in [`review.py`](https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/gui/shared/review.py).
 
-## Review creates a checked snapshot
+## Return to the calling Python process
 
-**Check configuration** passes the complete authored mapping into a server-owned `ReviewSession`. The stage adapter parses it with the appropriate override context, resolves a copy, checks known dependencies and export destinations, and optionally renders a composite specification graph.
+[`configure_workflow()`][benchrep.configure_workflow] starts the local web server in a worker thread and waits for the review session's completion event. Saving or cancelling signals that event; the launcher shuts down the server and returns a [`ConfiguredWorkflow`][benchrep.gui.shared.results.ConfiguredWorkflow] or `None`. Closing the browser tab alone does not finish the session. Server startup and shutdown are handled in [`gui/__init__.py`](https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/gui/__init__.py).
 
-This reuses the workflow's configuration logic. It does not build the model or run a batch through it. The graph preview comes from the resolved composite specification, not from tracing a live neural network.
+Runtime model and datamodule overrides remain Python objects in that process. They are retained in the returned overrides object, alongside any manifest-path overrides. Section replacements have already been incorporated into the config, so the returned copy has `config_components=None`; the original overrides object is unchanged. The browser carries editable configuration data, not the live runtime objects.
 
-The session retains:
+The returned `config` is validated but unresolved. Passing it and the returned overrides to an entrypoint starts the normal [workflow implementation](workflow-anatomy.md), including resolution again in the execution environment.
 
-| Retained value | Purpose |
-| --- | --- |
-| Authored mapping | Preserve the user's choices for YAML export |
-| Parsed config | Return a valid config object for subsequent execution |
-| Resolved specification | Show derived settings and prepare the resolved YAML preview |
-| Check report | Distinguish failures, warnings, and checks that were skipped |
-| Draft/export fingerprint | Establish which exact draft and save settings were checked |
-
-Saving requires a successful review of the current draft and export settings. The server checks the fingerprint again rather than trusting the browser's enabled Save button. Prediction review additionally checks the source manifest's content identity, so a changed manifest requires another review.
-
-This protects the relationship between **what was reviewed** and **what is saved**. It does not guarantee that external files or the execution environment will remain unchanged after the wizard finishes; the workflow resolves its inputs again when called.
-
-## Save and return to the same process
-
-The review session writes authored and resolved YAMLs without replacing existing files. Each file is prepared in a temporary file and published only if the destination is still unused. If publishing the resolved YAML fails after the authored YAML was saved, the authored file is removed so a failed save does not leave that pair half-finished.
-
-The returned [`ConfiguredWorkflow`][benchrep.gui.shared.results.ConfiguredWorkflow] contains the parsed config and the remaining execution overrides. Section overrides are removed from that returned bundle because they have already been incorporated; runtime objects and manifest overrides remain available. The caller's original overrides object is not mutated.
-
-[`configure_workflow()`][benchrep.configure_workflow] runs the local web server in a worker thread while the calling thread waits on a completion event. Saving or cancelling signals that event; the launcher shuts down the server and returns the result or `None`. Closing the browser tab alone does not signal completion.
-
-The model and datamodule overrides remain Python objects in that process throughout the session. They are not serialized through the browser or recreated from the saved YAML. This is what allows a script to open a wizard and then continue directly into the workflow.
-
-Review and save behavior lives in [`review.py`](https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/gui/shared/review.py); server startup and completion handling live in [`gui/__init__.py`](https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/gui/__init__.py). For the wider configuration-to-execution path, see [Workflow implementation](workflow-anatomy.md).
+Tests under [`tests/gui`](https://github.com/uhlmanngroup/BenchRep/tree/main/tests/gui) cover state preservation, workflow-specific rules, review and saving, and browser interactions. Changes to shared editing behavior should be checked across all three workflows.
