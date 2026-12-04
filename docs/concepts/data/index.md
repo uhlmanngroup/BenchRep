@@ -4,11 +4,11 @@ BenchRep separates reading samples, transforming their contents, and organizing 
 
 | Layer | Responsibility | Config location |
 | --- | --- | --- |
-| Dataset | Read one sample as a dictionary of tensors and annotations | `dataset` |
+| Dataset | Read one sample as a **dictionary** of tensors and annotations | `dataset` |
 | Transform pipelines | Apply ordered transforms to selected sample fields | `transform_pipelines` |
 | Datamodule | Prepare subsets and provide dataloaders | Training: `datamodule`; prediction: `data` and inherited training settings |
 
-The consuming model determines which fields a batch must contain. Canonical models expect `x`; composite models use declared input names and roles. A [datamodule override](../workflows/overrides.md#supply-an-implementation) can replace this data preparation and loading machinery while still supplying batches that satisfy the model's contract.
+The consuming model determines both the batch structure and its required fields. Canonical models expect `x`; composite models use declared input names and roles; YOYO models consume whichever batch format their implementation expects. A [datamodule override](../workflows/overrides.md#supply-an-implementation) can replace this data preparation and loading machinery while still supplying batches that satisfy the model's contract.
 
 The sequence below shows how these layers turn your configuration into batches for training.
 
@@ -22,9 +22,13 @@ The sequence below shows how these layers turn your configuration into batches f
 
     ### II. BenchRep prepares the data
 
-    1. Instantiates the dataset and builds [`TransformPipeline`][benchrep.architecture.data.transforms.TransformPipeline] objects from [`TransformStep`][benchrep.architecture.data.transforms.TransformStep] objects.
+    1. Instantiates the dataset and assembles the transforms:
+        1. Creates [`TransformStep`][benchrep.architecture.data.transforms.TransformStep] objects.
+        2. Stores the steps in ordered [`TransformPipeline`][benchrep.architecture.data.transforms.TransformPipeline] objects.
+        3. Organizes the pipelines into ordered training and validation sequences.
+        4. Packages both sequences in a `TransformPipelineBundle`.
     2. [`BenchRepDataModule`][benchrep.architecture.data.datamodule.BenchRepDataModule] prepares the training and optional validation subsets.
-    3. Where transforms are configured, it wraps each subset in [`TransformedDataset`][benchrep.architecture.data.datasets.TransformedDataset] with the corresponding pipeline sequence.
+    3. Where configured, wraps each subset in [`TransformedDataset`][benchrep.architecture.data.datasets.TransformedDataset] with the corresponding pipeline sequence.
     4. The datamodule creates the dataloaders.
 
     ### III. During loading
