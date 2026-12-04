@@ -65,6 +65,9 @@ Run the complete example.
 python -m benchrep.examples.usage.01_yaml_pipeline
 ```
 
+??? tip "Configure blocks together or individually"
+    The example’s convolutional encoder and decoder support a compact `channels` configuration, which specifies each block’s output channels while sharing the other block settings. Use `blocks` instead when individual blocks need different settings: each block inherits the shared defaults and overrides only the values you specify. See [`Conv2DEncoder`][benchrep.architecture.encoders.conv2d.Conv2DEncoder] and [`UpsampleConv2DDecoder`][benchrep.architecture.decoders.upsample_conv2d.UpsampleConv2DDecoder] for examples of both styles.
+
 ## Python config objects
 
 The Python-only example constructs all 3 workflow configs in full, using its original 32-dimensional latent space.
