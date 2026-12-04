@@ -183,7 +183,7 @@ These overrides follow a few restrictions:
 ??? note "The same choice exists for canonical VAEs"
     Canonical VAEs built from configuration also let you choose between the posterior mean and a sampled latent for reconstruction. Set `inference.canonical_vae_reconstruction_latent_source` to `"mean"` (the default) or `"sample"`. See [Inference behavior](../prediction/loading-models.md#choose-inference-data-and-behavior) for details.
 
-The changes apply to the current prediction run; the assembly recorded in the training manifest is unchanged. See [Composite models](../models/composite.md#prediction-behavior) for how the assembly is executed, and the [prediction inference schema](../../reference/schemas/prediction.md#inference-and-composite-rewiring) for the configuration fields.
+The changes apply to the current prediction run; the assembly recorded in the training manifest is unchanged. See [Composite models](../models/composite.md#execute-one-batch) for how the assembly is executed, and the [prediction inference schema](../../reference/schemas/prediction.md#inference-and-composite-rewiring) for the configuration fields.
 
 ## Runtime callbacks are separate
 

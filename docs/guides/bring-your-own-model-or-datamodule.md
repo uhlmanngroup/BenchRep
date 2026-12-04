@@ -19,7 +19,7 @@ python -m pip install "benchrep[scverse] @ git+https://github.com/uhlmanngroup/B
 | Datamodule only                   | Matches the config-built model’s canonical inputs or Composite declarations | Model built from config |
 | YOYO model, with either data path | Matches your model’s inputs | `LightningModule` with outputs compatible with the selected exports |
 
-Composite models can only be config-built, but the family accepts an optional datamodule override. [Tune with Optuna](optuna.md#evaluate-on-the-validation-split) uses one to run prediction on the validation subset. See [External models and datamodules](../concepts/extensibility/runtime-implementations.md#compatibility-checks-and-runtime-checks) for compatibility checks.
+Composite models can only be config-built, but the family accepts an optional datamodule override. [Tune with Optuna](optuna.md#score-the-validation-embeddings) uses one to run prediction on the validation subset. See [External models and datamodules](../concepts/extensibility/runtime-implementations.md#compatibility-checks-and-runtime-checks) for compatibility checks.
 
 ## Run the examples
 
