@@ -16,7 +16,7 @@ Transform pipelines separate preprocessing and augmentation from the dataset imp
 
 <figcaption>
   A transform bundle contains separate training and validation pipeline sequences.
-  Each pipeline applies ordered steps, which can individually be wrapped in RandomApply.
+  Each pipeline applies ordered steps, whose transforms can individually be wrapped in RandomApply.
   Here, 2 pipelines derive different views from the same input field.
   Separate sequences let you restrict stochastic transforms to training;
   <strong>BenchRep does not enforce deterministic validation transforms.</strong>
@@ -83,9 +83,13 @@ The resolver checks that both route names are declared and image-valued. At runt
   apply_to: [training]
 ```
 
-The default `random_apply: 1.0` always calls the transform. Below 1, BenchRep wraps that individual step in torchvision's `RandomApply`; skipping it passes the tensor through unchanged. This is separate from randomness inside the transform itself, including any probability in its `params`.
+The default `random_apply: 1.0` always calls the transform. Below 1, BenchRep wraps that step's transform in torchvision's `RandomApply`; skipping it passes the tensor through unchanged. This is separate from randomness inside the transform itself, including any probability in its `params`.
 
 Transforms are applied when samples are accessed, rather than once to a stored, preprocessed dataset. Repeated reads can therefore produce different augmentations. A validation-targeted step can also be random: BenchRep does not automatically make validation transforms deterministic.
+
+## Routing for YOYO models
+
+With config-built YOYO data, every pipeline must specify `input`; an omitted `output` reuses that name. No composite declarations are needed. The routed fields must contain tensors when the pipeline runs, and the model must consume the resulting batch fields. A [datamodule override](../extensibility/runtime-implementations.md#supply-a-datamodule) owns its own preprocessing, so the workflow does not apply these configured pipelines to its batches.
 
 ## Prediction inherits validation processing
 
@@ -103,6 +107,6 @@ Validation-targeted steps remain available for inheritance even if training used
 
 ## Runtime implementation
 
-The data builder instantiates registered transforms as [`TransformStep`][benchrep.architecture.data.transforms.TransformStep] objects and groups them into [`TransformPipeline`][benchrep.architecture.data.transforms.TransformPipeline] objects. [`TransformedDataset`][benchrep.architecture.data.datasets.TransformedDataset] wraps a dataset and performs field lookup, pipeline execution, and output assignment inside [`__getitem__()`][benchrep.architecture.data.datasets.TransformedDataset]. [`BenchRepDataModule`][benchrep.architecture.data.datamodule.BenchRepDataModule] applies the appropriate wrapper to each subset.
+The data builder instantiates registered transforms, stores them in [`TransformStep`][benchrep.architecture.data.transforms.TransformStep] objects, and assembles those steps into [`TransformPipeline`][benchrep.architecture.data.transforms.TransformPipeline] objects. [`TransformedDataset`][benchrep.architecture.data.datasets.TransformedDataset] wraps a dataset and performs field lookup, pipeline execution, and output assignment inside [`__getitem__()`][benchrep.architecture.data.datasets.TransformedDataset]. [`BenchRepDataModule`][benchrep.architecture.data.datamodule.BenchRepDataModule] applies the appropriate wrapper to each subset.
 
 A supplied datamodule owns its own preprocessing, so workflow-configured transform pipelines are bypassed. When constructing a [`BenchRepDataModule`][benchrep.architecture.data.datamodule.BenchRepDataModule] directly, you can supply pipeline objects through its `training_pipelines`, `validation_pipelines`, and `prediction_pipelines` arguments. See [Datasets and transforms](../../reference/interfaces.md#datasets-and-transforms) and [Datamodules](../../reference/interfaces.md#datamodules) for these Python interfaces.
