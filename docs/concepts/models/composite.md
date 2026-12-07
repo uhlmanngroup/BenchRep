@@ -1,8 +1,8 @@
-# Composite models
+# Composite family
 
 A composite model lets you describe the model's computation in configuration: which components to construct, which values they consume, and where their outputs go. Unlike a canonical AE/VAE, it does not assume an encoder–decoder chain or automatically connect outputs to losses.
 
-Use it for multiple image inputs or augmented views, shared encoders, several prediction heads, or combined reconstruction, classification, regression, and contrastive objectives. A composite model need not reconstruct its input or contain a variational head. Its current input contract does, however, require at least one image field with the `sample_image` role.
+Use it for multiple image inputs or augmented views, shared encoders, several prediction heads, or combined reconstruction, classification, regression, and contrastive objectives. A composite model need not reconstruct its input or contain a variational head. Its batch contract requires at least one image input declared with the `sample_image` role.
 
 ## Describe values, components, and connections
 
@@ -10,7 +10,7 @@ The configuration separates 3 questions:
 
 | Section | Question it answers |
 | --- | --- |
-| `composite_model_declarations` | Which batch fields does the model expect, and which values will its computation produce? |
+| `composite_model_declarations` | Which input fields and annotations does the batch supply, and which tensors will the model produce? |
 | `composite_model_components` | Which registered modules should BenchRep instantiate, with which constructor parameters? |
 | `composite_model_assembly` | How are those modules called, and how do their inputs and outputs connect? |
 
@@ -60,44 +60,59 @@ composite_model_assembly:
     outputs: produces.x_hat
 ```
 
-In `expects`, `x` is the batch field's name and `sample_image` describes its role. In `components`, `image_encoder` is an identifier you choose; `kind` selects the registry and `name` selects a registered implementation or alias. In `assembly`, `encode` identifies a call to that component.
+In `expects`, `x` is the batch field's name and `sample_image` describes its role. Under `composite_model_components`, `image_encoder` is an identifier you choose; `kind` selects the registry and `name` selects a registered implementation or alias. Under `composite_model_assembly`, `encode` identifies a call to that component. A component defines an instance to construct; an assembly step defines an invocation of that instance.
 
-An input connection such as `x: expects.x` means “pass the batch field `x` to this component's `forward(x=...)` argument.” `z: produces.z` passes a previously computed value to the decoder's `z` argument. Constructor settings remain in `params`; they are not runtime input connections.
+`kind` must be one of 3 values:
+
+| Kind | Typical purpose |
+| --- | --- |
+| `encoder` | Extract features from an input, such as an image. |
+| `decoder` | Generate an image from a representation, for example a reconstruction. |
+| `head` | Perform an additional computation, such as projection, classification, regression, or producing variational latent parameters. |
+
+`kind` selects the registry for `name`, not the component's position in the graph. A model need not use all 3 kinds. Connections depend on the registered [input and output contract](component-contracts.md#construction-and-computation-are-separate).
+
+In assembly steps and composite loss wiring, each input mapping connects an argument name on the left to a declared value on the right: `expects.*` refers to a batch field, while `produces.*` refers to a model output.
+
+For example, `x: expects.x` passes the batch field `x` to a component's `forward(x=...)` argument. `z: produces.z` passes the output named `z`, computed by an upstream assembly step (in dependency order, not configuration order; see below), to the decoder's `z` argument. Constructor settings remain in `params`; they are not runtime input connections.
 
 `produces` includes intermediate values as well as final outputs. For example, a composite VAE declares encoder features, Gaussian parameters, a sample, and a reconstruction. Components returning several tensors bind them by key; see [Architecture component contracts](component-contracts.md#one-tensor-or-a-mapping).
 
 ### Execution order and shared weights
 
-BenchRep derives execution order from the connections, rather than relying on the order in which assembly steps were written. The [implementation](#implementation) below explains how those dependencies become an executable plan.
+BenchRep orders assembly steps by their dependencies, not their configuration order. The [implementation](#implementation) below explains how those dependencies become an executable plan.
 
 <strong class="highlight">A component identifier refers to one instantiated module.</strong> Multiple assembly steps can call the same component on different inputs, sharing its weights. For example, 2 augmented images can pass through the same encoder. To use independently trained encoders instead, declare 2 component identifiers, even if they select the same registered implementation.
 
-Composite construction does not infer matching feature widths between components. In the example, the encoder's `output_dim` and decoder's `input_dim` are both explicitly `32`. Structure checks distinguish images from vectors; they do not prove that every numerical dimension is compatible.
+Unlike canonical construction, **Composite does not infer feature widths or decoder starting shapes** from upstream components. Supply the required constructor dimensions; the example explicitly sets both the encoder's `output_dim` and decoder's `input_dim` to `32`. Structure checks distinguish images from vectors but do not verify numerical dimension compatibility.
 
 ## Declared roles
 
-Names such as `x`, `z`, or `class_logits` are yours to choose. Their **roles** describe what the values represent and let BenchRep check or guide their use. A role also determines the expected [tensor structure](component-contracts.md#tensor-structure-is-not-tensor-size).
+Names such as `x`, `z`, or `class_logits` are yours to choose, but assembly and loss wiring must refer to them by those exact names. Their **roles** must come from BenchRep's predefined set: they describe what the values represent and let BenchRep check or guide their use. A role also determines the expected [tensor structure](component-contracts.md#tensor-structure-is-not-tensor-size).
 
 ### Inputs: images, targets, and conditions
 
 All fields declared under `expects` must be available in the batch after [transforms](../data/transforms.md). A field can be consumed by an architecture component, a loss, or both.
 
-| Role | Meaning |
-| --- | --- |
+| Role | Description                                                                                                                                                                 |
+| --- |-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | `sample_image` | A primary image input. At least one is required; the first establishes the runtime batch size. If there is exactly one, it is also the default input for routed transforms. |
-| `positive_image`, `negative_image` | Related and contrasting image inputs, for example in a triplet objective. The dataset or transforms must supply them; these roles do not select pairs or negatives. |
-| `condition_image` | An additional image used to condition a computation. It must be connected to a component that accepts it. |
-| `categorical_prediction_target_scalar` | One categorical target per sample, such as an integer class label. |
-| `categorical_prediction_target_vector` | A vector-valued categorical target, such as a class-distribution encoding. The selected loss must support this role and encoding. |
-| `continuous_prediction_target_scalar`, `continuous_prediction_target_vector` | One continuous target or a vector of continuous targets per sample. |
-| `categorical_condition_scalar`, `categorical_condition_vector` | Categorical information supplied as a conditioning input, represented by a scalar or vector. |
-| `continuous_condition_scalar`, `continuous_condition_vector` | Continuous conditioning information, represented by a scalar or vector. |
+| `positive_image`, `negative_image` | Related and contrasting image inputs, for example in a triplet objective. The dataset or transforms must supply them; these roles do not select pairs or negatives.         |
+| `condition_image` | An additional image used to condition a computation. It must be connected to a component that accepts it.                                                                   |
+| `categorical_prediction_target_scalar` | One categorical target per sample, represented by a scalar in the encoding required by the selected loss (e.g. integer class label).                                        |
+| `categorical_prediction_target_vector` | A vector-valued categorical target, such as a class-distribution encoding. The selected loss must support this role and encoding.                                           |
+| `continuous_prediction_target_scalar`, `continuous_prediction_target_vector` | One continuous target or a vector of continuous targets per sample.                                                                                                         |
+| `categorical_condition_scalar`, `categorical_condition_vector` | Categorical information supplied as a conditioning input, represented by a scalar or vector.                                                                                |
+| `continuous_condition_scalar`, `continuous_condition_vector` | Continuous conditioning information, represented by a scalar or vector.                                                                                                     |
 
-A target is a value an objective asks the model to predict; a condition is information made available to the computation. Declaring either does not create a loss or connect it automatically. Categorical roles do not perform one-hot encoding, choose a dtype, or apply softmax: those requirements belong to the selected component or loss.
+!!! note "In-batch negatives"
+    Contrastive losses that use other samples in the batch as negatives do not require a `negative_image` field. That role is for explicitly supplied negative images.
+
+A target is a value an objective asks the model to predict; a condition is information supplied to guide the model's computation, such as a class label specifying what kind of image to generate. Declaring either does not create a loss or connect it automatically. Categorical roles do not perform one-hot encoding, choose a dtype, or apply softmax: those requirements belong to the selected component or loss.
 
 ### Outputs: representations, predictions, and auxiliary values
 
-| Role | Meaning |
+| Role | Description |
 | --- | --- |
 | `embedding_vector` | A learned representation intended for downstream use. |
 | `projection_vector` | A projected or intermediate representation, for example features passed to another head or a contrastive objective. |
@@ -108,6 +123,8 @@ A target is a value an objective asks the model to predict; a condition is infor
 | `categorical_auxiliary_scalar`, `categorical_auxiliary_vector` | Supporting categorical values that are not designated prediction outputs. |
 | `continuous_auxiliary_scalar`, `continuous_auxiliary_vector` | Supporting continuous values, such as a VAE's posterior log-variance vector. |
 
+Auxiliary roles describe supporting values rather than the model's main representations or predictions. They can still be essential to the computation: a VAE's posterior log-variance, for example, supplies the KL loss. Auxiliary values can feed later components or losses and, where supported, be selected for export.
+
 The distinction between roles can be descriptive for one operation and functional for another. For example, both `embedding_vector` and `projection_vector` can connect to a vector-valued component input, enter the built-in triplet loss, or serve as an AnnData `primary_key`. But the built-in Gaussian KL loss accepts `embedding_vector` or `continuous_auxiliary_vector` for its mean input, not `projection_vector`.
 
 Architecture ports check **structure**, ordinary loss ports check **supported roles**, and prediction exports use both roles and structures. Vector outputs can be selected for AnnData; declared scalar inputs and selected scalar outputs become observation columns. Reconstruction exports specifically select `reconstruction_image` outputs. See [Loss wiring](losses.md#wire-composite-losses) and [Selecting prediction exports](../prediction/exports.md).
@@ -116,16 +133,40 @@ Architecture ports check **structure**, ordinary loss ports check **supported ro
 
 `batch_metadata` is optional. When present, it declares annotations to retain for prediction:
 
-| Role | Meaning and effect |
+| Role | Description |
 | --- | --- |
 | `index` | Sample identifiers used as the AnnData observation index. At most one field can have this role. |
 | `group` | Observation annotations, such as labels or experimental groups. It does not cause grouped splitting or sampling. |
 
-Every declared metadata field must be present in the batch. Metadata is separate from `expects`: it cannot be wired into ordinary component or loss inputs. If a label is used for classification, declare it as a target under `expects`; if it only annotates predictions, `batch_metadata` is appropriate. Custom objectives receive the complete batch and can access either.
+Declared metadata fields are required during training, validation, and prediction, but cannot feed ordinary components or losses. A classification target belongs in `expects`; a label used only to annotate predictions belongs in `batch_metadata`. Custom objectives receive the complete batch and can access both.
+
+### Making sense of declarations
+
+Between declarations, roles, component contracts, and assembly wiring, there is a lot to keep track of. The following rules bring together what must be declared, supplied, and connected; and what can be left unused.
+
+1. **Every assembly input and output, and every ordinary-loss input, must be declared:** batch fields must appear in `expects`, and model outputs in `produces`.
+    - `batch_metadata` supplies prediction annotations; it cannot be used in assembly or ordinary loss wiring.
+
+2. **The batch must contain every declared input and metadata field:** all entries under `expects` and `batch_metadata` must exist in the post-transformation batch provided to the model.
+    - A batch can contain undeclared fields, and they remain accessible to custom objectives.
+
+3. **Every component output must be bound in assembly:** all outputs specified by the component's registered result contract must be mapped to names under `produces`.
+    - The contract must match what the component actually returns. To expose fewer outputs, modify or wrap the component and register a matching contract.
+    - Tensors kept entirely inside a component do not need declarations.
+
+4. **Every declared model output must be produced exactly once:** each entry under `produces` must be assigned by exactly one assembly step.
+
+5. **Every configured component must be called:** each entry under `composite_model_components` must be referenced by at least one assembly step.
+
+6. **Produced outputs do not have to be used:** an output can remain unused by subsequent components, losses, and prediction exports.
+    - This applies to all output roles, not only auxiliary roles.
+    - An unused output is still computed and returned by the composite model.
+
+See [Component result contracts](component-contracts.md#one-tensor-or-a-mapping) for the output-binding rules.
 
 ## Attach the objective
 
-Each ordinary composite loss explicitly selects its inputs. For the autoencoder above:
+Unlike canonical models, which use fixed loss calling conventions and reject explicit wiring, composite models require explicit input wiring for ordinary losses. For the autoencoder above:
 
 ```yaml
 losses:
@@ -136,15 +177,35 @@ losses:
         target: expects.x
 ```
 
-This compares the decoder output with the input image. Wiring a different declared image target supports other arrangements, such as reconstructing a clean image from a corrupted input. Every composite model needs at least one configured loss, but no particular role is mandatory. [Losses and objectives](losses.md) explains how terms are checked and combined.
+This compares the decoder output with the input image. Other arrangements are also possible, e.g. a different declared image target could support reconstructing clean images from corrupted inputs. Custom objectives automatically receive the complete batch and model-output mappings; configuring `composite_wiring` for them raises a configuration validation error.
+
+Composite training requires at least one configured loss, but no particular role is mandatory. See [Losses and objectives](losses.md) for the supported roles, calling conventions, and combination of terms.
+
+<figure style="width: 80%; margin-inline: auto;">
+  <a class="br-image-light" href="../../assets/concepts/models/composite-configuration-light.svg">
+    <img src="../../assets/concepts/models/composite-configuration-light.svg"
+         alt="Composite autoencoder configuration showing declarations, component selection, assembly calls, and reconstruction loss wiring.">
+  </a>
+  <a class="br-image-dark" href="../../assets/concepts/models/composite-configuration-dark.svg">
+    <img src="../../assets/concepts/models/composite-configuration-dark.svg"
+         alt="Composite autoencoder configuration showing declarations, component selection, assembly calls, and reconstruction loss wiring.">
+  </a>
+  <figcaption>
+    The configuration above expressed as a composite autoencoder: the encoder’s
+    output feeds the decoder, and MSE compares the reconstruction with the input
+    image. Named references connect batch fields and computed tensors to the
+    arguments of each component and loss. Faded components are inactive in the
+    illustrated assembly step.
+  </figcaption>
+</figure>
 
 ## Implementation
 
-<strong class="highlight">Composite assembly connects tensor values, not module objects.</strong> BenchRep instantiates the modules, then follows a resolved plan that says which tensors to pass to each call and where to store its results. The model's `forward()` method interprets that plan using ordinary PyTorch operations.
+Resolution produces a plan of component calls and tensor bindings; construction supplies the modules. [`CompositeModel`][benchrep.architecture.models.composite.CompositeModel], a Lightning module, executes this plan on batches through `forward()`, allowing one executor to support different architectures.
 
 ### Resolve the configuration into a plan
 
-The [composite resolver](https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/assembly/resolvers/composite_model_resolver.py) produces a `CompositeModelSpec`. This is a collection of dataclasses describing the computation; it contains no instantiated neural-network modules or batch tensors.
+`resolve_composite_model_config()` produces a `CompositeModelSpec` describing the declarations, selected components, and assembly. Its dataclasses contain no instantiated neural-network modules or batch tensors.
 
 | Config information | Resolved representation |
 | --- | --- |
@@ -153,52 +214,62 @@ The [composite resolver](https://github.com/uhlmanngroup/BenchRep/blob/main/src/
 | Each assembly step | A step specification naming its component, its input sources, and its output destinations |
 | Dependencies between steps | Assembly steps grouped into execution levels |
 
-For example, the decoder's `z: produces.z` connection becomes `inputs_from_model_outputs={"z": "z"}`. Its `outputs: produces.x_hat` becomes the destination name `x_hat`. References to `expects.*` go into a separate input-source mapping, so execution does not repeatedly parse dotted strings or rediscover their meaning.
+`_resolve_assembly_step()` checks each invocation against its registered [component contract](component-contracts.md) and converts the `str` references into explicit bindings. For example, the decoder's `z: produces.z` connection becomes `inputs_from_model_outputs={"z": "z"}`: the key is the component's argument name, and the value identifies a computed tensor. Its `outputs: produces.x_hat` becomes `results_to_model_outputs="x_hat"`. References to `expects.*` are stored in `inputs_from_model_inputs`.
 
-The resolver checks these connections against registered [component contracts](component-contracts.md). It also records which step produces each declared output, then repeatedly selects steps whose producers have already been ordered. If steps remain but none can run next, the graph contains a dependency cycle. Missing references, unused components, and outputs without exactly one producer are rejected.
+The executor uses these mappings to retrieve arguments and store results without reparsing the configuration for each batch.
 
-Loss configuration is resolved separately into `LossSpec` objects using the same declarations. The resulting training run specification therefore holds both an **architecture plan** and a **loss plan**. This separation lets the architecture describe computation without embedding a particular objective in each component. The [wizard](../workflows/wizards.md) can preview the resolved architecture before modules are constructed.
+`_validate_and_order_assembly_steps()` records the producer of each declared output, then groups calls into dependency levels. A step can enter the next level once all steps producing its inputs are in earlier levels. If unresolved steps remain but none is ready, their dependencies contain a cycle. Missing references, unused components, and outputs without exactly one producer are rejected. Steps within one level retain their configuration order. See the [composite resolver](https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/assembly/resolvers/composite_model_resolver.py) for the binding and ordering logic.
+
+`resolve_composite_loss_configs()` separately resolves loss wiring against the same declarations, producing `LossSpec` objects. The run specification therefore carries both an **architecture plan** and a **loss plan**. Unlike canonical models, which use fixed loss calling conventions, `CompositeModel` receives the resolved loss specifications alongside the loss modules so it can follow each term's configured wiring. See [Loss implementation](losses.md#implementation) for this distinction.
+
+The **model specification graph** visualizes how BenchRep has interpreted your configuration: the resolved component calls, their connections, and the loss wiring. It describes the planned computation without tracing tensor operations inside components.
+
+[`build_composite_model_spec_graph()`][benchrep.records.architecture.build_composite_model_spec_graph] creates nodes for declared values, assembly calls, and losses, then connects them using the resolved bindings. Assembly calls are grouped by dependency level, and calls sharing a component are marked accordingly. Because this requires neither instantiated modules nor a forward pass, the [wizard](../workflows/wizards.md) can preview the graph before model construction.
+
+For a view of tensor operations during execution, BenchRep can also export a Torchview graph during post-training finalization. See [Model inspection](../training/inspection.md#inspect-model-structure) for configuration and [architecture.py](https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/records/architecture.py) for both graph implementations.
 
 ### Construct the model and its modules
 
-The [model builder](https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/assembly/builders/model_builder.py) creates one module for each component ID by looking up its registry entry and passing its constructor parameters. It also builds the loss modules and optimizer/scheduler factories, then passes everything to [`CompositeModel`][benchrep.architecture.models.composite.CompositeModel].
+`build_model()` dispatches to `build_composite()`, which calls the appropriate registry's `create()` once per component ID with its configured constructor parameters. It bypasses the canonical `build_encoder()` and `build_decoder()` helpers and their dimension inference.
 
-The model keeps component instances in `self.components_by_id`, a PyTorch `ModuleDict`, and loss terms in nested `ModuleDict` containers indexed by role and loss ID. These containers register the modules as children of the model: their parameters and buffers participate in device movement, parameter discovery, and checkpointing.
+The builder also calls `build_loss_terms()` and prepares the optimizer and optional scheduler factories. It passes these objects, the component instances, and both resolved plans to [`CompositeModel`][benchrep.architecture.models.composite.CompositeModel]. See the [model builder](https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/assembly/builders/model_builder.py) for this construction path.
 
-Assembly steps hold component IDs rather than their own copies of modules. This is why calling `image_encoder` in 2 steps shares weights, while declaring 2 component IDs creates separate instances.
+Components are registered in the `ModuleDict` `self.components_by_id`; losses in nested `ModuleDict`s under `self.losses_by_role`, keyed by role and loss ID. These child modules participate in device movement and checkpointing. [`configure_optimizers()`][benchrep.architecture.models.composite.CompositeModel.configure_optimizers] passes `self.parameters()` to the optimizer factory, including trainable parameters inside custom objectives.
+
+Assembly steps reference component IDs, so repeated calls share one module's weights; separate IDs create separate instances.
 
 ### Execute one batch
 
-The training hook checks the batch's declared fields and extracts the `expects` tensors into a `model_inputs` dictionary. [`forward()`][benchrep.architecture.models.composite.CompositeModel.forward] then creates an empty `model_output` dictionary and visits assembly steps in dependency order.
+During training, validation, and prediction, `_extract_model_inputs_from_batch()` requires every declared input and metadata field, but extracts only the `expects` tensors into `model_inputs` for the forward executor.
+
+[`CompositeModel.forward()`][benchrep.architecture.models.composite.CompositeModel.forward] validates input tensor structures and batch sizes, initializes an empty `model_output`, and executes steps in dependency order. Each step gathers keyword arguments from `model_inputs` and existing `model_output` entries, then calls the module identified in `self.components_by_id`.
 
 For the autoencoder above, the effective calls are:
 
 ```python
-model_output["z"] = components_by_id["image_encoder"](
+model_output["z"] = self.components_by_id["image_encoder"](
     x=model_inputs["x"],
 )
-model_output["x_hat"] = components_by_id["image_decoder"](
+model_output["x_hat"] = self.components_by_id["image_decoder"](
     z=model_output["z"],
 )
 ```
 
-The actual executor performs these calls in a loop. For each step, it gathers the specified tensors into keyword arguments, calls the selected module, checks the returned tensor or mapping, and stores its values under the declared output names. Checks include tensor structure, batch size, and exact mapping keys. Independent steps at the same dependency level still execute sequentially.
+After each call, `_validate_and_bind_assembly_step_result()` checks tensor structure, batch size, and exact keys for mapping results, then binds the tensors to their declared output names. The executor adds them to `model_output` for later steps. Steps within a dependency level execute sequentially.
 
-This process supports branches and joins without special model classes. Several steps can read the same tensor; a component accepting several arguments can consume values from different branches. The returned dictionary contains every declared output, including intermediate values.
+Branches arise when several steps read the same value; joins arise when one component receives arguments from different branches. The returned dictionary contains every declared output, including intermediate values. These extraction, execution, and result-binding helpers are implemented in [composite.py](https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/architecture/models/composite.py).
 
 ### Compute losses and propagate gradients
 
-After the forward pass, the model follows each loss specification to gather its inputs. The reconstruction term above receives `model_output["x_hat"]` and `model_inputs["x"]`. Custom objectives instead receive the original batch and the complete output dictionary. The model evaluates each loss module, applies its effective weight, and returns their scalar sum from `training_step()`; see [Loss implementation](losses.md#implementation).
+[`training_step()`][benchrep.architecture.models.composite.CompositeModel.training_step] and [`validation_step()`][benchrep.architecture.models.composite.CompositeModel.validation_step] call `_compute_loss_step()`, which runs the forward computation, gathers loss arguments according to each `LossSpec`, and returns the weighted scalar objective. The reconstruction term above receives `model_output["x_hat"]` and `model_inputs["x"]`; custom objectives receive the original batch and complete output dictionary. See [Loss implementation](losses.md#implementation) for construction, weighting, and logging.
 
-<strong class="highlight">The resolved execution plan and PyTorch's autograd graph are different things.</strong> The plan fixes which calls to make. During each forward pass, the tensor operations inside those calls build the autograd graph that records how values depend on trainable parameters.
-
-Routing tensors through dictionaries does not detach or copy them. Lightning can therefore backpropagate the summed loss through every contributing branch. Repeated calls to a shared component contribute gradients to the same parameters; an output with no path to a loss does not acquire a training signal merely because it was declared. BenchRep supplies the call plan and objective, while PyTorch handles differentiation.
+**BenchRep’s execution plan specifies calls and routing, not PyTorch’s autograd graph.** Routing neither copies nor detaches tensors. Lightning backpropagates the summed loss through connected branches using autograd, accumulating gradients across calls to shared components. Outputs receive a training signal only if they contribute to a loss.
 
 ## Prediction behavior
 
-Prediction reconstructs the composite model from the training run's recorded configuration and checkpoint. Its declared inputs are still required, including targets declared under `expects`; prediction does not automatically remove unused inputs or graph branches. Export selection chooses which results to save, not which assembly steps to execute.
+Prediction reconstructs the composite model from the training run's recorded configuration and checkpoint. Its declared inputs are still required in the batch, even if unused. Export selection chooses which results to save, not which assembly steps to execute.
 
-For a composite VAE, a prediction config can reroute the decoder from the sampled latent to the mean:
+Prediction configuration can override selected assembly input connections. For example, a composite VAE can reroute its decoder from the sampled latent to the posterior mean:
 
 ```yaml
 inference:
@@ -208,8 +279,10 @@ inference:
         z: produces.z_mu
 ```
 
-This fragment assumes a `reconstruct` step whose `z` input originally uses a sample produced by the same variational-head step as `z_mu`. These overrides only replace existing `produces.*` input connections with outputs from the same producer; they cannot replace components or output bindings. See the [prediction inference schema](../../reference/schemas/prediction.md).
+This fragment assumes a `reconstruct` step whose `z` input originally uses a sample produced by the same variational-head step as `z_mu`. These overrides only replace existing `produces.*` input connections with outputs from the same producer; they cannot replace components or output bindings. See [Composite assembly input overrides](../workflows/overrides.md#adjust-composite-wiring-for-prediction) for the rules and the [prediction inference schema](../../reference/schemas/prediction.md#inference-and-composite-rewiring) for the fields.
 
-The prediction hook runs the forward graph without computing training losses, then returns [`CompositePredictionOutput`][benchrep.interfaces.contracts.CompositePredictionOutput], containing declared inputs, outputs, and batch metadata. These are the tensors and annotations from which the export layer selects artifacts.
+BenchRep resolves the modified assembly again before constructing the prediction model, checking the new connections against the component contracts. The prediction-specific preparation is implemented in the [prediction resolver](https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/assembly/resolvers/prediction_config_resolver.py), which reuses the same composite model and loss resolvers called in training.
 
-Whole-model runtime overrides are <strong class="highlight">currently supported only by the canonical families</strong>. For composite models, extend registered architecture components and losses, then assemble them through configuration. Datamodule overrides remain available. The [:material-script-text-outline: multitask composite example](https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/examples/usage/08A_dual_input_multitask_composite_vae_yaml.py) demonstrates several of these mechanisms together.
+[`predict_step()`][benchrep.architecture.models.composite.CompositeModel.predict_step] runs the same forward executor without computing losses and returns [`CompositePredictionOutput`][benchrep.interfaces.contracts.CompositePredictionOutput] with declared inputs, outputs, and batch metadata for export selection.
+
+Whole-model runtime overrides are <strong class="highlight">not supported by the Composite family</strong>. Use [YOYO](yoyo.md) to supply a complete model implementation, or a canonical family when its contract fits. For composite models, extend registered architecture components and losses, then assemble them through configuration. Datamodule overrides remain available. The [:material-script-text-outline: multitask composite example](https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/examples/usage/08A_dual_input_multitask_composite_vae_yaml.py) demonstrates several of these mechanisms together.
