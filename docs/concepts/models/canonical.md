@@ -74,7 +74,7 @@ For direct Python use, `forward(x, reconstruction_latent_source="mean")` selects
 
 ## What can be changed?
 
-Registered encoders and decoders can have different internal architectures, provided they implement the [canonical component interfaces](component-contracts.md#canonical-components-also-expose-dimensions). Loss registries can also be extended. A [custom objective](losses.md#custom-objectives) can use additional batch fields, such as labels, and may contain learnable modules of its own.
+Registered encoders and decoders can have different internal architectures, provided they implement the [canonical component interfaces](component-contracts.md#canonical-models-predefined-interfaces-and-dimensions). Loss registries can also be extended. A [custom objective](losses.md#custom-objectives) can use additional batch fields, such as labels, and may contain learnable modules of its own.
 
 The standard canonical configuration does not, however, declare multiple model inputs, add arbitrary heads, rewire the forward graph, or select a separate reconstruction target. Nor does placing labels in a batch create a supervised objective. Use [composite assembly](composite.md) when you want these relationships expressed in configuration.
 

@@ -1,24 +1,97 @@
 # Architecture component contracts
 
-A component's constructor tells BenchRep how to create it. Its **runtime contract** tells BenchRep how it can be connected to other components: which arguments `forward()` accepts, and whether it returns an image, a vector, or a mapping of tensors.
+BenchRep uses several [registry entry types](../extensibility/registration.md#four-entry-types) for different kinds of components. Encoders, decoders, and heads use [`ArchitectureComponent`][benchrep.architecture.composite_model_component_contracts.ArchitectureComponent], which pairs a module class with a **runtime contract** describing its `forward()` inputs and outputs.
 
-These contracts make configuration-driven assembly possible without hard-coding every encoder, decoder, or head into the model executor. They check the interface, not whether a component is scientifically appropriate for a task.
+Canonical and Composite models share these registrations, but use them differently:
 
-## Construction and computation are separate
+- **Canonical models require components to fit predefined interfaces.** An external encoder or decoder must already satisfy those interfaces or be wrapped to do so.
+- **Composite lets the assembly fit the component's interface.** You can connect its existing arguments and outputs through configuration, or wrap it to expose an interface you prefer.
 
-An encoder configuration might pass `input_shape`, `hidden_dims`, and `output_dim` to its constructor. An assembly step then calls that instance with `x=...`. Constructor arguments belong in `params`; tensors passed during execution belong in the step's `inputs` mapping.
+[YOYO models](yoyo.md) cannot be built from config, so this section is irrelevant for them.
 
-The encoder, decoder, and head registries store [`ArchitectureComponent`][benchrep.architecture.composite_model_component_contracts.ArchitectureComponent] entries, each describing:
+## The architecture registry entry
 
-| Part | Purpose |
-| --- | --- |
-| `component` | The `torch.nn.Module` class to instantiate |
-| `runtime_inputs` | Named [`ComponentPort`][benchrep.architecture.composite_model_component_contracts.ComponentPort] entries matching the component's forward arguments |
-| `runtime_result` | A single-tensor or mapping result contract |
+[`ArchitectureComponent`][benchrep.architecture.composite_model_component_contracts.ArchitectureComponent] is a dataclass with three fields:
 
-For example, the registered MLP encoder accepts an image through `x` and returns a vector. The MLP decoder accepts a vector through `z` and returns an image. `kind: encoder`, `decoder`, or `head` chooses the registry; it is the entry's contract that describes its callable interface.
+| Field | Purpose                                                                                                                                                                                                                                                         |
+| --- |-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `component` | The `torch.nn.Module` class to instantiate                                                                                                                                                                                                                      |
+| `runtime_inputs` | A tuple of [`ComponentPort`][benchrep.architecture.composite_model_component_contracts.ComponentPort] objects describing the tensor arguments accepted by `forward()`                                                                                           |
+| `runtime_result` | A [`ComponentTensorResult`][benchrep.architecture.composite_model_component_contracts.ComponentTensorResult] or [`ComponentMappingResult`][benchrep.architecture.composite_model_component_contracts.ComponentMappingResult] describing what `forward()` returns |
 
-Use [`inspect_registry()`][benchrep.inspect_registry] to inspect both the constructor and contract:
+The entry describes the component's interface independently of any particular model. Constructor arguments remain separate: they come from the configuration's `params` when BenchRep instantiates the component.
+
+### Input ports
+
+Each [`ComponentPort`][benchrep.architecture.composite_model_component_contracts.ComponentPort] describes one named tensor:
+
+- **`name`** identifies the corresponding `forward()` argument.
+- **`supported_structures`** lists the permitted tensor structures, such as `("image",)` or `("vector",)`.
+
+For example, the MLP encoder's input port is named `x` and accepts images. This describes how to call the encoder; the consuming model determines which tensor to pass.
+
+### The result contract
+
+A component can return either one tensor or a mapping of named tensors:
+
+| Contract | Fields | Return form |
+| --- | --- | --- |
+| [`ComponentTensorResult`][benchrep.architecture.composite_model_component_contracts.ComponentTensorResult] | `supported_structures` | One unnamed tensor |
+| [`ComponentMappingResult`][benchrep.architecture.composite_model_component_contracts.ComponentMappingResult] | `outputs`, a tuple of `ComponentPort` objects | A mapping whose keys match the output-port names exactly |
+
+[`ComponentPort`][benchrep.architecture.composite_model_component_contracts.ComponentPort] therefore serves two purposes: in `runtime_inputs`, its `name` identifies a forward argument; in a mapping result's `outputs`, it identifies a returned key. In both cases, `supported_structures` describes the corresponding tensor.
+
+For instance, the MLP encoder uses [`ComponentTensorResult`][benchrep.architecture.composite_model_component_contracts.ComponentTensorResult] because it returns one vector tensor. The [`GaussianVariationalHead`][benchrep.architecture.heads.variational.GaussianVariationalHead] uses [`ComponentMappingResult`][benchrep.architecture.composite_model_component_contracts.ComponentMappingResult] with three vector ports named `z_sample`, `z_mu`, and `z_logvar`.
+
+Components must return a tensor or a mapping of named tensors. To use an implementation that returns a tuple or list, wrap it to expose one of these supported forms.
+
+### Supported tensor structures
+
+Both [`ComponentPort`][benchrep.architecture.composite_model_component_contracts.ComponentPort] and [`ComponentTensorResult`][benchrep.architecture.composite_model_component_contracts.ComponentTensorResult] use a `supported_structures` tuple. Its entries use the [`TensorStructure`][benchrep.architecture.composite_model_roles.TensorStructure] type, which permits three values:
+
+| Structure | Batched shape | Example |
+| --- | --- | --- |
+| `scalar` | `(B,)` or `(B, 1)` | One regression value per sample |
+| `vector` | `(B, D)` | An embedding or class-logit vector |
+| `image` | `(B, C, H, W)` | A batch of 2D multichannel images |
+
+Here, `B` is the batch size, `D` the number of features per sample, and `C`, `H`, and `W` the image's channels, height, and width.
+
+The tuple lists alternatives for **one tensor**. Input ports can support multiple structures, although no built-in input port currently does. There is a built-in example on the output side: [`MLPHead`][benchrep.architecture.heads.mlp.MLPHead] declares `("scalar", "vector")` in its result contract, supporting use cases such as scalar regression and multiclass classification. With `output_dim=1`, it returns `(B, 1)`, representing a scalar or a one-element vector per sample, depending on the declared role. With `output_dim>1`, it returns a vector of that width per sample, such as one logit per class.
+
+These categories support structural compatibility checks during Composite configuration resolution and runtime execution. They do not specify exact feature widths, channel counts, dtypes, or numerical ranges. A 32-dimensional vector remains incompatible with a layer expecting 64 features. Some mismatches fail during module execution; others, such as inappropriate scaling, can produce misleading results without raising an error.
+
+## Example: the built-in MLP encoder
+
+BenchRep's MLP encoder registration puts these pieces together:
+
+```python
+ENCODERS._register_builtin(
+    "mlp",
+    ArchitectureComponent(
+        component=MLPEncoder,
+        runtime_inputs=(
+            ComponentPort(
+                name="x",
+                supported_structures=("image",),
+            ),
+        ),
+        runtime_result=ComponentTensorResult(
+            supported_structures=("vector",),
+        ),
+    ),
+    "dense",
+    "fully_connected",
+    "fc",
+)
+```
+
+This registers `MLPEncoder` under `mlp`, with three aliases, and declares an image input named `x` and an unnamed vector result. It does not construct the encoder: settings such as `input_shape`, `hidden_dims`, and `output_dim` are supplied later through `params`. See [builtins.py](https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/assembly/registries/builtins.py) for the built-in registrations.
+
+!!! warning "Use the public registration method"
+    **Register external components with `register()` under a new name, not `_register_builtin()`.** The internal method skips built-in initialization and external-registration policy checks. Using it externally can defer name-collision failures until built-ins are initialized later.
+
+Use [`inspect_registry()`][benchrep.inspect_registry] to inspect a registered constructor and its runtime contract:
 
 ```python
 from benchrep import inspect_registry
@@ -27,29 +100,34 @@ inspect_registry("encoder", "mlp")
 inspect_registry("head", "gaussian_variational")
 ```
 
-## Tensor structure is not tensor size
+## How model families use the contract
 
-[`TensorStructure`][benchrep.architecture.composite_model_roles.TensorStructure] describes each sample's structure. Composite runtime checks expect these batched shapes:
+### Canonical models: predefined interfaces and dimensions
 
-| Structure | Batched shape | Example |
+Canonical models determine how encoders and decoders are called and how their results are used. Encoders and decoders selected through configuration must implement the corresponding [`BaseEncoder`][benchrep.architecture.encoders.base.BaseEncoder] or [`BaseDecoder`][benchrep.architecture.decoders.base.BaseDecoder] interface. These expose dimension information in addition to the registered runtime contract:
+
+| Interface | Required dimension | Optional shape information |
 | --- | --- | --- |
-| `scalar` | `(B,)` or `(B, 1)` | One regression value per sample |
-| `vector` | `(B, F)` | An embedding or class-logit vector |
-| `image` | `(B, C, H, W)` | A batch of 2D multichannel images |
+| Encoder | Vector `output_dim` | `input_shape` and intermediate `feature_shape` |
+| Decoder | Latent `input_dim` | Image `output_shape` |
 
-A port can support several structures. Semantic [roles](composite.md#declared-roles) map to these structures: `embedding_vector` and `projection_vector`, for example, are both vectors. Architecture connections are checked at this structural level; loss connections can impose narrower semantic requirements.
+Optional shape properties may return `None`. Canonical construction uses the exposed dimensions to configure compatible decoders and VAE heads, and checks image input/output agreement when both shapes are available. Where supported, an encoder's spatial feature shape can also supply an upsampling decoder's initial shape. See [Canonical construction](canonical.md#construction-and-module-ownership) for the implementation.
 
-These declarations do not encode exact feature widths, channel counts, dtypes, or numerical ranges. Connecting a 32-dimensional vector to a layer expecting 64 features is still invalid, even though both sides are vectors. Configure compatible dimensions and preprocessing; actual module execution catches requirements beyond the declared contract.
+### Composite models: configurable connections
 
-## One tensor or a mapping
+Composite components can be ordinary `torch.nn.Module` classes with the registered contract; they need not inherit the canonical encoder or decoder bases. There is no additional mandatory head base class. Composite construction does not infer dimensions between connected components, so those dimensions must be configured consistently.
 
-[`ComponentTensorResult`][benchrep.architecture.composite_model_component_contracts.ComponentTensorResult] describes one unnamed tensor. Assembly binds it directly to a declared output:
+A component's `kind` selects the encoder, decoder, or head registry; its `name` selects the entry, and `params` supplies constructor arguments. Assembly then connects tensors to that instance. For the MLP encoder:
 
 ```yaml
+inputs:
+  x: expects.image
 outputs: produces.embedding
 ```
 
-[`ComponentMappingResult`][benchrep.architecture.composite_model_component_contracts.ComponentMappingResult] instead declares the exact keys of a returned mapping. For example, [`GaussianVariationalHead`][benchrep.architecture.heads.variational.GaussianVariationalHead] returns `z_sample`, `z_mu`, and `z_logvar`:
+This passes the declared batch field `image` to `forward(x=...)` and stores the returned tensor as `embedding`. **`x` comes from the component's interface; `image` and `embedding` come from your model declarations.** Each step must supply exactly the input names declared in the contract.
+
+For a mapping result, assembly binds each returned key separately. The Gaussian variational head, for example, could use:
 
 ```yaml
 outputs:
@@ -58,32 +136,21 @@ outputs:
   z_logvar: produces.latent_logvar
 ```
 
-The left-hand names are fixed by the component; the right-hand names are your model declarations. All contracted outputs must be bound, even if only some are used by later steps or selected for export. A tuple of tensors is not a substitute for either supported result form.
+**The return form determines the binding syntax:** even a mapping containing only one tensor requires the mapping form. All contracted outputs must be bound to declared outputs, even if some remain unused by later steps or exports. See [Composite declarations](composite.md#declared-roles).
 
-## Canonical components also expose dimensions
-
-Components used by a canonical model must implement [`BaseEncoder`][benchrep.architecture.encoders.base.BaseEncoder] or [`BaseDecoder`][benchrep.architecture.decoders.base.BaseDecoder]. These interfaces expose information needed to connect the predefined architecture:
-
-| Interface | Information supplied |
-| --- | --- |
-| Encoder | `input_shape`, vector `output_dim`, and optional spatial `feature_shape` |
-| Decoder | Latent `input_dim` and image `output_shape` |
-
-BenchRep uses this information to check input/output agreement, supply compatible decoder dimensions, and construct a VAE's variational head. Where supported, an encoder's spatial feature shape can also supply an upsampling decoder's initial shape.
-
-Composite components can be ordinary `torch.nn.Module` classes with the declared contract; they need not inherit the canonical encoder/decoder bases. There is no corresponding mandatory head base class. This allows components with several inputs or outputs while keeping the graph executor independent of their internal architecture.
+Composite derives each declared tensor's structure from its semantic [role](composite.md#declared-roles): `embedding_vector` and `projection_vector`, for example, both imply a vector. Architecture connections are checked at this structural level, while ordinary Composite loss connections additionally require a semantic role supported by the corresponding loss argument. For example, the built-in [`NTXentContrastiveLoss`][benchrep.architecture.losses.contrastive.NTXentContrastiveLoss] loss accepts `embedding_vector` or `projection_vector` for either input, but rejects `categorical_prediction_vector`, even though all three roles describe vectors.
 
 ## Checks happen at different stages
 
-The contract objects are dataclasses. Constructing an `ArchitectureComponent` checks that its declared input names can bind to the module's forward signature using placeholder arguments; it does not instantiate the module or run tensors through it. Composite resolution then uses the entry to check the configured connections before construction.
-
 | Stage | What is checked |
 | --- | --- |
-| Registration | The entry describes a module class and valid ports; the declared inputs can call its forward signature |
-| Configuration resolution | Constructor arguments match the selected signature; references, port connections, structures, and graph dependencies are valid |
-| Construction | Constructor arguments create the component; canonical dimension checks also connect its base-interface information |
-| Composite execution | Actual tensor structures, batch sizes, and result keys match the resolved declarations and bindings; module operations enforce their own requirements |
+| Contract creation and registration | A module class, valid ports and result contract, and declared inputs compatible with the forward signature |
+| Composite configuration resolution | Constructor arguments match the selected signature; references, port connections, structures, and graph dependencies are valid |
+| Construction | Constructor-specific checks run; canonical construction also checks exposed dimension compatibility |
+| Composite execution | Actual tensor structures, batch sizes, and result keys match the resolved declarations and bindings |
 
-At runtime, the [composite executor](composite.md#implementation) uses the resolved field roles and result bindings to check actual values. Contracts describe acceptable inputs and outputs; they do not reshape tensors or insert adapters. The [contract definitions](https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/architecture/composite_model_component_contracts.py) and [composite resolver](https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/assembly/resolvers/composite_model_resolver.py) implement these two stages.
+`ArchitectureComponent.__post_init__()` checks the declared forward arguments using `inspect.signature(...).bind(...)`. This verifies that they can be passed as keyword arguments without instantiating the module or executing its forward method. See the [contract definitions](https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/architecture/composite_model_component_contracts.py).
 
-When extending BenchRep, the registration contract and the implementation must agree. See [Registering components](../extensibility/registration.md), the [architecture interface reference](../../reference/interfaces.md#architecture-components), and the [built-in implementations](../../reference/components/architectures.md).
+During Composite resolution, `_resolve_component()` checks constructor arguments and `_resolve_assembly_step()` checks input connections and output bindings. During execution, `_validate_batched_tensor_structure()` checks tensor shapes and batch sizes, while `_validate_and_bind_assembly_step_result()` checks returned values and assigns them to declared output names. See the [composite resolver](https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/assembly/resolvers/composite_model_resolver.py) and [composite executor](https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/architecture/models/composite.py).
+
+Contracts describe and check interfaces; they do not reshape tensors, insert adapters, or establish whether a component is scientifically appropriate for a task. When extending BenchRep, the registered contract and implementation must agree. See [Registering components](../extensibility/registration.md), the [architecture interface reference](../../reference/interfaces.md#architecture-components), and the [built-in implementations](../../reference/components/architectures.md).

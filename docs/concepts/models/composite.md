@@ -70,13 +70,13 @@ In `expects`, `x` is the batch field's name and `sample_image` describes its rol
 | `decoder` | Generate an image from a representation, for example a reconstruction. |
 | `head` | Perform an additional computation, such as projection, classification, regression, or producing variational latent parameters. |
 
-`kind` selects the registry for `name`, not the component's position in the graph. A model need not use all 3 kinds. Connections depend on the registered [input and output contract](component-contracts.md#construction-and-computation-are-separate).
+`kind` selects the registry for `name`, not the component's position in the graph. A model need not use all 3 kinds. Connections depend on the registered [input and output contract](component-contracts.md#the-architecture-registry-entry).
 
 In assembly steps and composite loss wiring, each input mapping connects an argument name on the left to a declared value on the right: `expects.*` refers to a batch field, while `produces.*` refers to a model output.
 
 For example, `x: expects.x` passes the batch field `x` to a component's `forward(x=...)` argument. `z: produces.z` passes the output named `z`, computed by an upstream assembly step (in dependency order, not configuration order; see below), to the decoder's `z` argument. Constructor settings remain in `params`; they are not runtime input connections.
 
-`produces` includes intermediate values as well as final outputs. For example, a composite VAE declares encoder features, Gaussian parameters, a sample, and a reconstruction. Components returning several tensors bind them by key; see [Architecture component contracts](component-contracts.md#one-tensor-or-a-mapping).
+`produces` includes intermediate values as well as final outputs. For example, a composite VAE declares encoder features, Gaussian parameters, a sample, and a reconstruction. Components returning several tensors bind them by key; see [Architecture component contracts](component-contracts.md#composite-models-configurable-connections).
 
 ### Execution order and shared weights
 
@@ -88,7 +88,7 @@ Unlike canonical construction, **Composite does not infer feature widths or deco
 
 ## Declared roles
 
-Names such as `x`, `z`, or `class_logits` are yours to choose, but assembly and loss wiring must refer to them by those exact names. Their **roles** must come from BenchRep's predefined set: they describe what the values represent and let BenchRep check or guide their use. A role also determines the expected [tensor structure](component-contracts.md#tensor-structure-is-not-tensor-size).
+Names such as `x`, `z`, or `class_logits` are yours to choose, but assembly and loss wiring must refer to them by those exact names. Their **roles** must come from BenchRep's predefined set: they describe what the values represent and let BenchRep check or guide their use. A role also determines the expected [tensor structure](component-contracts.md#supported-tensor-structures).
 
 ### Inputs: images, targets, and conditions
 
@@ -162,7 +162,7 @@ Between declarations, roles, component contracts, and assembly wiring, there is 
     - This applies to all output roles, not only auxiliary roles.
     - An unused output is still computed and returned by the composite model.
 
-See [Component result contracts](component-contracts.md#one-tensor-or-a-mapping) for the output-binding rules.
+See [Composite connections](component-contracts.md#composite-models-configurable-connections) for the output-binding rules.
 
 ## Attach the objective
 

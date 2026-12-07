@@ -246,7 +246,7 @@ The pretrained example wraps [torchvision’s ConvNeXt-Tiny](https://docs.pytorc
 
 ### Adapt the encoder interface
 
-`PretrainedConvNeXtEncoder` subclasses [`BaseEncoder`][benchrep.architecture.encoders.BaseEncoder] and implements `forward()` and `output_dim`. It also exposes `input_shape` for shape checks and `feature_shape` so BenchRep can infer the upsampling decoder's initial feature-map shape. See [Architecture component contracts](../concepts/models/component-contracts.md#canonical-components-also-expose-dimensions).
+`PretrainedConvNeXtEncoder` subclasses [`BaseEncoder`][benchrep.architecture.encoders.BaseEncoder] and implements `forward()` and `output_dim`. It also exposes `input_shape` for shape checks and `feature_shape` so BenchRep can infer the upsampling decoder's initial feature-map shape. See [Architecture component contracts](../concepts/models/component-contracts.md#canonical-models-predefined-interfaces-and-dimensions).
 
 The wrapper loads the ImageNet weights and replaces the final classification layer with an identity. ConvNeXt's pooling and output normalization yield a 768-element feature vector per image.
 
