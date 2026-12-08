@@ -1,8 +1,12 @@
 site_name: BenchRep
+site_url: https://uhlmanngroup.github.io/BenchRep/
 site_description: Representation learning and benchmarking
 repo_url: https://github.com/uhlmanngroup/BenchRep
 repo_name: uhlmanngroup/BenchRep
 edit_uri: edit/main/docs/
+extra:
+  version:
+    provider: mike
 extra_css:
 - stylesheets/extra.css
 - stylesheets/reference.css

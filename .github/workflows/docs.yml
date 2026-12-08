@@ -1,0 +1,157 @@
+name: Documentation
+
+on:
+  push:
+    branches: [main]
+    tags: ['v[0-9]*']
+  workflow_dispatch:
+
+# Every version shares the gh-pages archive, so publishing runs must be serialized.
+concurrency:
+  group: documentation-pages
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build versioned documentation
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    steps:
+      - name: Check out source and published versions
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+
+      - name: Read the package version and install documentation tools
+        id: version
+        shell: python
+        run: |
+          import os
+          from pathlib import Path
+          import subprocess
+          import sys
+          import tomllib
+
+          project = tomllib.loads(Path('pyproject.toml').read_text())['project']
+          package_version = project['version']
+          ref = os.environ['GITHUB_REF']
+          if ref == 'refs/heads/main':
+              docs_version = 'dev'
+          elif ref == f'refs/tags/v{package_version}':
+              docs_version = package_version
+          else:
+              raise SystemExit(
+                  'Publish from main or a version tag matching pyproject.toml '
+                  f'(expected v{package_version}, got {ref}).'
+              )
+
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as output:
+              print(f'docs_version={docs_version}', file=output)
+              print(f'package_version={package_version}', file=output)
+
+          # Read the docs extra without installing BenchRep or its ML dependencies.
+          # Zensical currently requires this maintained mike fork, pinned here.
+          subprocess.run([
+              sys.executable, '-m', 'pip', 'install',
+              *project['optional-dependencies']['docs'],
+              'mike @ git+https://github.com/squidfunk/mike.git@'
+              '2d4ad799442f4592db8ad53b179bfb33db8c69ac',
+          ], check=True)
+
+      - name: Point release source links at the matching tag
+        if: steps.version.outputs.docs_version != 'dev'
+        env:
+          RELEASE_TAG: ${{ github.ref_name }}
+        shell: python
+        run: |
+          import os
+          from pathlib import Path
+
+          tag = os.environ['RELEASE_TAG']
+          replacements = {
+              'https://github.com/uhlmanngroup/BenchRep/blob/main':
+                  f'https://github.com/uhlmanngroup/BenchRep/blob/{tag}',
+              'https://github.com/uhlmanngroup/BenchRep/tree/main':
+                  f'https://github.com/uhlmanngroup/BenchRep/tree/{tag}',
+              'https://raw.githubusercontent.com/uhlmanngroup/BenchRep/main/':
+                  f'https://raw.githubusercontent.com/uhlmanngroup/BenchRep/{tag}/',
+              'edit_uri: edit/main/docs/': f'edit_uri: edit/{tag}/docs/',
+          }
+          # These changes affect only this build, never the source branch.
+          for path in [Path('mkdocs.yml'), *Path('docs').rglob('*.md')]:
+              text = path.read_text()
+              for old, new in replacements.items():
+                  text = text.replace(old, new)
+              path.write_text(text)
+
+      - name: Build and archive this documentation version
+        env:
+          DOCS_VERSION: ${{ steps.version.outputs.docs_version }}
+          PACKAGE_VERSION: ${{ steps.version.outputs.package_version }}
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          mike deploy "$DOCS_VERSION" \
+            --prop-set-string "benchrep_version=$PACKAGE_VERSION" \
+            --prop-set-string "commit=$GITHUB_SHA"
+
+      - name: Set the landing page
+        shell: python
+        run: |
+          import json
+          import subprocess
+          from packaging.version import Version
+
+          versions = json.loads(subprocess.check_output(
+              ['mike', 'list', '--json'], text=True
+          ))
+          releases = [item['version'] for item in versions if item['version'] != 'dev']
+          stable = [v for v in releases if not Version(v).is_prerelease]
+          # Prefer the latest stable release once one exists; use dev until then.
+          if stable:
+              default = max(stable, key=Version)
+          elif any(item['version'] == 'dev' for item in versions):
+              default = 'dev'
+          else:
+              default = max(releases, key=Version)
+          subprocess.run(['mike', 'set-default', default], check=True)
+
+      - name: Save the archive and prepare the complete site
+        run: |
+          git push origin gh-pages:gh-pages
+          mkdir -p "$RUNNER_TEMP/benchrep-pages"
+          git archive gh-pages | tar -x -C "$RUNNER_TEMP/benchrep-pages"
+
+      - name: Upload all published versions
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: ${{ runner.temp }}/benchrep-pages
+
+  deploy:
+    name: Publish to GitHub Pages
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Configure Pages
+        uses: actions/configure-pages@v6
+
+      - name: Deploy the site
+        id: deployment
+        uses: actions/deploy-pages@v5
