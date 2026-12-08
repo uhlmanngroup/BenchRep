@@ -1,6 +1,6 @@
 # Statuses and failures
 
-BenchRep distinguishes an operation's outcome from the whole workflow's status. This allows independent work to survive some failures—for example, an evaluation metric may fail while another metric and its figures remain useful. Recovery is deliberate and workflow-specific; arbitrary exceptions are not universally swallowed.
+BenchRep records both individual operation outcomes and an overall workflow status. An evaluation metric can fail while unrelated analyses remain usable, but recovery differs between workflows. A returned result, written file, and completed workflow are therefore distinct outcomes.
 
 ## Read the outcome, not just the file list
 
@@ -21,7 +21,7 @@ Issues accompany the states and explain their causes. A failed plot export and a
 
 [`TrainingStatusReport`][benchrep.runtime.status.training.TrainingStatusReport] contains a status, issues, and any handled interruption signal. Errors take precedence over interruption, which takes precedence over warnings.
 
-Ordinary training exceptions propagate. After training returns, BenchRep checks its checkpoint outputs and performs finalization. If those checks mark the run as failed, it writes a failure manifest and then raises `RuntimeError` rather than returning a training result.
+Ordinary training exceptions propagate. After fitting ends, BenchRep validates the checkpoints and finalizes the run. If these checks mark it as failed, the workflow writes a failure manifest and raises `RuntimeError` instead of returning a training result.
 
 Handled SIGINT or SIGTERM can allow finalization with `completed_after_interruption`. This means the run stopped early and reached finalization without recorded errors; it does not mean the requested training duration completed. A hard process termination cannot guarantee final records. See [Training and optimization](../training/optimization.md).
 
@@ -29,13 +29,13 @@ Handled SIGINT or SIGTERM can allow finalization with `completed_after_interrupt
 
 [`PredictionStatusReport`][benchrep.runtime.status.prediction.PredictionStatusReport] separates inference, AnnData export, and reconstruction export. Reconstruction pairs also have individual export outcomes.
 
-Inference execution errors can propagate immediately. If inference returns but its outputs fail validation, BenchRep marks inference as failed and skips exports. Export branches can otherwise complete independently, retaining successful artifacts when another export fails.
+Inference execution errors can propagate immediately. If inference returns but its outputs fail validation, BenchRep marks inference as failed and skips exports. Export branches can otherwise complete independently, retaining successful artifacts when another export fails. YOYO checks selected fields during export, so its missing or incompatible fields are reported by the affected export branch.
 
 <strong class="highlight">Prediction writes its manifest and then raises for both `failed` and `partially_completed` final statuses.</strong> Successful files may therefore exist even though the call did not return a result object. The exception identifies the manifest to inspect. Disabled exports do not count as incomplete work.
 
 ## Evaluation
 
-[`EvaluationStatusReport`][benchrep.runtime.status.evaluation.EvaluationStatusReport] aggregates 3 sections: AnnData analyses, reconstruction analyses, and exports. Each section retains its individual operation outcomes.
+[`EvaluationStatusReport`][benchrep.runtime.status.evaluation.EvaluationStatusReport] aggregates three sections: AnnData analyses, reconstruction analyses, and exports. Each retains its individual operation outcomes.
 
 Evaluation steps catch explicitly recoverable evaluation errors, record a failed outcome, and allow independent steps to continue. A dependent step is skipped when its prerequisite did not complete successfully. Unexpected exceptions propagate instead of being treated as ordinary analysis outcomes. Export operations have their own recovery handling.
 
@@ -45,8 +45,8 @@ For example, a missing clustering result can cause its clustering metrics to be 
 
 ## How statuses are built
 
-Stage-specific status builders aggregate outcomes rather than deriving success from directory contents. Prediction excludes disabled export branches and treats failed inference as a workflow failure. Evaluation summarizes operations into sections, then sections into the overall status; mixed successful and incomplete active work becomes `partially_completed`.
+`build_training_status_report()`, `build_prediction_status_report()`, and `build_evaluation_status_report()` aggregate recorded outcomes. Prediction excludes disabled export branches and treats failed inference as a workflow failure. Evaluation uses `summarize_evaluation_outcomes()` to form section statuses, then combines them into the overall status. Mixed successful and incomplete active work becomes `partially_completed`. See the [status implementations](https://github.com/uhlmanngroup/BenchRep/tree/main/src/benchrep/runtime/status).
 
 The workflow writes the resulting status report into its manifest and logs an outcome summary. Early failures in configuration, source loading, construction, or execution can occur before this finalization point, so a final manifest is not guaranteed for every exception. Existing logs and partial records may still help locate the failure.
 
-See the [status reference](../../reference/results.md#status-reports) for the report types, and the workflow implementation pages for the exact execution boundaries.
+See the [status reference](../../reference/results.md#status-reports) for report types and [Workflow implementation](../workflows/workflow-anatomy.md) for the execution and finalization boundaries.

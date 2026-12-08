@@ -1,8 +1,8 @@
 # Results & provenance
 
-An experiment produces more than a trained model or a score. BenchRep records the settings used, the artifacts written, and the operations that succeeded or failed. These records let you inspect a run in Python, connect it to another workflow, and understand its results later.
+BenchRep records each run's effective settings, artifacts, and operation outcomes. These records let you inspect results in Python, connect workflows across processes, and trace a score or exported representation back to its source.
 
-Each workflow has its own run directory. Its **result object** exposes live Python objects and output paths; its **manifest** records the run on disk and connects downstream workflows to it. Neither a directory nor a manifest's existence alone proves that every requested operation succeeded: the associated status records explain what happened.
+Each workflow has its own run directory. Its **result object** exposes live Python objects and output paths; its **manifest** preserves the run record and supplies inputs to downstream workflows. Check the **status report** to establish what succeeded, including when a directory or manifest exists after a failure.
 
 | To answer… | Start with… |
 | --- | --- |

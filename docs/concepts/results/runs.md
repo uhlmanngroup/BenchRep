@@ -23,7 +23,7 @@ All stages use the same locations for core records, with additional directories 
 | Prediction: `anndata/`, `reconstructions/`, `architecture/` | Exported representations, reconstruction bundles, and available model graph |
 | Evaluation: `records/metrics/`, `artifacts/`, `figures/` | Metrics, evaluated data, and visualizations |
 
-The context creates directories and exposes conventional paths; artifact writers save their contents. A directory can therefore exist without containing an output. Check the export result or manifest for the files actually written.
+`RunContext.create()` creates these directories and exposes conventional paths; artifact writers populate them later. An existing directory therefore does not establish that its output was written. Check the export result or manifest for actual files. The naming and layout logic is in [run_context.py](https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/runtime/run_context.py).
 
 ## Use the returned objects
 
@@ -51,7 +51,7 @@ print(training_result.status_report.status)
 print(training_result.checkpoint_callback.best_model_path)
 ```
 
-Pass `training_result.manifest_path` to prediction to select a checkpoint from that run. The returned training model is the instance that finished training; it is not automatically replaced with the best checkpoint's weights. See [Loading models for prediction](../prediction/loading-models.md).
+Pass `training_result.manifest_path` to prediction to select a saved checkpoint. The returned training model still holds its final fitting weights, which may differ from the best checkpoint. See [Loading models for prediction](../prediction/loading-models.md).
 
 ## Read a metric without reopening a file
 
@@ -66,4 +66,4 @@ ami = evaluation_result.get_metric(
 
 This reads the in-memory evaluation outputs. Calling it without arguments returns the complete metrics mapping. A missing metric raises a lookup error; consult the status report to distinguish a disabled metric from one that failed or was skipped.
 
-Result objects retain runtime objects rather than serializing the whole process. A later process uses saved configurations, manifests, and artifacts instead. See [Manifests and provenance](provenance.md) for what those records can reconstruct, and [Statuses and failures](statuses.md) for cases where a workflow raises instead of returning a result.
+Result objects provide access to the current process's objects. A later process uses the saved configurations, manifests, and artifacts. See [Manifests and provenance](provenance.md) for what those records can reconstruct, and [Statuses and failures](statuses.md) for cases where a workflow raises instead of returning a result.

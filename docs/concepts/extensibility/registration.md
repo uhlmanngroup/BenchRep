@@ -2,7 +2,7 @@
 
 Register an implementation when you want to select it by name while retaining BenchRep's existing workflow machinery. The important decisions are **which registry consumes it** and **which entry type that registry requires**. Registration stores the implementation; construction or execution happens later.
 
-Import registry objects from `benchrep.assembly.registries` and call their [`register()`][benchrep.assembly.registries.core.Registry.register] method with a canonical name, an entry, and optional aliases.
+Import registry objects from `benchrep.assembly.registries` and call their public [`register()`][benchrep.assembly.registries.core.Registry.register] method with a canonical name, an entry, and optional aliases. **Use `register()`, not the internal `_register_builtin()` method:** the public method enforces external-registration policies and checks names against initialized built-ins.
 
 ## Four entry types
 
@@ -32,12 +32,13 @@ class MultiplyIntensity:
 TRANSFORMS.register("multiply_intensity", MultiplyIntensity, "intensity_factor")
 ```
 
-The corresponding transform-step fragment is:
+The corresponding training transform step is:
 
 ```yaml
 name: multiply_intensity
 params:
   factor: 0.5
+apply_to: [training, validation]
 ```
 
 The registry stores `MultiplyIntensity`; construction produces `MultiplyIntensity(factor=0.5)`; the [transform pipeline](../data/transforms.md) later calls that object on a routed tensor. A bare function that directly transforms an image is not the same as a factory returning that function.
@@ -68,9 +69,9 @@ The contract makes its connections checkable before tensors are available. Compo
 
 ### Loss contracts
 
-An ordinary canonical reconstruction loss can be registered as `LossComponent(MyLoss)` if its forward method accepts `reconstruction` and `target`. Composite use additionally requires [`LossTensorPort`][benchrep.architecture.losses.composite_model_contracts.LossTensorPort] declarations, and configuration wires those arguments to named inputs or outputs.
+An ordinary canonical reconstruction loss can be registered as `LossComponent(MyLoss)` when `MyLoss` is a `torch.nn.Module` class whose `forward()` accepts `reconstruction` and `target`. Composite use additionally requires [`LossTensorPort`][benchrep.architecture.losses.composite_model_contracts.LossTensorPort] declarations, with configuration wiring each argument to a declared input or output.
 
-The `custom_objective` role follows a different rule: its class inherits [`BaseCustomObjectiveLoss`][benchrep.architecture.losses.custom_objective.BaseCustomObjectiveLoss] and receives `batch` and `model_output` automatically. Register it in `CUSTOM_OBJECTIVE_LOSSES` without individual runtime-input declarations. This role is supported by all 3 model families and has no built-in entries.
+The `custom_objective` role requires a [`BaseCustomObjectiveLoss`][benchrep.architecture.losses.custom_objective.BaseCustomObjectiveLoss] subclass. Its `forward(*, batch, model_output)` receives both mappings automatically. Register it as `LossComponent(MyObjective)` in `CUSTOM_OBJECTIVE_LOSSES`, omitting `runtime_inputs` from the entry and `composite_wiring` from config. Config-built Autoencoder, VAE, and Composite models support this role; it has no built-in entries.
 
 The [loss system](../models/losses.md) explains these calling conventions; [Register external components](../../guides/register-components.md) demonstrates both extending reconstruction losses and registering a full-context objective.
 
@@ -114,7 +115,8 @@ Registration makes an implementation available within an existing configuration 
 | --- | --- |
 | Dataset | `dataset.name` and `params`; constructor/factory returns a [`BaseDataset`][benchrep.architecture.data.datasets.BaseDataset] |
 | Transform | Each pipeline step's `name` and `params`; factory returns a tensor-transform callable |
-| Encoder, decoder, head | Canonical `encoder`/`decoder`, or a composite component's `kind`, `name`, and `params` |
+| Encoder or decoder | Canonical `encoder`/`decoder`, or a Composite component's `kind`, `name`, and `params` |
+| Head | A Composite component with `kind: head`, selected through `name` and `params` |
 | Loss | A named term under `losses.<role>`; the role selects the registry, and the model supplies or routes its inputs |
 | Loss-weight schedule | A loss term's `weight_schedule`; constructor returns an object with [`factor(position)`][benchrep.architecture.losses.weight_schedules.LossWeightSchedule.factor] |
 | Optimizer | `optimizer`; factory receives model parameters and configured keyword arguments |
@@ -127,7 +129,7 @@ Custom datasets use the same `name`/`params` shape as built-ins. Their settings 
 
 Evaluation has separate extensible registries for internal clustering metrics, external clustering metrics, embedding metrics, and reconstruction metrics. Their function arguments respectively receive embeddings and cluster labels; reference and cluster labels; embeddings; or input and reconstruction arrays. The [registry reference](../../reference/registries.md) and runtime [`inspect_registry()`][benchrep.inspect_registry] show each full contract.
 
-Model families, evaluation reductions, clustering methods, and predictability probes are currently **closed to external registration**. Their registry entries support selection and discovery, but adding one requires changes to the surrounding implementation. Whole-model customization instead uses [runtime overrides](runtime-implementations.md).
+Model families, evaluation reductions, clustering methods, and predictability probes are **closed to external registration**. Their entries support selection and discovery, but adding one requires changes to the surrounding implementation. Whole-model customization uses [runtime overrides](runtime-implementations.md).
 
 ## Registration lifetime and lookup
 
@@ -137,4 +139,4 @@ Names and aliases share a namespace within each registry. They are normalized by
 
 Internally, [`Registry`][benchrep.assembly.registries.core.Registry] stores entries and a mapping from every accepted name to its canonical name. [`get()`][benchrep.assembly.registries.core.Registry.get] retrieves the entry unchanged; [`resolve_key()`][benchrep.assembly.registries.core.Registry.resolve_key] retrieves its canonical name. [`create()`][benchrep.assembly.registries.core.Registry.create] calls a constructor/factory, unwrapping architecture and loss entries to their component class first. Evaluation metrics are retrieved and executed by evaluators rather than passed to `create()`.
 
-Registration validates the entry's declared interface. Configuration resolution then checks its use in a particular experiment, and execution checks actual values. These stages complement one another: a registered component is available for use, not guaranteed to work with every configuration or input.
+Registration validates the entry type and any declared interface; resolution checks its use in an experiment; execution checks actual values. A valid registration alone therefore does not establish compatibility with every configuration or input. See the [registry implementation](https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/assembly/registries/core.py) for lookup, construction, and registration checks.

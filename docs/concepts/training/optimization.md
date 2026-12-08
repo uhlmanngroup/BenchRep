@@ -1,6 +1,6 @@
 # Training and optimization
 
-The objective determines what training minimizes; the optimizer determines how parameter values change. BenchRep's config-built models use Lightning's automatic optimization: the model returns a scalar training loss, and Lightning manages backward computation and optimizer updates.
+Config-built Autoencoder, VAE, and Composite models share the same optimizer setup. Each returns a scalar training loss, while Lightning's automatic optimization handles backward computation and parameter updates. A whole-model runtime override owns its `configure_optimizers()` implementation instead.
 
 ## Configure the optimizer
 
@@ -35,7 +35,10 @@ optimizer:
     frequency: 1
 ```
 
-`params` configures the scheduler itself. `interval` and `frequency` tell Lightning when to advance it: every configured number of epochs or optimizer steps. With gradient accumulation, optimizer steps are less frequent than training batches.
+`params` configures the scheduler itself; `interval` and `frequency` control when Lightning advances it. With `interval: epoch`, `frequency: 1` advances it after each epoch. With `interval: step`, it advances after optimizer updates, subject to Lightning's frequency check.
+
+!!! note "Frequency with gradient accumulation"
+    For step-based scheduling, Lightning checks `frequency` against the training batch index and skips updates while accumulating gradients. It is therefore not a counter of completed optimizer steps. Use `frequency: 1` to advance after each optimizer update; [loss-weight schedules](../models/loss-weight-schedules.md#choose-the-position) use `global_step` directly and have different timing semantics.
 
 A metric-driven scheduler such as `reduce_on_plateau` also requires `monitor`, for example `losses/val/total_weighted_loss`. The metric must exist when the scheduler runs; coordinate its frequency with validation. Its monitor is independent of checkpointing and early stopping.
 
@@ -61,13 +64,8 @@ The training workflow calls `Trainer.fit()`, which performs training and any con
 
 ## Implementation: constructing optimizers at the right time
 
-An optimizer needs actual parameter objects, so configuration alone is not enough to instantiate it. BenchRep handles that dependency with delayed factories:
+`build_optimizer_factory()` captures the registered optimizer constructor and its parameters. If configured, `build_lr_scheduler_factory()` does the same for the scheduler. The model stores these factories and calls them later from `configure_optimizers()`, when its parameters and then the optimizer are available.
 
-1. The [optimizer builder](https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/assembly/builders/optimizer_builder.py) resolves the registered constructor and captures its parameters in an optimizer factory.
-2. Model construction stores that factory on the model. If a learning-rate scheduler is configured, it also stores a scheduler factory.
-3. Lightning calls the model's `configure_optimizers()`. The model passes its parameters to the first factory, then passes the resulting optimizer to the scheduler factory.
-4. The model returns the optimizer and scheduler settings to Lightning, which advances them during fitting.
+The scheduler factory validates its constructor arguments, checks that the resulting scheduler belongs to the supplied optimizer, and returns Lightning's scheduler settings. `ReduceLROnPlateau` additionally requires a monitor. See the [optimizer builder](https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/assembly/builders/optimizer_builder.py) for both factories.
 
-The scheduler builder checks its constructor signature before instantiation, then checks that the created scheduler belongs to the supplied optimizer. It also detects `ReduceLROnPlateau` and requires its monitored metric. This keeps configuration, model construction, and optimization setup separate without creating placeholder parameters or optimizers.
-
-During each training step, the built-in model executes its forward computation, evaluates the configured losses, and returns their weighted sum. PyTorch builds the differentiation graph from those tensor operations; Lightning performs backward computation, accumulation, clipping, and optimizer stepping according to the Trainer configuration. The [model implementation sections](../models/index.md) explain the forward and loss mechanisms in detail.
+`build_trainer()` combines the loop settings with BenchRep's logger and callbacks, then the workflow calls `Trainer.fit()`. Lightning handles accumulation, clipping, and optimizer stepping around the model's hooks. See the [Trainer builder](https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/assembly/builders/trainer_builder.py), and the [canonical](../models/canonical.md#implementation) and [composite](../models/composite.md#implementation) implementations for the model-side computation.

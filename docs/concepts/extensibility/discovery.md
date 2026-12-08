@@ -1,6 +1,6 @@
 # Registries and discovery
 
-A registry associates a name with an implementation. Configuration can then select `mlp`, for example, without importing its Python class. Each registry has its own namespace and calling rules: an encoder named `mlp` and a head named `mlp` are separate entries.
+A registry associates configuration names with Python implementations. For example, `name: mlp` selects an entry from the registry used by that config section. Each registry has its own namespace and calling rules: an encoder named `mlp` and a head named `mlp` are separate entries.
 
 Discovery exposes those choices together with their contracts, so you can inspect what is available before constructing a configuration or implementing an extension.
 
@@ -50,7 +50,7 @@ The first result maps discovery names to registry-object paths. Component listin
 
 ## Names, aliases, and availability
 
-Registry names are normalized by trimming surrounding whitespace, converting to lowercase, and replacing hyphens with underscores. Aliases resolve to one canonical entry; they do not create separate implementations. Resolution uses canonical names where stable identifiers are needed, such as loss-term identities.
+Registered component names are normalized by trimming whitespace, lowercasing, and replacing hyphens with underscores. Aliases resolve to the same canonical entry. Resolution uses that canonical name in identifiers such as [loss-term identities](../models/losses.md#identify-and-inspect-contributions).
 
 Discovery reflects the current Python process. Built-ins are initialized when needed, and imported custom registrations appear alongside them. The [component catalogue](../../reference/components.md) documents the built-in set; runtime discovery also includes your additions.
 
@@ -58,6 +58,6 @@ An entry's presence does not establish that every optional dependency or runtime
 
 ## How discovery gets its information
 
-Registries retain the actual callable or contract wrapper, together with the canonical-name and alias mappings. Discovery combines these entries with registry-specific metadata describing configuration locations, extension policies, and calling conventions. It inspects the underlying implementation's signature and docstring, and reads architecture or loss contracts from their wrappers.
+Registries retain callables or contract wrappers and their canonical names and aliases. `registry_documentation()` combines these with registry-specific metadata describing configuration locations, extension policies, and calling conventions. It reads signatures and docstrings from the implementation and runtime contracts from the wrapper. See the [discovery implementation](https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/discovery/registry.py).
 
 This makes registration immediately visible to discovery without constructing the component. The [wizard's documentation panel](../workflows/wizards.md) uses this information alongside schema documentation. If you add a component, a useful constructor docstring and accurate contract therefore improve both Python inspection and the graphical editor.

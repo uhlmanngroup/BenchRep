@@ -1,6 +1,6 @@
 # Reconstruction evaluation
 
-Reconstruction evaluation compares saved model outputs with their corresponding inputs. It measures numerical differences, visualizes where those differences occur, and can export images for inspection. It does not reload the model or regenerate reconstructions.
+Reconstruction evaluation measures errors between saved image pairs and visualizes their spatial differences. It uses the exported tensors directly, without reloading the model or regenerating predictions.
 
 ## Supply aligned images
 
@@ -32,7 +32,15 @@ metrics:
 
 `global` passes the complete arrays to each metric. `per_channel` evaluates each channel separately across all examples and pixels; `both` retains both views. For built-in MAE and MSE, global results aggregate all elements. An external metric follows its own computation and [result contract](metrics.md#result-contracts).
 
-All available image pairs contribute to metrics. `reconstruction.n_examples` limits TIFF export, not metric computation, and reconstruction grids have their own sampling behavior. Comparing metric values between runs also requires comparable image scales and preprocessing: an MSE on normalized inputs is not directly comparable to an MSE on raw intensities.
+**Metrics use every image pair in the bundle.** Export limits affect only what is written or plotted:
+
+| Operation | Examples used |
+| --- | --- |
+| Reconstruction metrics | All saved pairs |
+| TIFF export | First pairs, up to `reconstruction.n_examples` |
+| Comparison grids | An independently sampled subset, optionally stratified by an annotation |
+
+Metric magnitudes depend on image scaling and preprocessing; keep these comparable across runs.
 
 ## Locate errors within images
 
@@ -59,12 +67,12 @@ reconstruction:
     kinds: [absolute, signed]
 ```
 
-TIFF export uses the first available examples up to its limit. Grids independently select examples and can stratify them by annotation; see [Figures and visualization](figures.md#reconstruction-grids).
+Grid sampling and channel selection are described under [Figures and visualization](figures.md#reconstruction-grids).
 
 ## Implementation
 
-The [reconstruction loader](https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/evaluation/reconstructions/data.py) loads tensors on CPU, converts them into the validated array interface, and packages images, observations, metadata, and the TIFF example limit in `ReconstructionEvaluationInput`.
+`load_reconstruction_evaluation_input()` loads tensors on CPU, validates the image arrays, and packages them with observations, metadata, and the TIFF example limit in `ReconstructionEvaluationInput`. See the [reconstruction loader](https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/evaluation/reconstructions/data.py).
 
-The [metric runner](https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/evaluation/reconstructions/reconstruction_metrics.py) dispatches registered metrics over the full arrays or individual channels. [Error-map computation](https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/evaluation/reconstructions/error_maps.py) produces arrays separately from file writing. Successful metric or map results can survive recoverable failures of other requested calculations.
+`compute_reconstruction_metrics()` dispatches registered metrics over the full arrays or individual channels. `compute_error_maps()` produces spatial error arrays separately from file writing. Both retain successful results when another requested metric or map fails recoverably. See the [metric runner](https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/evaluation/reconstructions/reconstruction_metrics.py) and [error-map implementation](https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/evaluation/reconstructions/error_maps.py).
 
 The records layer then writes metric JSON, TIFFs, and comparison grids. Keeping computation separate from export means a figure-writing failure need not invalidate an already computed score. The returned reconstruction outputs and export paths show what was computed and what reached disk; the [status report](../results/statuses.md) records the distinction.

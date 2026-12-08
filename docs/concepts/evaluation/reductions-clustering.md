@@ -1,6 +1,6 @@
 # Reductions and clustering
 
-Dimensionality reduction gives a lower-dimensional view of the representation. Clustering assigns observations to groups. BenchRep stores both alongside the original representation, so you can inspect them together without replacing the matrix being evaluated.
+BenchRep adds reduced coordinates and cluster assignments to the input AnnData while preserving its original feature matrix. The methods can use different representations, so a reduction does not automatically become the input to later clustering or metrics.
 
 ## Choose a representation deliberately
 
@@ -41,7 +41,7 @@ clustering:
 
 PCA is enabled automatically when AnnData is available; its default number of components is the smaller of 30, the observation count, and the feature count. UMAP, t-SNE, and every clustering method require explicit activation. KMeans additionally requires `n_clusters`.
 
-KMeans asks for a fixed number of clusters. Leiden finds communities in a neighbor graph, with its resolution controlling the partition's granularity. HDBSCAN groups observations by density and can leave observations unassigned as noise. These methods answer different grouping questions; agreement between a plot and a clustering is not guaranteed, particularly when they use different representations.
+KMeans uses a fixed cluster count; Leiden finds graph communities at a chosen resolution; HDBSCAN identifies density-based groups and can leave observations unassigned as noise. Their partitions can differ from apparent groups in a projection, especially when the clustering and projection use different representations.
 
 Configuration exposes method parameters, output keys, seeds, and overwrite behavior. Full accepted settings are in the [evaluation schema reference](../../reference/schemas/evaluation.md). Preprocessing such as scaling features should be chosen before evaluation; BenchRep does not automatically standardize the matrix for these methods.
 
@@ -58,6 +58,6 @@ Existing output keys are preserved unless that step's `params.overwrite` allows 
 
 ## Implementation
 
-[`embeddings/reductions.py`](https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/evaluation/embeddings/reductions.py) and [`embeddings/clustering.py`](https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/evaluation/embeddings/clustering.py) adapt the underlying libraries to AnnData: validate inputs and output locations, invoke the estimator, and attach results and provenance. Their returned AnnData is committed by the [pipeline step](inputs.md#implementation) only on success.
+The `run_pca()`, `run_umap()`, and `run_tsne()` functions adapt their estimators to AnnData; `run_kmeans()`, `run_leiden()`, and `run_hdbscan()` do the same for clustering. They validate inputs and output keys, run the estimator, and attach results and method metadata. See [embeddings/reductions.py](https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/evaluation/embeddings/reductions.py) and [embeddings/clustering.py](https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/evaluation/embeddings/clustering.py).
 
-The pipeline runs PCA, UMAP, and t-SNE before KMeans, Leiden, and HDBSCAN. Clustering metric steps depend on their corresponding clustering result. Thus a failed clustering can skip its metrics without preventing embedding statistics or a later predictability target from running. Figures read the resulting coordinates and labels afterward; plotting does not determine the clusters.
+The [pipeline](inputs.md#implementation) runs reductions before clustering and adopts each returned AnnData only on success. A failed clustering skips its dependent metrics without blocking unrelated analyses. Figures read the resulting coordinates and labels afterward; plotting does not determine the clusters.

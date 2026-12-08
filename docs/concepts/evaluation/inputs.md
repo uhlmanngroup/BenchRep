@@ -12,7 +12,7 @@ source:
   anndata_path: outputs/external/embeddings.h5ad
 ```
 
-For a linked workflow, pass `overrides=EvaluationOverrides(prediction_manifest_path=prediction_result.manifest_path)` to [`evaluate()`][benchrep.evaluate]. This replaces the configured manifest path without editing the base YAML; see [Python overrides](../workflows/overrides.md#connect-runs-without-rewriting-paths).
+For a linked workflow, pass `overrides=EvaluationOverrides(prediction_manifest_path=prediction_result.manifest_path)` to [`evaluate()`][benchrep.evaluate]. This replaces the configured manifest path without editing the base YAML; see [Overrides](../workflows/overrides.md#connect-runs-without-rewriting-paths).
 
 | Source field | Supplies |
 | --- | --- |
@@ -52,20 +52,20 @@ Most analysis groups have an `enabled` field. `true` requests the analysis and r
 | Plots | Enabled for applicable available outputs |
 | Reconstruction TIFFs | Disabled; controlled separately by `reconstruction.export_tiffs` |
 
-These defaults make a minimal config useful without requesting every potentially expensive analysis. They are not a dependency solver that silently enables unrequested clustering or dimensionality reduction. For example, explicitly enabling clustering metrics without an enabled clustering method is rejected.
+Automatic activation uses the available inputs and enabled analyses; it does not enable additional analyses to satisfy dependencies. For example, explicitly requesting clustering metrics without an enabled clustering method is rejected.
 
 ## Implementation
 
-The [evaluation resolver](https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/assembly/resolvers/evaluation_config_resolver.py) creates a run specification containing the resolved config, artifact inputs, selected analyses, and upstream information. Runtime preparation then loads the artifacts, checks their contents and required dependencies, and completes decisions that require actual data, such as whether reference labels exist.
+`resolve_evaluation_config()` creates an `EvaluationRunSpec` containing the artifact paths, selected analyses, and upstream provenance. `prepare_evaluate_source_inputs()` then loads and validates the artifacts and checks required dependencies. Once the AnnData columns are known, `finalize_evaluation_step_spec()` resolves automatic activation of external clustering metrics. See the [evaluation resolver](https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/assembly/resolvers/evaluation_config_resolver.py) and [source-input validation](https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/runtime/evaluate_run_validation.py).
 
-The workflow builds two ordered pipelines using the step and pipeline classes in [`evaluation/pipelines.py`](https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/evaluation/pipelines.py):
+The workflow constructs two ordered pipelines:
 
-1. The **AnnData pipeline** runs reductions, clustering, clustering metrics, embedding metrics, and then predictability targets. Each successful step passes its updated AnnData to the next.
-2. The **reconstruction pipeline** passes the same aligned images to reconstruction metrics and, when needed for TIFF export, error-map computation. Each step returns a separate output mapping.
+1. `create_anndata_evaluation_pipeline()` assembles reductions, clustering, clustering metrics, embedding metrics, and predictability targets. Each successful step passes its updated AnnData to the next.
+2. `create_reconstruction_evaluation_pipeline()` assembles reconstruction metrics and, when needed for TIFF export, error-map computation. These steps receive the same aligned images and return separate output mappings.
 
-An AnnData step works on a copy. Its changes are adopted only after it succeeds, so a recoverable failure does not leave half-written results for subsequent steps. Clustering metrics also declare dependencies on their clustering step: if clustering fails, its dependent metrics are skipped, while unrelated analyses can continue.
+`AnnDataEvaluationStep.run()` works on a copy and adopts it only after success. A recoverable failure therefore leaves the previous AnnData intact. Clustering metrics depend on their clustering step: if clustering fails, those metrics are skipped while unrelated analyses continue. The step classes and pipeline construction are in [evaluation/pipelines.py](https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/evaluation/pipelines.py).
 
-<strong class="highlight">Recovery is explicit.</strong> A step may raise `RecoverableEvaluationStepError` for an expected analysis failure, such as an unsuitable clustering result. The pipeline records that failure and continues. Unexpected exceptions propagate instead of being converted indiscriminately into warnings. Individual metric and probe groups can also retain successful members when another member fails recoverably.
+**Recovery is explicit:** `RecoverableEvaluationStepError` records an expected analysis failure and lets the pipeline continue. Unexpected exceptions propagate. Within a metric or probe group, successful members can also be retained when another member fails recoverably.
 
 Export follows computation. An evaluated AnnData file is written when at least one AnnData step succeeds; failure to write that central artifact stops export. Metrics JSON, figures, and reconstruction TIFFs are attempted as separate optional export groups. See [Figures and visualization](figures.md) and [Statuses and failures](../results/statuses.md) for interpreting incomplete output sets.
 

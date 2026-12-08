@@ -1,6 +1,6 @@
 # Monitoring and inspection
 
-Training exposes several views of a run: workflow logs explain what BenchRep did, experiment loggers record metric histories, gradient inspection measures how objectives affect parameters, and graph exports show model structure. Each answers a different question.
+Workflow logs record BenchRep's execution, experiment loggers retain metric histories, and optional inspection measures gradients or visualizes model structure. These facilities are configured separately, so disabling experiment tracking does not remove the run's logs and records.
 
 ## Logs and experiment tracking
 
@@ -45,7 +45,7 @@ This example assumes a canonical VAE with the named loss terms. Loss references 
 | `per_loss` | Raw gradient norm and that norm multiplied by the effective loss weight | On selected training batches, before ordinary backward computation |
 | `optimizer_gradients` | Combined stored gradients for the selected parameters | Before selected optimizer updates, after accumulation and precision unscaling, before clipping |
 
-Canonical targets are `encoder`, `decoder`, and `whole_model`; VAE also supports `variational_head`. Composite targets are configured component IDs or `whole_model`. External model overrides support optimizer-gradient inspection for `whole_model`, but not per-loss inspection.
+Canonical targets are `encoder`, `decoder`, and `whole_model`; VAE also supports `variational_head`. Composite targets are configured component IDs or `whole_model`. External model overrides, including YOYO, support optimizer-gradient inspection for `whole_model`, but not per-loss inspection.
 
 Measurements require single-process training, automatic optimization, and one optimizer. Choose `l1`, `l2`, or `inf`; the norm treats selected gradient elements as one vector, rather than averaging a norm for each parameter tensor. Frozen parameters are excluded.
 
@@ -70,9 +70,18 @@ inspection:
 
 These exports use the optional `model_graph` dependencies and a Graphviz executable. They are diagnostic artifacts; they do not determine model execution. Torchview export happens during post-training finalization. A failed optional graph export is recorded without discarding an otherwise usable training run.
 
+The input used for tracing depends on how the model was built:
+
+| Model path | Torchview input |
+| --- | --- |
+| Config-built Composite | A one-sample dictionary containing the declared inputs, taken from a training batch |
+| Canonical or supplied model, including YOYO | A dummy tensor whose shape is inferred from `batch["x"]` |
+
+A supplied model with a different batch or `forward()` interface can therefore train successfully but fail this optional export. See `prepare_composite_torchview_input_data()`, `infer_dummy_input_size()`, and `export_torchview_graph()` in the [architecture recording module](https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/records/architecture.py).
+
 ## Implementation: observing without changing optimization
 
-The resolver turns gradient requests into concrete target/loss selections. At fit start, a callback attaches a gradient inspector to the model and checks the supported execution conditions.
+Resolution turns gradient requests into concrete target and loss selections. At fit start, `GradientNormInspectionCallback` attaches a `GradientNormInspector` to the model and checks the supported execution conditions.
 
 For per-loss inspection, the built-in model passes each raw loss to the inspector before adding its weighted contribution. The inspector uses `torch.autograd.grad(..., retain_graph=True)` to measure the selected parameter gradients without populating their `.grad` buffers. The retained graph remains available for Lightning's normal backward pass.
 

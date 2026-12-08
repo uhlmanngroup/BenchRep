@@ -2,7 +2,7 @@
 
 A predictability probe is a supervised estimator trained on a saved representation to predict an observation annotation. It measures whether that information is accessible from the embedding, without retraining the representation model.
 
-For example, a linear probe asks whether a class can be separated by a linear decision boundary. A nonlinear probe may recover information a linear probe cannot. A dummy baseline helps distinguish useful prediction from performance achievable without reading the embedding.
+Comparing linear and nonlinear probes shows how readily an annotation can be predicted from the representation. A dummy baseline estimates performance without using the embedding.
 
 ## Define the target and probes
 
@@ -38,9 +38,9 @@ Probe-specific settings live under the target's `params`. An explicit `linear` m
 
 ## Estimate performance on held-out observations
 
-Each probe is evaluated by cross-validation: fit it on some observations and score it on observations excluded from that fit. The defaults use five outer folds, stratified folds for classification and ordinary folds for regression, with shuffling and seed 137. Default scores are balanced accuracy and R², respectively.
+Probes are scored on held-out cross-validation folds. Defaults are five outer folds, stratified for classification and ordinary K-fold for regression, with shuffling and seed 137. The default scores are balanced accuracy and R², respectively.
 
-These are partitions of the **evaluation artifact**, separate from the representation model's training/validation split. Every probe for a target uses its configured fold strategy. Linear, k-NN, and RBF-SVM probes standardize features by default, using a scikit-learn pipeline fitted within each training fold rather than scaling the full artifact before splitting.
+These folds partition the **evaluation artifact**, independently of the representation model's training/validation split. Probes for a target share its configured splitting strategy. Linear, k-NN, and RBF-SVM probes standardize features by default within each training fold, using a scikit-learn pipeline to keep test observations out of preprocessing fits.
 
 For related observations that should stay together, choose a grouped strategy and provide an observation column identifying the groups:
 
@@ -89,10 +89,10 @@ Scalar parameters stay fixed. List-valued parameters require tuning, and enablin
 
 ## Results and implementation
 
-Results under `metrics.predictability.<target>` record each probe's fold scores, mean, sample standard deviation across folds, and selected parameters per fold when tuned. Negated error scorers follow scikit-learn's higher-is-better convention. The workflow reports evaluation results; it does not export a final fitted probe for deployment.
+In the result mapping, `metrics.predictability.<target>` records each probe's fold scores, mean, sample standard deviation across folds, and selected parameters per fold when tuned. Negated error scorers follow scikit-learn's higher-is-better convention. The workflow does not export a final fitted probe.
 
-The [probe builders](https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/evaluation/embeddings/predictability_probes.py) convert task-specific parameters into an estimator and optional parameter grid. They also put standardization inside the estimator pipeline and map tuning keys to the correct nested estimator.
+`compute_predictability_metrics()` coordinates one target's probes. `resolve_predictability_inputs()` prepares features, encoded classification labels or regression values, and optional groups; `build_predictability_cv()` constructs the splitters. Registered probe builders return an estimator and optional parameter grid, placing standardization inside the estimator pipeline and mapping tuning keys to its nested estimator.
 
-The [predictability runner](https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/evaluation/embeddings/predictability.py) validates the feature, target, and group arrays, encodes classification labels, constructs splitters, and clones estimators for independent fits. With tuning, it creates a `GridSearchCV` inside each outer training fold and passes that fold's group labels to the inner splitter.
+`evaluate_predictability_probe()` clones the estimator for each outer fold. With tuning enabled, it runs `GridSearchCV` on that fold's training observations, passing their group labels when required, then scores the outer test fold. See the [predictability runner](https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/evaluation/embeddings/predictability.py) and [probe builders](https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/evaluation/embeddings/predictability_probes.py).
 
 Expected fitting or split failures are reported as recoverable failures. Successful probes can remain available if another fails; if all selected probes fail recoverably, that target's step fails. Other evaluation analyses can still continue under the [pipeline's failure rules](inputs.md#implementation).

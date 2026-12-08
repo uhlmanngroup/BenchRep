@@ -13,6 +13,8 @@ Evaluation metrics turn saved representations or reconstruction pairs into measu
 
 External clustering metrics use `metrics.clustering.external.label_key`, which defaults to `label` in `adata.obs`. Those labels score the resulting clusters; they are not supplied to the clustering algorithm. Internal metrics need suitable cluster assignments and can be undefined, for example when only one cluster remains. HDBSCAN noise handling is described under [Reductions and clustering](reductions-clustering.md#interpret-and-retain-the-outputs).
 
+The registered [Calinski–Harabasz implementation](../../reference/components.md#clustering-metric-implementation) promotes its input to float64 to avoid overflow on low-precision embeddings. Stored representations and other metrics are unchanged.
+
 Embedding statistics describe the representation's scale and distribution, rather than its task performance. For a supervised question such as whether an embedding preserves a particular annotation, use [Predictability probes](predictability.md).
 
 ## Select metrics and parameters
@@ -44,12 +46,12 @@ An evaluation registry entry is an [`EvaluationMetric`][benchrep.evaluation.metr
 | --- | --- |
 | `scalar` | One finite real number |
 | `scalar_mapping` | A nonempty mapping of names to finite real numbers |
-| `vector` | A one-dimensional vector associated with a declared axis |
-| `vector_mapping` | A nonempty mapping of names to vectors on that axis |
+| `vector` | A one-dimensional vector of finite real values on a declared axis |
+| `vector_mapping` | A nonempty mapping of names to such vectors on that axis |
 
 Vector metrics declare `vector_axis`. The evaluator supplies the actual axis labels and checks the vector length against them. Embedding evaluation supports `embedding_dimension`; reconstruction evaluation supports `reconstruction_channel`. A metric cannot invent an axis that its consuming evaluator does not provide.
 
-This contract gives the exporter a predictable structure while allowing richer measurements than a single score. Scalars are stored with `kind` and `value`; vectors retain their values and labeled axis. For external registration, see [Registering components](../extensibility/registration.md) and the [metric interface](../../reference/interfaces.md#evaluation-metrics).
+Results are normalized to a common storage format: scalars have `kind` and `value`, while vectors retain their values and labeled axis. Mapping results contain named entries in these formats. This lets downstream export and inspection handle built-in and external metrics consistently. See [Registering components](../extensibility/registration.md) and the [metric interface](../../reference/interfaces.md#evaluation-metrics).
 
 ## Read the results
 
@@ -66,6 +68,6 @@ Use `evaluation_result.get_metric()` without arguments to inspect the complete m
 
 ## Implementation
 
-The [metric executor](https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/evaluation/metrics/execution.py) resolves each wrapper, checks keyword arguments against its callable, supplies the group's inputs, and normalizes the result according to its contract. Normalization rejects incompatible shapes, non-real values, and non-finite results instead of writing ambiguous values into JSON or AnnData.
+`execute_metric_group()` runs the selected metrics through `execute_metric()`, which retrieves each `EvaluationMetric`, checks its keyword arguments, and calls it with the group's inputs. `normalize_metric_result()` then checks the promised result kind, vector length, and finite real values before producing the common storage format. See [metric execution](https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/evaluation/metrics/execution.py) and [result normalization](https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/evaluation/metrics/normalization.py).
 
-Metric groups distinguish expected data-dependent failures from implementation errors. A metric that raises `RecoverableEvaluationStepError` is recorded as failed while successful metrics are retained. If every selected metric fails recoverably, the group fails recoverably. Invalid registrations, incompatible calling conventions, and unexpected exceptions propagate. This keeps partial evaluation useful without hiding mistakes in an external metric implementation.
+A `RecoverableEvaluationStepError`, including one raised by result validation, marks that metric as failed while retaining successful metrics. If all selected metrics fail recoverably, the group fails. Invalid registrations, incompatible calling conventions, and unexpected exceptions propagate rather than becoming partial results.

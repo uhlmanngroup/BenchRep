@@ -1,6 +1,6 @@
 # Reproducibility
 
-Reproducibility involves the data, random choices, numerical execution, and implementation versions—not just a seed. BenchRep exposes controls for these choices and records the environment in which a workflow ran, so differences between runs can be investigated.
+BenchRep controls random seeding and numerical execution and records the software and hardware environment. Reproducing a run also requires the same data and implementations; the records help identify differences when results change.
 
 ## Training randomness and numerical settings
 
@@ -31,7 +31,7 @@ These numerical controls have different purposes:
 Deterministic settings can restrict available operations or reduce performance. They do not guarantee identical results across hardware, dependency versions, or changed execution paths.
 
 !!! warning "Instances may already have made random choices"
-    An override instance is constructed before the workflow receives it. Seeding inside `train_vae()` cannot retroactively reproduce its weight initialization or earlier dataset preparation. If those choices need to be repeatable, seed the relevant code before constructing the instance. Class overrides constructed inside the workflow run after its global seeding, though custom code may still manage its own generators.
+    An override instance is constructed before the workflow receives it. Workflow seeding cannot reproduce earlier choices such as weight initialization or dataset preparation; seed that code before constructing the instance. Class overrides are constructed after workflow seeding, although custom code may manage its own generators.
 
 ## Prediction inherits settings, not random-generator state
 
@@ -58,6 +58,8 @@ Each workflow writes `records/metadata/<stage>_runtime_environment.yaml`. The re
 - Available hardware and accelerator-stack information.
 - BenchRep source-repository commit, branch, tag, and dirty state when available.
 
-Collection warnings identify information that could not be obtained. The record captures the environment; it does not install dependencies, bundle the source, or restore random-generator states.
+`collect_runtime_environment()` gathers this information and combines it with the workflow's execution context; `write_runtime_environment()` writes the YAML record. Collection warnings identify unavailable information. See the [runtime-environment module](https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/records/runtime_environment.py).
+
+The record describes the environment; it does not install dependencies, bundle source code, or restore random-generator states.
 
 When comparing runs, inspect the resolved configurations and upstream checkpoint/artifact selections first, then use the environment records to identify software or execution differences. Keep the underlying data and custom implementations available alongside those records. [Provenance](provenance.md) explains the separate question of whether configuration can reconstruct a run's components.

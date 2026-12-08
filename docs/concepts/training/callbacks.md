@@ -4,7 +4,7 @@ Callbacks run at points in Lightning's training lifecycle, such as after validat
 
 ## Choose what to save
 
-Training always has a BenchRep-managed checkpoint callback. The default policy monitors `losses/val/total_weighted_loss`, keeps the best checkpoint, and also saves the last checkpoint:
+Training always has a BenchRep-managed checkpoint callback. For canonical and Composite families, the default policy monitors `losses/val/total_weighted_loss`, keeps the best checkpoint, and also saves the last checkpoint:
 
 ```yaml
 checkpointing:
@@ -24,7 +24,9 @@ checkpointing:
 
 With no monitor, BenchRep resolves `save_top_k` to `0`. More generally, `save_top_k: 0` disables ranked saving, positive values retain that many ranked checkpoints, and `-1` retains all checkpoints produced by that policy. At least ranked saving or `save_last` must remain enabled.
 
-The manifest records the checkpoint directory and the actual best and last paths. [Prediction](../prediction/loading-models.md#select-a-checkpoint) uses these records; `best` is not an alias for `last`, and a last-only run must be predicted with `checkpoint: last`.
+The manifest records the checkpoint directory and the actual best and last paths. [Prediction](../prediction/loading-models.md#select-a-checkpoint) uses these records; `best` is not an alias for `last`, and canonical/Composite prediction of a last-only run needs `checkpoint: last`. YOYO prediction can infer last when its linked manifest has no recorded best checkpoint and `checkpoint` was omitted.
+
+For YOYO, an omitted `checkpointing.monitor` resolves to last-only saving because BenchRep cannot assume which metrics your model logs. Set a monitor explicitly to rank checkpoints, as in the [classifier example](../../guides/bring-your-own-model-or-datamodule.md#train-with-your-own-model-behavior).
 
 ## Stop when progress stalls
 
@@ -59,15 +61,17 @@ additional_callbacks:
       scheduling: {0: 1, 5: 2}
 ```
 
-Runtime callbacks are already-created Lightning callback instances. They are added alongside configured callbacks, and their classes are recorded in provenance. See [Tune with Optuna](../../guides/optuna.md) for a pruning callback passed through `runtime_callbacks` and [Python overrides](../workflows/overrides.md#runtime-callbacks-are-separate) for their relationship to other runtime inputs.
+Runtime callbacks are already-created Lightning callback instances. They are added alongside configured callbacks, and their classes are recorded in provenance. See [Tune with Optuna](../../guides/optuna.md) for a pruning callback passed through `runtime_callbacks` and [Overrides](../workflows/overrides.md#runtime-callbacks-are-separate) for their relationship to other runtime inputs.
 
 The [callback catalogue](../../reference/components.md#catalogue-callback) lists built-ins. Additional callbacks supplement BenchRep's managed checkpointing and early stopping. Callback-specific requirements still apply; for example, some monitoring callbacks require an experiment logger.
 
 ## Implementation: assembling the Trainer's callbacks
 
-The [Trainer builder](https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/assembly/builders/trainer_builder.py) constructs the managed checkpoint callback and learning-rate logger, adds requested gradient inspection and early stopping, then appends configured and runtime callbacks. It rejects repeated references to the same callback instance. Unless a model-summary callback is already supplied, it adds an expanded summary so composite components and loss modules are visible.
+`build_trainer()` combines the managed checkpoint callback and learning-rate logger with requested gradient inspection, early stopping, and additional callbacks. Configured callbacks are constructed by `_build_additional_callbacks()`; runtime instances are appended directly. Repeated references to the same callback instance are rejected.
 
-Lightning invokes these callbacks around the model's hooks. A callback changes behavior by participating in that lifecycle; it is not part of the model's forward graph or loss specification. Training callbacks are not inherited by prediction.
+When `trainer.enable_model_summary` is enabled and no model-summary callback is supplied, the builder adds `RichModelSummary(max_depth=3)` to show nested components and loss modules. See the [Trainer builder](https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/assembly/builders/trainer_builder.py).
+
+Lightning invokes the callbacks around the model's hooks. Prediction disables experiment logging and checkpointing and does not inherit these training callbacks.
 
 ## Interruptions and checkpoint validation
 

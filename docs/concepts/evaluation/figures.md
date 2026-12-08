@@ -1,6 +1,6 @@
 # Figures and visualization
 
-Evaluation figures make computed results inspectable: projections show how observations organize, cluster-size plots reveal uneven partitions, and reconstruction grids put predictions beside their inputs. Figures complement metrics; they do not replace the quantitative analyses or change their results.
+Evaluation exports projections, cluster-size plots, PCA diagnostics, and reconstruction comparison grids. Plotting reads the available analysis results and annotations; it does not change the representation, clusters, or computed scores.
 
 ## Plot available results
 
@@ -51,6 +51,8 @@ The grid uses paired intensity limits for input and reconstruction comparisons a
 
 ## Implementation and export outcomes
 
-The [evaluation exporter](https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/records/evaluation_exports.py) determines which figures are applicable, selects observation colors or reconstruction examples, calls the plotting functions, and writes the requested formats. AnnData plots are implemented in [`embeddings/plotting.py`](https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/evaluation/embeddings/plotting.py); reconstruction grids in [`reconstructions/plotting.py`](https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/evaluation/reconstructions/plotting.py).
+`export_evaluation_outputs()` determines which plot groups are applicable, then calls `export_reduction_plots()`, `export_cluster_size_plots()`, and `export_reconstruction_grids()`. These helpers select annotations or examples and write the requested formats. See the [evaluation exporter](https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/records/evaluation_exports.py).
 
-Figure export groups are recoverable: a plotting or file-writing failure is recorded without preventing the remaining optional export groups from being attempted. This differs from a failed analysis, which may leave no result to plot at all. Use [`evaluation_result.export_paths`][benchrep.records.evaluation_exports.EvaluationExportPaths] to locate saved figures, and its [status report](../results/statuses.md) to distinguish disabled, unavailable, and failed outputs.
+The drawing functions live in [embeddings/plotting.py](https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/evaluation/embeddings/plotting.py) and [reconstructions/plotting.py](https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/evaluation/reconstructions/plotting.py). Reconstruction grids calculate error maps for their selected examples, independently of TIFF export.
+
+`_run_recoverable_export()` records a plotting or file-writing failure and allows the remaining optional export groups to run. A failed analysis may instead leave no result to plot. Use [`evaluation_result.export_paths`][benchrep.records.evaluation_exports.EvaluationExportPaths] to locate saved figures and the [status report](../results/statuses.md) to distinguish disabled, unavailable, and failed outputs.

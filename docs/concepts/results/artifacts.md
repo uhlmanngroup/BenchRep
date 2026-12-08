@@ -4,7 +4,7 @@ BenchRep saves model weights, numerical outputs, annotations, and figures separa
 
 ## Training checkpoints
 
-Training writes Lightning `.ckpt` files under `checkpoints/`. They contain model state and Lightning checkpoint information; the manifest records the best and last checkpoint paths and selection settings.
+Training writes Lightning `.ckpt` files under `checkpoints/`. Their model state includes registered architecture modules and any trainable loss modules, alongside Lightning's checkpoint information. The manifest records best and last paths and checkpoint selection settings.
 
 Prediction constructs a compatible model, reads the selected checkpoint's `state_dict`, and loads those weights. This is inference from saved weights, not resumption of the training loop or optimizer state. A checkpoint does not supply arbitrary Python implementations that were passed as runtime overrides. See [Callbacks and checkpoints](../training/callbacks.md) and [Loading models for prediction](../prediction/loading-models.md).
 
@@ -17,10 +17,10 @@ Prediction's `anndata/anndata.h5ad` stores a sample-by-feature matrix with align
 | `X` | The selected primary vector output |
 | `obsm` | Other selected vector outputs, keyed by output name |
 | `obs` | Sample annotations and applicable scalar outputs |
-| `obs_names` | Sample identifiers |
+| `obs_names` | Supplied sample identifiers, or generated indices when absent |
 | `uns["benchrep"]["prediction_export"]` | Export selection and output interpretation |
 
-Canonical models normally use `embedding` as the primary key. Composite models require an explicit primary key and derive annotation behavior from their declarations. See [Selecting prediction exports](../prediction/exports.md).
+Canonical models normally use `embedding` as the primary key. Composite and YOYO require an explicit primary key; Composite derives annotation behavior from declarations, while YOYO reads its selected fields and supported annotations at runtime. See [Selecting prediction exports](../prediction/exports.md).
 
 Evaluation writes a separate `artifacts/anndata/evaluated_anndata.h5ad` when that export succeeds. It retains the input data and adds analysis results such as reduction coordinates in `obsm`, cluster assignments in `obs`, and metric and analysis metadata under `uns["benchrep"]`. The evaluation manifest identifies where its results were stored.
 
@@ -43,7 +43,7 @@ Prediction may save only inputs or only reconstructions, but reconstruction eval
 
 ## Metrics and figures
 
-Evaluation writes its consolidated metric mapping to `records/metrics/metrics.json`. The file contains computed results and their available metadata, not just a flat list of scores. Non-finite numeric values are serialized as JSON `null`; inspect the surrounding metric record and status issues when interpreting them.
+Evaluation writes computed metrics and their metadata to `records/metrics/metrics.json`, preserving the nested [result structure](../evaluation/metrics.md#read-the-results). Registered metric results must pass finite-value validation before storage. The JSON serializer also converts any non-finite values elsewhere in the collected data to `null`; this is a serialization rule, not acceptance of an invalid metric result.
 
 Figures live under `figures/anndata/` or `figures/reconstructions/`. Optional reconstruction TIFFs and numerical error maps are stored under `artifacts/reconstructions/`, separately from presentation figures. These exports can succeed or fail independently of the underlying analysis.
 

@@ -1,6 +1,6 @@
 # Codebase map
 
-Expand a directory to see what it owns. File names and directory links open the corresponding source in the repository. For a path through the code, jump to [A training run across packages](#a-training-run-across-packages) or [Common changes](#common-changes).
+Expand a directory to see what it owns; file and directory links open the source repository. To follow a workflow through the packages, see the [training example](#a-training-run-across-packages) or [prediction and evaluation paths](#prediction-and-evaluation-across-packages). [Common changes](#common-changes) points to implementation and tests for specific tasks.
 
 <div class="br-code-map">
   <details open>
@@ -48,6 +48,8 @@ Expand a directory to see what it owns. File names and directory links open the 
               <p class="br-leaf"><a href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/assembly/builders/model_builder.py"><code>model_builder.py</code></a> — Constructs a canonical or composite Lightning model and gives it its component and loss modules.</p>
               <p class="br-leaf"><a href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/assembly/builders/architecture_builder.py"><code>architecture_builder.py</code></a> — Constructs canonical encoders and decoders and supplies dimensions where the model determines them.</p>
               <p class="br-leaf"><a href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/assembly/builders/loss_builder.py"><code>loss_builder.py</code></a> — Creates loss modules and any schedules, then wraps each in a weighted loss term.</p>
+              <p class="br-leaf"><a href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/assembly/builders/optimizer_builder.py"><code>optimizer_builder.py</code></a> — Creates optimizer and learning-rate scheduler factories for the model's configure_optimizers() hook.</p>
+              <p class="br-leaf"><a href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/assembly/builders/runtime_component_override_builder.py"><code>runtime_component_override_builder.py</code></a> — Instantiates external model/datamodule classes or accepts supplied instances, including YOYO models.</p>
               <p class="br-leaf"><a href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/assembly/builders/data_builder.py"><code>data_builder.py</code></a> — Constructs the configured dataset, transform sequences, and datamodule.</p>
               <p class="br-leaf"><a href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/assembly/builders/trainer_builder.py"><code>trainer_builder.py</code></a> — Builds the Lightning trainer and integrates logging, checkpointing, and callbacks.</p>
             </div>
@@ -62,6 +64,7 @@ Expand a directory to see what it owns. File names and directory links open the 
             <summary><code>models/</code> — Concrete autoencoder, VAE, and composite implementations.</summary>
             <div class="br-branch">
               <a class="br-browse" href="https://github.com/uhlmanngroup/BenchRep/tree/main/src/benchrep/architecture/models" aria-label="Browse src/benchrep/architecture/models on GitHub">Browse directory</a>
+              <p class="br-leaf"><a href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/architecture/models/autoencoder.py"><code>autoencoder.py</code></a> and <a href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/architecture/models/vae.py"><code>vae.py</code></a> — Implement canonical forward computation, fixed loss arguments, and prediction outputs.</p>
               <p class="br-leaf"><a href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/architecture/models/composite.py"><code>composite.py</code></a> — Executes the resolved graph, gathers the inputs for each loss, and forms the weighted training objective.</p>
             </div>
           </details>
@@ -76,7 +79,7 @@ Expand a directory to see what it owns. File names and directory links open the 
       </details>
       <p class="br-leaf"><a href="https://github.com/uhlmanngroup/BenchRep/tree/main/src/benchrep/interfaces"><code>interfaces/</code></a> — The model-family definitions, whole-model bases, batch and prediction types, and annotation compatibility checks.</p>
       <details>
-        <summary><code>runtime/</code> — Run directories, stage-specific preflight checks, runtime validation, and status reporting.</summary>
+        <summary><code>runtime/</code> — Run directories, contract compatibility and source-input checks, runtime validation, and status reporting.</summary>
         <div class="br-branch">
           <a class="br-browse" href="https://github.com/uhlmanngroup/BenchRep/tree/main/src/benchrep/runtime" aria-label="Browse src/benchrep/runtime on GitHub">Browse directory</a>
           <p class="br-leaf"><a href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/runtime/run_context.py"><code>run_context.py</code></a> — Creates each run’s identity and the paths used by its writers.</p>
@@ -160,16 +163,24 @@ Expand a directory to see what it owns. File names and directory links open the 
 
 ## A training run across packages
 
-Consider the Gaussian KL term in the [Optuna example’s training config](https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/examples/configs/10_optuna_composite_vae/training.yaml). The configuration names the loss and connects its 2 arguments to values produced by a variational head. Following this one term shows how several packages share responsibility for the same setting.
+Consider the Gaussian KL term in the [Optuna example's training config](https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/examples/configs/10_optuna_composite_vae/training.yaml). It names a loss and connects its two arguments to outputs from a variational head. Following the term shows how the packages divide responsibility:
 
 | Follow the term | What happens |
 | --- | --- |
-| **Entrypoint → schema** | `train_composite()` composes the training config and hands it to the training resolver. The `regularization` section contains the term’s name, coefficient, and connections. |
-| **Resolver → registry** | The loss resolver looks up `gaussian_kld` in the regularization registry. It resolves the alias to `gaussian_kl` and checks that the roles declared for the two outputs satisfy the registered loss contract. The resulting `LossSpec` identifies both outputs by name. |
-| **Builder → model** | The builder constructs the Gaussian KL module inside a weighted `LossTerm`. The composite model receives both the live module and the instructions for supplying its tensors. |
-| **Model → Lightning** | For each training batch, the variational head produces a mean and log-variance. The model retrieves them, calls the loss, and adds its weighted value to the scalar it returns to Lightning. |
+| **Entrypoint → configuration** | `train_composite()` delegates to `_train()`, which composes and validates the training config. The term's name, weight, and connections appear under `losses.regularization`. |
+| **Resolver → registry** | `resolve_composite_loss_configs()` resolves `gaussian_kld` to `gaussian_kl` and checks the declared output roles against its loss contract. The resulting `LossSpec` records each argument's tensor source. |
+| **Builder → model** | `build_loss_terms()` constructs the Gaussian KL module inside a `LossTerm`. `build_model()` supplies Composite with both the terms and their specifications. |
+| **Model → Lightning** | `CompositeModel._compute_loss_step()` runs the forward plan, retrieves the mean and log-variance for the loss, and adds its weighted value to the objective returned to Lightning. |
 
 The graph resolver determines which call produces each tensor. The loss resolver determines which of those tensors the loss receives. To trace a wrong connection, start with those two specifications. To investigate a wrong numerical value with the right connection, inspect the loss module and its reduction. See [Composite models](models/composite.md) and [Losses and objectives](models/losses.md).
+
+YOYO bypasses the component and loss construction in this example: the runtime override builder accepts or instantiates the supplied model, whose own Lightning hooks implement training and prediction. The surrounding workflows still resolve data, execution settings, and exports; see [the runtime implementation boundary](extensibility/runtime-implementations.md#implementation-boundary).
+
+## Prediction and evaluation across packages
+
+In prediction, `resolve_prediction_config()` reads the linked manifest when present and resolves the model, data, checkpoint, and export settings. The shared `_predict()` workflow constructs or accepts the model and datamodule, validates the selected checkpoint, loads its weights, and calls `Trainer.predict()`. Output validation and `export_prediction_outputs()` then turn returned batches into artifacts. See [Loading models for prediction](prediction/loading-models.md#implementation-reconstruct-load-predict) for this path and its standalone YOYO variant.
+
+Evaluation starts with those artifacts or external files. `resolve_evaluation_config()` selects inputs and analyses; `prepare_evaluate_source_inputs()` loads and validates the data. The pipeline constructors in `evaluation/pipelines.py` assemble the analysis steps, and `export_evaluation_outputs()` writes their results. Status builders and manifest writers record the outcomes in both workflows. See [Inputs and evaluation pipelines](evaluation/inputs.md#implementation).
 
 ## Common changes
 
@@ -177,6 +188,7 @@ The graph resolver determines which call produces each tensor. The loss resolver
 | --- | --- | --- |
 | How a prediction setting inherits from training | The field in the [prediction schema](https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/assembly/schemas/prediction_config_schema.py), then its use in the [prediction resolver](https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/assembly/resolvers/prediction_config_resolver.py) | [Prediction resolver tests](https://github.com/uhlmanngroup/BenchRep/blob/main/tests/unit/assembly/resolvers/test_prediction_config_resolver.py) and [resolved config round trips](https://github.com/uhlmanngroup/BenchRep/blob/main/tests/integration/test_resolved_config_roundtrip.py) |
 | How a composite step connects to another | [Component contracts](https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/architecture/composite_model_component_contracts.py), then the [composite resolver](https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/assembly/resolvers/composite_model_resolver.py) and [executor](https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/architecture/models/composite.py) | [Resolver tests](https://github.com/uhlmanngroup/BenchRep/blob/main/tests/unit/assembly/resolvers/test_composite_model_resolver.py) for rejected graphs and [model equivalence tests](https://github.com/uhlmanngroup/BenchRep/blob/main/tests/integration/test_composite_and_canonical_model_equivalence.py) for numerical behavior |
+| Which external model and batch interfaces are accepted | [Family contracts](https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/interfaces/model_families.py) and [runtime integration rules](extensibility/runtime-implementations.md#compatibility-checks-and-runtime-checks) | [Canonical override tests](https://github.com/uhlmanngroup/BenchRep/blob/main/tests/integration/test_runtime_overrides.py) and [YOYO workflow tests](https://github.com/uhlmanngroup/BenchRep/blob/main/tests/integration/test_yoyo_workflows.py) |
 | Which components users can select | [Built-in registrations](https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/assembly/registries/builtins.py) for shipped components. For an external component, use the [public registration interface](extensibility/registration.md). | [Registry tests](https://github.com/uhlmanngroup/BenchRep/tree/main/tests/unit/assembly/registries) and [registry discovery](extensibility/discovery.md) |
 | Which fields reach an exported artifact | The [prediction resolver](https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/assembly/resolvers/prediction_config_resolver.py) selects the fields. The [exporter](https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/records/prediction_exports.py) gathers and writes them. | [Prediction output validation](https://github.com/uhlmanngroup/BenchRep/blob/main/tests/unit/runtime/test_prediction_run_validation.py) and [end-to-end tests](https://github.com/uhlmanngroup/BenchRep/blob/main/tests/integration/test_end_to_end.py) |
 | How an evaluation step fails or allows later steps to run | The step in [evaluation pipelines](https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/evaluation/pipelines.py), then [evaluation status aggregation](https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/runtime/status/evaluation.py) | [Pipeline](https://github.com/uhlmanngroup/BenchRep/blob/main/tests/unit/evaluation/test_pipelines.py) and [status tests](https://github.com/uhlmanngroup/BenchRep/blob/main/tests/unit/evaluation/test_status.py) |

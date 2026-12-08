@@ -1,8 +1,8 @@
 # Training
 
-Training combines a model, its objective, and a datamodule with Lightning's training loop. BenchRep prepares these inputs, configures the Trainer and callbacks, and records the run and its checkpoints. The model defines what happens to each batch; the training workflow coordinates execution around it.
+The training workflow brings the model and datamodule into Lightning's training loop. BenchRep constructs or accepts these objects, configures the Trainer and callbacks, and records the run and its checkpoints. The model owns the batch computation and objective; the workflow coordinates execution around it.
 
-Use [`train_ae()`][benchrep.train_ae], [`train_vae()`][benchrep.train_vae], or [`train_composite()`][benchrep.train_composite] for the corresponding [model family](../models/index.md). Each accepts a training config and optional workflow overrides; training also accepts callback instances through `runtime_callbacks`.
+Use [`train_ae()`][benchrep.train_ae], [`train_vae()`][benchrep.train_vae], [`train_composite()`][benchrep.train_composite], or [`train_yoyo()`][benchrep.train_yoyo] for the corresponding [model family](../models/index.md). Each accepts a training config and workflow overrides; YOYO requires a model override. Training also accepts callback instances through `runtime_callbacks`.
 
 The main controls are separated by responsibility:
 
@@ -14,7 +14,9 @@ The main controls are separated by responsibility:
 | Checkpoint selection and stopping criteria | `checkpointing`, `early_stopping` |
 | Experiment tracking and diagnostics | `logger`, `inspection`, `additional_callbacks` |
 
-The result exposes the model and datamodule along with the run's records. To run prediction, use its manifest path so prediction can reconstruct the model and select a saved checkpoint. The returned in-memory model is the model at the end of fitting; training does not automatically replace its weights with the best checkpoint.
+With a whole-model override, including YOYO, the model implements its own objective and optimizer; the `losses` and `optimizer` sections above are bypassed. See [runtime contracts](../extensibility/runtime-implementations.md).
+
+The returned result exposes the model, datamodule, and run records. **The in-memory model retains its weights from the end of fitting; training does not restore the best checkpoint.** To predict from a saved checkpoint, pass the run's manifest path and any required model override to the [prediction workflow](../prediction/loading-models.md).
 
 - **[Training and optimization](optimization.md):** optimizer construction, learning-rate scheduling, Trainer settings, and the execution loop.
 - **[Callbacks and checkpoints](callbacks.md):** callback sources, checkpoint policies, early stopping, and interruption handling.

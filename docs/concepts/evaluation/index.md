@@ -9,9 +9,9 @@ The [`evaluate()`][benchrep.evaluate] entrypoint accepts an evaluation config an
 | AnnData file containing a sample-by-feature matrix | Dimensionality reduction, clustering, embedding and clustering metrics, supervised predictability probes | Evaluated AnnData, metrics, diagnostic figures |
 | Bundle of input images and their reconstructions | Reconstruction metrics and pixelwise errors | Metrics, comparison grids, optional TIFFs |
 
-An evaluation config selects the analyses and their parameters. The workflow resolves artifact paths, checks the available inputs, runs the applicable steps, and exports results into its own run directory. A returned [`EvaluationWorkflowResult`][benchrep.workflows.evaluate.EvaluationWorkflowResult] gives access to those results and their status; successful analyses can remain available when another step fails recoverably.
+The evaluation config selects analyses and their parameters. The workflow resolves and validates the artifacts, runs the selected steps, and exports results into a new run directory. Its returned [`EvaluationWorkflowResult`][benchrep.workflows.evaluate.EvaluationWorkflowResult] exposes the results and their status, including successful analyses retained after a recoverable failure elsewhere.
 
-<strong class="highlight">An evaluation score answers a particular question, not whether a model is universally better.</strong> Clustering agreement with labels, linear predictability, and reconstruction accuracy measure different properties. Comparing runs meaningfully also requires comparable observations, preprocessing, and evaluation settings.
+Clustering agreement, linear predictability, and reconstruction accuracy assess different properties. Choose analyses that match your comparison, keeping observations, preprocessing, and evaluation settings comparable across runs.
 
 - **[Inputs and evaluation pipelines](inputs.md):** artifact selection, automatic step activation, execution order, and recovery from failures.
 - **[Reductions and clustering](reductions-clustering.md):** which representation each method uses and where it stores its results.
