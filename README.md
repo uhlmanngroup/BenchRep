@@ -9,6 +9,7 @@
 [![codecov](https://codecov.io/gh/uhlmanngroup/BenchRep/branch/main/graph/badge.svg)](https://app.codecov.io/gh/uhlmanngroup/BenchRep)
 [![Python versions](https://img.shields.io/badge/Python-3.12%E2%80%933.14-3776AB?logo=python&logoColor=white)](https://github.com/uhlmanngroup/BenchRep/blob/main/.github/workflows/ci.yml)
 [![Operating systems](https://img.shields.io/badge/OS-Ubuntu%20%7C%20macOS%20%7C%20Windows-F3BA02)](https://github.com/uhlmanngroup/BenchRep/blob/main/.github/workflows/ci.yml)
+[![Docs](https://github.com/uhlmanngroup/BenchRep/actions/workflows/docs.yml/badge.svg?branch=main)](https://uhlmanngroup.github.io/BenchRep/)
 
 BenchRep is a configuration-driven, Lightning-based, extensible **Python workbench for representation learning**. It connects model training, representation export, and standardized evaluation through reproducible, linked workflows.
 
@@ -64,7 +65,7 @@ To include all user-facing optional features, including browser wizards, Optuna,
 python -m pip install "benchrep[full] @ git+https://github.com/uhlmanngroup/BenchRep.git"
 ```
 
-Architecture diagrams additionally need the [Graphviz system executable](https://graphviz.org/download/). For individual extras and editable installations, see the [installation guide](docs/guides/installation.md) in the draft documentation.
+Architecture diagrams additionally need the [Graphviz system executable](https://graphviz.org/download/). For individual extras and editable installations, see the [installation guide](https://uhlmanngroup.github.io/BenchRep/dev/guides/installation/).
 
 ## Quick start
 
@@ -132,8 +133,7 @@ The wizard opens automatically in your browser. Omit `config` to start fresh. Wi
 
 ## Documentation and examples
 
-The documentation is **still being written and reviewed** and is not yet published as a website. For now, start with the runnable examples.
+The [documentation website](https://uhlmanngroup.github.io/BenchRep/) includes tutorials, Concepts & design, and the API reference. Some sections are still being reviewed and expanded.
 
 - [Usage examples](src/benchrep/examples/usage/): workflow configuration, external components, pretrained encoders, Composite assembly, training monitoring, contrastive learning, and Optuna tuning.
 - [Example configurations](src/benchrep/examples/configs/): YAML settings accompanying the scripts and starting points for your own experiments.
-- [Draft documentation](docs/index.md): tutorials, Concepts & design, and API reference material under development.
