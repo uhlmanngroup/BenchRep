@@ -1,0 +1,5804 @@
+
+
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Representation learning and benchmarking">
+      
+      
+      
+        <link rel="canonical" href="https://uhlmanngroup.github.io/BenchRep/dev/reference/schemas/shared/">
+      
+      
+      
+      
+        <link rel="prev" href="../evaluation/">
+      
+      
+        <link rel="next" href="../../wizards/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../../assets/images/favicon.png">
+      <meta name="generator" content="zensical-0.1.5">
+    
+    
+      
+        <title>Shared and composite schemas - BenchRep</title>
+      
+    
+    
+      
+        
+      
+      <link rel="stylesheet" href="../../../assets/stylesheets/classic/main.0006804e.min.css">
+      
+        
+          
+        
+        <link rel="stylesheet" href="../../../assets/stylesheets/classic/palette.813d4b3f.min.css">
+      
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Instrument+Sans:300,300i,400,400i,500,500i,700,700i%7CRoboto+Mono:400,400i,700,700i&amp;display=fallback">
+        <style>:root{--md-text-font:"Instrument Sans";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../../stylesheets/extra.css">
+    
+      <link rel="stylesheet" href="../../../stylesheets/reference.css">
+    
+      <link rel="stylesheet" href="../../../stylesheets/appearance.css">
+    
+      <link rel="stylesheet" href="../../../stylesheets/home.css">
+    
+      <link rel="stylesheet" href="../../../stylesheets/schemas.css">
+    
+      <link rel="stylesheet" href="../../../stylesheets/reference-navigation.css">
+    
+      <link rel="stylesheet" href="../../../stylesheets/codebase-map.css">
+    
+    <script>__md_scope=new URL("../../..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce(((e,t)=>(e<<5)-e+t.charCodeAt(0)),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="deep-purple" data-md-color-accent="purple">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer" aria-hidden="true"></label>
+    <div data-md-component="skip">
+      <a href="#__skip" class="md-skip">
+        Skip to content
+      </a>
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+      <div data-md-color-scheme="default" data-md-component="outdated" hidden>
+        
+      </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../../.." title="BenchRep" class="md-header__button md-logo" aria-label="BenchRep" data-md-component="logo">
+      
+  <img src="../../../assets/logo.svg" alt="BenchRep">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+      <span class="md-visually-hidden">Navigation</span>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            BenchRep
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Shared and composite schemas
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="None" data-md-color-scheme="default" data-md-color-primary="deep-purple" data-md-color-accent="purple"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="None" data-md-color-scheme="slate" data-md-color-primary="deep-purple" data-md-color-accent="purple"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+          <span class="md-visually-hidden">Search</span>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog" aria-label="Search">
+  <button type="button" class="md-search__button">
+    Search
+  </button>
+</div>
+      
+    
+    <div class="md-header__source">
+      
+        <a href="https://github.com/uhlmanngroup/BenchRep" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    uhlmanngroup/BenchRep
+  </div>
+</a>
+      
+    </div>
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../.." class="md-tabs__link">
+        
+  
+  Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+      
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../guides/" class="md-tabs__link">
+          
+  
+  Tutorials
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+      
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../concepts/" class="md-tabs__link">
+          
+  
+  Concepts & design
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+      
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../../" class="md-tabs__link">
+          
+  
+  Reference
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../../.." title="BenchRep" class="md-nav__button md-logo" aria-label="BenchRep" data-md-component="logo">
+      
+  <img src="../../../assets/logo.svg" alt="BenchRep">
+
+    </a>
+    BenchRep
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/uhlmanngroup/BenchRep" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    uhlmanngroup/BenchRep
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Home
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../guides/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Tutorials
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_2" id="__nav_2_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_2">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Tutorials
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_2" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../guides/getting-started/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Getting started
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_2_2" id="__nav_2_2_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_2_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_2_2">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Getting started
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../guides/installation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Installation
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../known-issues/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Known issues
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../guides/first-workflow-chain/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Run your first workflow chain
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../guides/configure-workflows/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Configure workflows
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../guides/register-components/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Register external components
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../guides/multitask-composite/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Build a composite model
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../guides/learn-from-multiple-views/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Learn from multiple views
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../guides/schedule-and-monitor-training/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Schedule and monitor training
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../guides/bring-your-own-model-or-datamodule/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Bring your own model or datamodule
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../guides/standalone-evaluation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Evaluate external outputs
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../guides/optuna/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Tune with Optuna
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../guides/trace-an-evaluation-result/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Trace an evaluation result
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../concepts/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Concepts & design
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_3" id="__nav_3_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_3">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Concepts & design
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_2" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../concepts/workflows/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Workflows & configuration
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_3_2" id="__nav_3_2_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_2_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_3_2">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Workflows & configuration
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../concepts/workflows/workflows/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Workflows and model families
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../concepts/workflows/configuration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Configuration semantics
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../concepts/workflows/overrides/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Overrides
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../concepts/workflows/wizards/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Configuration wizards
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../concepts/workflows/workflow-anatomy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Workflow implementation
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../concepts/workflows/wizard-architecture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Wizard implementation
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_3" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../concepts/data/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Data
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_3_3" id="__nav_3_3_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_3_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_3_3">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Data
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../concepts/data/datasets/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Datasets and sample structure
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../concepts/data/transforms/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Transform pipelines
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../concepts/data/datamodules/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Splits and dataloaders
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_4" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../concepts/models/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Models & objectives
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_3_4" id="__nav_3_4_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_4_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_3_4">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Models & objectives
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../concepts/models/canonical/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Canonical families
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../concepts/models/composite/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Composite family
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../concepts/models/yoyo/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  YOYO family
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../concepts/models/component-contracts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Architecture component contracts
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../concepts/models/losses/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Losses and objectives
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../concepts/models/loss-weight-schedules/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Loss-weight schedules
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_5" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../concepts/training/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Training
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_3_5" id="__nav_3_5_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_5_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_3_5">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Training
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../concepts/training/optimization/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Training and optimization
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../concepts/training/callbacks/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Callbacks and checkpoints
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../concepts/training/inspection/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Monitoring and inspection
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_6" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../concepts/prediction/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Prediction
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_3_6" id="__nav_3_6_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_6_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_3_6">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Prediction
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../concepts/prediction/loading-models/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Loading models for prediction
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../concepts/prediction/exports/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Selecting prediction exports
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_7" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../concepts/evaluation/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Evaluation
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_3_7" id="__nav_3_7_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_7_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_3_7">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Evaluation
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../concepts/evaluation/inputs/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Inputs and evaluation pipelines
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../concepts/evaluation/reductions-clustering/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Reductions and clustering
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../concepts/evaluation/metrics/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Metrics and their contracts
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../concepts/evaluation/predictability/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Predictability probes
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../concepts/evaluation/reconstructions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Reconstruction evaluation
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../concepts/evaluation/figures/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Figures and visualization
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_8" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../concepts/results/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Results & provenance
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_3_8" id="__nav_3_8_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_8_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_3_8">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Results & provenance
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../concepts/results/runs/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Run directories and result objects
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../concepts/results/artifacts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Artifact formats
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../concepts/results/provenance/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Manifests and provenance
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../concepts/results/reproducibility/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Reproducibility
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../concepts/results/statuses/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Statuses and failures
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_9" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../concepts/extensibility/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Extensibility
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_3_9" id="__nav_3_9_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_9_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_3_9">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Extensibility
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../concepts/extensibility/discovery/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Registries and discovery
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../concepts/extensibility/registration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Registering components
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../concepts/extensibility/runtime-implementations/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  External models and datamodules
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../concepts/codebase-map/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Codebase map
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" checked>
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Reference
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_4" id="__nav_4_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="true">
+            <label class="md-nav__title" for="__nav_4">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Reference
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../workflows/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Workflow entrypoints
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../configuration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Overrides and config helpers
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_4" checked>
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Configuration schemas
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_4_4" id="__nav_4_4_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_4_label" aria-expanded="true">
+            <label class="md-nav__title" for="__nav_4_4">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Configuration schemas
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../training/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Training
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../prediction/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Prediction
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../evaluation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Evaluation
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      
+        <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Shared and composite schemas
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="././" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Shared and composite schemas
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#named-components" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Named components
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Named components">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#benchrep.assembly.schemas.training_config_schema.NamedConfig" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        NamedConfig
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#runtime-override-requirements" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Runtime override requirements
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Runtime override requirements">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#benchrep.assembly.schemas.runtime_override_config_schema.RuntimeOverridesConfig" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        RuntimeOverridesConfig
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#benchrep.assembly.schemas.runtime_override_config_schema.RuntimeComponentOverrideConfig" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        RuntimeComponentOverrideConfig
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#datasets" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Datasets
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Datasets">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#benchrep.assembly.schemas.training_config_schema.DatasetConfig" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        DatasetConfig
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#benchrep.assembly.schemas.training_config_schema.MNISTDatasetConfig" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        MNISTDatasetConfig
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#benchrep.assembly.schemas.training_config_schema.MNISTDatasetParams" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        MNISTDatasetParams
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#benchrep.assembly.schemas.training_config_schema.CIFAR10DatasetConfig" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        CIFAR10DatasetConfig
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#benchrep.assembly.schemas.training_config_schema.CIFAR10DatasetParams" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        CIFAR10DatasetParams
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#benchrep.assembly.schemas.training_config_schema.STL10DatasetConfig" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        STL10DatasetConfig
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#benchrep.assembly.schemas.training_config_schema.STL10DatasetParams" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        STL10DatasetParams
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#benchrep.assembly.schemas.training_config_schema.CustomDatasetConfig" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        CustomDatasetConfig
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#composite-model-declarations-and-assembly" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Composite model declarations and assembly
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Composite model declarations and assembly">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#benchrep.assembly.schemas.composite_model_config_schema.CompositeModelDeclarationsConfig" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        CompositeModelDeclarationsConfig
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#benchrep.assembly.schemas.composite_model_config_schema.CompositeModelNamedConfig" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        CompositeModelNamedConfig
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#benchrep.assembly.schemas.composite_model_config_schema.CompositeModelComponentConfig" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        CompositeModelComponentConfig
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#benchrep.assembly.schemas.composite_model_config_schema.CompositeModelAssemblyStepConfig" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        CompositeModelAssemblyStepConfig
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#evaluation-base-schemas" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Evaluation base schemas
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Evaluation base schemas">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#benchrep.assembly.schemas.evaluation_config_schema.EvaluationStepConfig" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        EvaluationStepConfig
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#benchrep.assembly.schemas.evaluation_config_schema.EvaluationMetricGroupConfig" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        EvaluationMetricGroupConfig
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#field-types" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Field types
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Field types">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#benchrep.assembly.schemas.training_config_schema.Float32MatmulPrecision" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Float32MatmulPrecision
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#benchrep.assembly.schemas.training_config_schema.SupportedDatasetConfig" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        SupportedDatasetConfig
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#benchrep.assembly.registries.utils.PathInput" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        PathInput
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#benchrep.architecture.composite_model_roles.CompositeModelInputRole" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        CompositeModelInputRole
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#benchrep.architecture.composite_model_roles.CompositeModelBatchMetadataRole" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        CompositeModelBatchMetadataRole
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#benchrep.architecture.composite_model_roles.CompositeModelOutputRole" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        CompositeModelOutputRole
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#benchrep.architecture.composite_model_roles.CompositeModelComponentKind" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        CompositeModelComponentKind
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../wizards/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Configuration wizards
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../results/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Results and statuses
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../registries/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Registries and discovery
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../interfaces/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Extension interfaces
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_9" >
+        
+          
+          <label class="md-nav__link" for="__nav_4_9" id="__nav_4_9_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Component catalogue
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_9_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_4_9">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Component catalogue
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../components/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Component catalogue
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../components/models/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Models
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../components/architectures/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Encoders, decoders, and heads
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../components/datasets/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Datasets
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../components/losses/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Losses
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../components/schedules/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Loss-weight schedules
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../helpers/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Example and artifact helpers
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  
+                  <div class="md-sidebar__inner">
+                    
+
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#named-components" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Named components
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Named components">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#benchrep.assembly.schemas.training_config_schema.NamedConfig" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        NamedConfig
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#runtime-override-requirements" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Runtime override requirements
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Runtime override requirements">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#benchrep.assembly.schemas.runtime_override_config_schema.RuntimeOverridesConfig" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        RuntimeOverridesConfig
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#benchrep.assembly.schemas.runtime_override_config_schema.RuntimeComponentOverrideConfig" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        RuntimeComponentOverrideConfig
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#datasets" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Datasets
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Datasets">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#benchrep.assembly.schemas.training_config_schema.DatasetConfig" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        DatasetConfig
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#benchrep.assembly.schemas.training_config_schema.MNISTDatasetConfig" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        MNISTDatasetConfig
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#benchrep.assembly.schemas.training_config_schema.MNISTDatasetParams" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        MNISTDatasetParams
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#benchrep.assembly.schemas.training_config_schema.CIFAR10DatasetConfig" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        CIFAR10DatasetConfig
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#benchrep.assembly.schemas.training_config_schema.CIFAR10DatasetParams" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        CIFAR10DatasetParams
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#benchrep.assembly.schemas.training_config_schema.STL10DatasetConfig" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        STL10DatasetConfig
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#benchrep.assembly.schemas.training_config_schema.STL10DatasetParams" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        STL10DatasetParams
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#benchrep.assembly.schemas.training_config_schema.CustomDatasetConfig" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        CustomDatasetConfig
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#composite-model-declarations-and-assembly" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Composite model declarations and assembly
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Composite model declarations and assembly">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#benchrep.assembly.schemas.composite_model_config_schema.CompositeModelDeclarationsConfig" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        CompositeModelDeclarationsConfig
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#benchrep.assembly.schemas.composite_model_config_schema.CompositeModelNamedConfig" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        CompositeModelNamedConfig
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#benchrep.assembly.schemas.composite_model_config_schema.CompositeModelComponentConfig" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        CompositeModelComponentConfig
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#benchrep.assembly.schemas.composite_model_config_schema.CompositeModelAssemblyStepConfig" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        CompositeModelAssemblyStepConfig
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#evaluation-base-schemas" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Evaluation base schemas
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Evaluation base schemas">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#benchrep.assembly.schemas.evaluation_config_schema.EvaluationStepConfig" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        EvaluationStepConfig
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#benchrep.assembly.schemas.evaluation_config_schema.EvaluationMetricGroupConfig" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        EvaluationMetricGroupConfig
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#field-types" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Field types
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Field types">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#benchrep.assembly.schemas.training_config_schema.Float32MatmulPrecision" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Float32MatmulPrecision
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#benchrep.assembly.schemas.training_config_schema.SupportedDatasetConfig" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        SupportedDatasetConfig
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#benchrep.assembly.registries.utils.PathInput" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        PathInput
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#benchrep.architecture.composite_model_roles.CompositeModelInputRole" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        CompositeModelInputRole
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#benchrep.architecture.composite_model_roles.CompositeModelBatchMetadataRole" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        CompositeModelBatchMetadataRole
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#benchrep.architecture.composite_model_roles.CompositeModelOutputRole" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        CompositeModelOutputRole
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#benchrep.architecture.composite_model_roles.CompositeModelComponentKind" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        CompositeModelComponentKind
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                <a id="__skip" tabindex="-1"></a>
+                
+                  
+
+  
+  
+    
+      
+    
+    <a href="https://github.com/uhlmanngroup/BenchRep/raw/main/docs/reference/schemas/shared.md" title="View source of this page" class="md-content__button md-icon">
+      
+      <span aria-hidden="true">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M360.8 1.2c-17-4.9-34.7 5-39.6 22l-128 448c-4.9 17 5 34.7 22 39.6s34.7-5 39.6-22l128-448c4.9-17-5-34.7-22-39.6m64.6 136.1c-12.5 12.5-12.5 32.8 0 45.3l73.4 73.4-73.4 73.4c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0l96-96c12.5-12.5 12.5-32.8 0-45.3l-96-96c-12.5-12.5-32.8-12.5-45.3 0zm-274.7 0c-12.5-12.5-32.8-12.5-45.3 0l-96 96c-12.5 12.5-12.5 32.8 0 45.3l96 96c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L77.3 256l73.3-73.4c12.5-12.5 12.5-32.8 0-45.3z"/></svg>
+      </span>
+      <span class="md-visually-hidden">View source of this page</span>
+    </a>
+  
+
+
+<h1 id="shared-and-composite-schemas">Shared and composite schemas<a class="headerlink" href="#shared-and-composite-schemas" title="Permanent link">&para;</a></h1>
+<p>Reusable schema contracts, datasets, runtime override requirements, and composite model configuration. Concrete schemas include inherited fields; you do not need to follow the inheritance tree to find them.</p>
+<p>Expand a field to see its type, description, constraints, and omission/null behavior. Defaults shown here are schema declarations; workflow resolution can derive additional settings. See <a href="../#reading-this-reference">Reading this reference</a>.</p>
+<h2 id="named-components">Named components<a class="headerlink" href="#named-components" title="Permanent link">&para;</a></h2>
+<p><a class="autorefs autorefs-internal" title="NamedConfig
+
+    schema" href="./#benchrep.assembly.schemas.training_config_schema.NamedConfig"><code>NamedConfig</code></a> is defined in the module shown below rather than re-exported from <code>benchrep.assembly.schemas</code>.</p>
+
+
+<div class="doc doc-object doc-class">
+
+
+
+<h3 id="benchrep.assembly.schemas.training_config_schema.NamedConfig" class="doc doc-heading">
+  <code class="br-api-name">NamedConfig</code>
+
+    <span class="br-api-badge br-api-badge--schema">schema</span>
+
+<a href="#benchrep.assembly.schemas.training_config_schema.NamedConfig" class="headerlink" title="Permanent link">&para;</a></h3>
+  <div class="br-api-location">
+    <span>Defined in <code>benchrep.assembly.schemas.training_config_schema</code></span>
+      <a class="br-api-source" href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/assembly/schemas/training_config_schema.py#L119">Source</a>
+  </div>
+  
+
+
+    <div class="doc doc-contents first">
+
+
+
+        <p>Configuration for a named component.</p>
+
+
+
+
+
+
+
+
+
+<p class="br-schema-extra"><strong>Additional fields:</strong> Forbidden at this configuration level; unknown fields raise a validation error.</p>
+<div class="br-schema-fields">
+  <details class="br-schema-field" id="benchrep.assembly.schemas.training_config_schema.NamedConfig.name">
+    <summary>
+      <code>name</code>
+      <span class="br-schema-default">Required</span>
+    </summary>
+    <p><strong>Type:</strong> <code class="br-schema-type">str</code></p>
+    <p>Name of the component to build.</p>
+        <div class="br-schema-behavior"><strong>If omitted</strong>
+          <p>Required; omission raises a validation error.</p>
+        </div>
+        <div class="br-schema-behavior"><strong>If null</strong>
+          <p>Not allowed.</p>
+        </div>
+  </details>
+  <details class="br-schema-field" id="benchrep.assembly.schemas.training_config_schema.NamedConfig.params">
+    <summary>
+      <code>params</code>
+      <span class="br-schema-default">Default factory: <code>dict()</code></span>
+    </summary>
+    <p><strong>Type:</strong> <code class="br-schema-type">dict[str, Any]</code></p>
+    <p>Parameters used to configure the selected component.</p>
+        <div class="br-schema-behavior"><strong>If omitted</strong>
+          <p>Uses an empty parameter mapping.</p>
+        </div>
+        <div class="br-schema-behavior"><strong>If null</strong>
+          <p>Not allowed; use an empty mapping instead.</p>
+        </div>
+  </details>
+</div>    </div>
+
+</div><h2 id="runtime-override-requirements">Runtime override requirements<a class="headerlink" href="#runtime-override-requirements" title="Permanent link">&para;</a></h2>
+
+
+<div class="doc doc-object doc-class">
+
+
+
+<h3 id="benchrep.assembly.schemas.runtime_override_config_schema.RuntimeOverridesConfig" class="doc doc-heading">
+  <code class="br-api-name">RuntimeOverridesConfig</code>
+
+    <span class="br-api-badge br-api-badge--schema">schema</span>
+
+<a href="#benchrep.assembly.schemas.runtime_override_config_schema.RuntimeOverridesConfig" class="headerlink" title="Permanent link">&para;</a></h3>
+  <div class="br-api-location">
+    <span>Defined in <code>benchrep.assembly.schemas.runtime_override_config_schema</code></span>
+      <a class="br-api-source" href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/assembly/schemas/runtime_override_config_schema.py#L43">Source</a>
+  </div>
+  
+
+
+    <div class="doc doc-contents first">
+
+
+
+        <p>Declares external model and datamodule requirements in configuration.</p>
+<p>A non-null component entry declares that the workflow requires that
+component to be supplied through Python. An empty mapping declares the
+requirement without supplying constructor arguments.</p>
+<p>These declarations allow schema validation without requiring the
+corresponding config-built component sections. Workflow resolution
+subsequently checks that the required external components were actually
+supplied.</p>
+<p>This schema is distinct from the <code>TrainingOverrides</code> and
+<code>PredictionOverrides</code> objects passed to workflow entrypoints. Those
+objects carry actual Python components and configuration overrides.</p>
+<p>Whole-model overrides are optional for canonical autoencoder and VAE
+workflows. Composite models are assembled from configuration. YOYO models
+require a whole-model runtime override; their datamodule override is optional.</p>
+
+
+
+
+
+
+
+
+
+<p class="br-schema-extra"><strong>Additional fields:</strong> Unknown fields raise a validation error.</p>
+<div class="br-schema-fields">
+  <details class="br-schema-field" id="benchrep.assembly.schemas.runtime_override_config_schema.RuntimeOverridesConfig.model">
+    <summary>
+      <code>model</code>
+      <span class="br-schema-default">Default: <code>None</code></span>
+    </summary>
+    <p><strong>Type:</strong> <code class="br-schema-type"><a class="autorefs autorefs-internal" title="RuntimeComponentOverrideConfig
+
+    schema" href="./#benchrep.assembly.schemas.runtime_override_config_schema.RuntimeComponentOverrideConfig">RuntimeComponentOverrideConfig</a> | None</code></p>
+    <p>When non-null, the workflow requires an externally supplied model.</p>
+        <div class="br-schema-behavior"><strong>If omitted</strong>
+          <p>Does not require an external model.</p>
+        </div>
+        <div class="br-schema-behavior"><strong>If null</strong>
+          <p>Equivalent to omission.</p>
+        </div>
+  </details>
+  <details class="br-schema-field" id="benchrep.assembly.schemas.runtime_override_config_schema.RuntimeOverridesConfig.datamodule">
+    <summary>
+      <code>datamodule</code>
+      <span class="br-schema-default">Default: <code>None</code></span>
+    </summary>
+    <p><strong>Type:</strong> <code class="br-schema-type"><a class="autorefs autorefs-internal" title="RuntimeComponentOverrideConfig
+
+    schema" href="./#benchrep.assembly.schemas.runtime_override_config_schema.RuntimeComponentOverrideConfig">RuntimeComponentOverrideConfig</a> | None</code></p>
+    <p>When non-null, the workflow requires an externally supplied datamodule.</p>
+        <div class="br-schema-behavior"><strong>If omitted</strong>
+          <p>Does not require an external datamodule.</p>
+        </div>
+        <div class="br-schema-behavior"><strong>If null</strong>
+          <p>Equivalent to omission.</p>
+        </div>
+  </details>
+</div>    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h3 id="benchrep.assembly.schemas.runtime_override_config_schema.RuntimeComponentOverrideConfig" class="doc doc-heading">
+  <code class="br-api-name">RuntimeComponentOverrideConfig</code>
+
+    <span class="br-api-badge br-api-badge--schema">schema</span>
+
+<a href="#benchrep.assembly.schemas.runtime_override_config_schema.RuntimeComponentOverrideConfig" class="headerlink" title="Permanent link">&para;</a></h3>
+  <div class="br-api-location">
+    <span>Defined in <code>benchrep.assembly.schemas.runtime_override_config_schema</code></span>
+      <a class="br-api-source" href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/assembly/schemas/runtime_override_config_schema.py#L12">Source</a>
+  </div>
+  
+
+
+    <div class="doc doc-contents first">
+
+
+
+        <p>Declares constructor arguments for an externally supplied component.</p>
+<p>This configuration does not contain or instantiate the Python component.
+Supply the actual model or datamodule through the workflow's
+<code>TrainingOverrides</code> or <code>PredictionOverrides</code> object.</p>
+<p>When the supplied component is a class, <code>params</code> provides its constructor
+keyword arguments. When it is an already constructed instance, <code>params</code>
+must be empty.</p>
+
+
+
+
+
+
+
+
+
+<p class="br-schema-extra"><strong>Additional fields:</strong> Unknown fields raise a validation error.</p>
+<div class="br-schema-fields">
+  <details class="br-schema-field" id="benchrep.assembly.schemas.runtime_override_config_schema.RuntimeComponentOverrideConfig.params">
+    <summary>
+      <code>params</code>
+      <span class="br-schema-default">Default factory: <code>dict()</code></span>
+    </summary>
+    <p><strong>Type:</strong> <code class="br-schema-type">dict[str, Any]</code></p>
+    <p>Keyword arguments passed when BenchRep instantiates an externally supplied component class.</p>
+        <div class="br-schema-behavior"><strong>If omitted</strong>
+          <p>Uses no constructor parameters.</p>
+        </div>
+        <div class="br-schema-behavior"><strong>If null</strong>
+          <p>Not allowed.</p>
+        </div>
+      <div class="br-schema-notes"><strong>Notes</strong><ul>
+<li><p>Parameters are passed only to class overrides.</p></li><li><p>Parameters must be empty when an instantiated object is supplied.</p></li>      </ul></div>
+  </details>
+</div>    </div>
+
+</div><h2 id="datasets">Datasets<a class="headerlink" href="#datasets" title="Permanent link">&para;</a></h2>
+
+
+<div class="doc doc-object doc-class">
+
+
+
+<h3 id="benchrep.assembly.schemas.training_config_schema.DatasetConfig" class="doc doc-heading">
+  <code class="br-api-name">DatasetConfig</code>
+
+    <span class="br-api-badge br-api-badge--schema">schema</span>
+
+<a href="#benchrep.assembly.schemas.training_config_schema.DatasetConfig" class="headerlink" title="Permanent link">&para;</a></h3>
+  <div class="br-api-location">
+    <span>Defined in <code>benchrep.assembly.schemas.training_config_schema</code></span>
+      <a class="br-api-source" href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/assembly/schemas/training_config_schema.py#L1923">Source</a>
+  </div>
+  
+
+
+    <div class="doc doc-contents first">
+
+
+
+        <p>Selects a registered dataset and configures its construction.</p>
+<p>Use <code>benchrep.inspect_registry("dataset")</code> to inspect registered dataset
+names and aliases. Built-in datasets use dataset-specific configuration and
+parameter types, which can be explored by passing the concrete type to
+<code>benchrep.inspect_config()</code>.</p>
+<p>Other registered dataset names use <code>CustomDatasetConfig</code>, whose parameters
+are passed directly to the registered dataset constructor.</p>
+
+
+
+
+
+
+
+
+
+<p class="br-schema-extra"><strong>Additional fields:</strong> Forbidden at this configuration level; unknown fields raise a validation error.</p>
+<div class="br-schema-fields">
+  <details class="br-schema-field" id="benchrep.assembly.schemas.training_config_schema.DatasetConfig.name">
+    <summary>
+      <code>name</code>
+      <span class="br-schema-default">Required</span>
+    </summary>
+    <p><strong>Type:</strong> <code class="br-schema-type">str</code></p>
+    <p>Name of the registered dataset to build. Names are normalized before registry lookup.</p>
+        <div class="br-schema-behavior"><strong>If omitted</strong>
+          <p>Required; omission raises a validation error.</p>
+        </div>
+        <div class="br-schema-behavior"><strong>If null</strong>
+          <p>Not allowed.</p>
+        </div>
+  </details>
+  <details class="br-schema-field" id="benchrep.assembly.schemas.training_config_schema.DatasetConfig.params">
+    <summary>
+      <code>params</code>
+      <span class="br-schema-default">Required</span>
+    </summary>
+    <p><strong>Type:</strong> <code class="br-schema-type">ParamsT</code></p>
+    <p>Parameters used to construct the selected dataset. The accepted fields depend on the dataset name.</p>
+        <div class="br-schema-behavior"><strong>If omitted</strong>
+          <p>Determined by the concrete dataset configuration.</p>
+        </div>
+        <div class="br-schema-behavior"><strong>If null</strong>
+          <p>Not allowed.</p>
+        </div>
+  </details>
+</div>    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h3 id="benchrep.assembly.schemas.training_config_schema.MNISTDatasetConfig" class="doc doc-heading">
+  <code class="br-api-name">MNISTDatasetConfig</code>
+
+    <span class="br-api-badge br-api-badge--schema">schema</span>
+
+<a href="#benchrep.assembly.schemas.training_config_schema.MNISTDatasetConfig" class="headerlink" title="Permanent link">&para;</a></h3>
+  <div class="br-api-location">
+    <span>Defined in <code>benchrep.assembly.schemas.training_config_schema</code></span>
+      <a class="br-api-source" href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/assembly/schemas/training_config_schema.py#L2000">Source</a>
+  </div>
+  
+
+
+    <div class="doc doc-contents first">
+      <p>Based on: <code><a class="autorefs autorefs-internal" title="DatasetConfig
+
+    schema" href="./#benchrep.assembly.schemas.training_config_schema.DatasetConfig">DatasetConfig</a>[<a class="autorefs autorefs-internal" title="MNISTDatasetParams
+
+    schema" href="./#benchrep.assembly.schemas.training_config_schema.MNISTDatasetParams">MNISTDatasetParams</a>]</code>.</p>
+
+
+
+        <p>Configuration selecting BenchRep's built-in MNIST dataset.</p>
+
+
+
+
+
+
+
+
+
+<p class="br-schema-extra"><strong>Additional fields:</strong> Forbidden at this configuration level; unknown fields raise a validation error.</p>
+<div class="br-schema-fields">
+  <details class="br-schema-field" id="benchrep.assembly.schemas.training_config_schema.MNISTDatasetConfig.name">
+    <summary>
+      <code>name</code>
+      <span class="br-schema-default">Default: <code>&#x27;mnist&#x27;</code></span>
+    </summary>
+    <p><strong>Type:</strong> <code class="br-schema-type">Literal[&#x27;mnist&#x27;]</code></p>
+    <p>Registered name of the built-in MNIST dataset.</p>
+        <div class="br-schema-behavior"><strong>If omitted</strong>
+          <p>Uses <code>mnist</code>.</p>
+        </div>
+        <div class="br-schema-behavior"><strong>If null</strong>
+          <p>Not allowed.</p>
+        </div>
+  </details>
+  <details class="br-schema-field" id="benchrep.assembly.schemas.training_config_schema.MNISTDatasetConfig.params">
+    <summary>
+      <code>params</code>
+      <span class="br-schema-default">Required</span>
+    </summary>
+    <p><strong>Type:</strong> <code class="br-schema-type"><a class="autorefs autorefs-internal" title="MNISTDatasetParams
+
+    schema" href="./#benchrep.assembly.schemas.training_config_schema.MNISTDatasetParams">MNISTDatasetParams</a></code></p>
+    <p>Parameters used to construct the MNIST dataset.</p>
+        <div class="br-schema-behavior"><strong>If omitted</strong>
+          <p>Required; omission raises a validation error.</p>
+        </div>
+        <div class="br-schema-behavior"><strong>If null</strong>
+          <p>Not allowed.</p>
+        </div>
+  </details>
+</div>    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h3 id="benchrep.assembly.schemas.training_config_schema.MNISTDatasetParams" class="doc doc-heading">
+  <code class="br-api-name">MNISTDatasetParams</code>
+
+    <span class="br-api-badge br-api-badge--schema">schema</span>
+
+<a href="#benchrep.assembly.schemas.training_config_schema.MNISTDatasetParams" class="headerlink" title="Permanent link">&para;</a></h3>
+  <div class="br-api-location">
+    <span>Defined in <code>benchrep.assembly.schemas.training_config_schema</code></span>
+      <a class="br-api-source" href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/assembly/schemas/training_config_schema.py#L1963">Source</a>
+  </div>
+  
+
+
+    <div class="doc doc-contents first">
+
+
+
+        <p>Parameters for the built-in MNIST dataset.</p>
+
+
+
+
+
+
+
+
+
+<p class="br-schema-extra"><strong>Additional fields:</strong> Forbidden at this configuration level; unknown fields raise a validation error.</p>
+<div class="br-schema-fields">
+  <details class="br-schema-field" id="benchrep.assembly.schemas.training_config_schema.MNISTDatasetParams.root">
+    <summary>
+      <code>root</code>
+      <span class="br-schema-default">Required</span>
+    </summary>
+    <p><strong>Type:</strong> <code class="br-schema-type"><a class="autorefs autorefs-internal" title="PathInput
+
+    type alias" href="./#benchrep.assembly.registries.utils.PathInput">PathInput</a></code></p>
+    <p>Directory containing or receiving the MNIST dataset files.</p>
+        <div class="br-schema-behavior"><strong>If omitted</strong>
+          <p>Required; omission raises a validation error.</p>
+        </div>
+        <div class="br-schema-behavior"><strong>If null</strong>
+          <p>Not allowed.</p>
+        </div>
+  </details>
+  <details class="br-schema-field" id="benchrep.assembly.schemas.training_config_schema.MNISTDatasetParams.split">
+    <summary>
+      <code>split</code>
+      <span class="br-schema-default">Default: <code>&#x27;train&#x27;</code></span>
+    </summary>
+    <p><strong>Type:</strong> <code class="br-schema-type">Literal[&#x27;train&#x27;, &#x27;test&#x27;]</code></p>
+    <p>MNIST split to load: <code>train</code> contains 60,000 labeled images; <code>test</code> contains 10,000 labeled images. Counts are before any datamodule partitioning.</p>
+        <div class="br-schema-behavior"><strong>If omitted</strong>
+          <p>Uses the training split.</p>
+        </div>
+        <div class="br-schema-behavior"><strong>If null</strong>
+          <p>Not allowed.</p>
+        </div>
+  </details>
+  <details class="br-schema-field" id="benchrep.assembly.schemas.training_config_schema.MNISTDatasetParams.download">
+    <summary>
+      <code>download</code>
+      <span class="br-schema-default">Default: <code>False</code></span>
+    </summary>
+    <p><strong>Type:</strong> <code class="br-schema-type">bool</code></p>
+    <p>Whether torchvision should download the dataset when it is not available under <code>root</code>.</p>
+        <div class="br-schema-behavior"><strong>If omitted</strong>
+          <p>Does not download the dataset.</p>
+        </div>
+        <div class="br-schema-behavior"><strong>If null</strong>
+          <p>Not allowed.</p>
+        </div>
+  </details>
+</div>    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h3 id="benchrep.assembly.schemas.training_config_schema.CIFAR10DatasetConfig" class="doc doc-heading">
+  <code class="br-api-name">CIFAR10DatasetConfig</code>
+
+    <span class="br-api-badge br-api-badge--schema">schema</span>
+
+<a href="#benchrep.assembly.schemas.training_config_schema.CIFAR10DatasetConfig" class="headerlink" title="Permanent link">&para;</a></h3>
+  <div class="br-api-location">
+    <span>Defined in <code>benchrep.assembly.schemas.training_config_schema</code></span>
+      <a class="br-api-source" href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/assembly/schemas/training_config_schema.py#L2058">Source</a>
+  </div>
+  
+
+
+    <div class="doc doc-contents first">
+      <p>Based on: <code><a class="autorefs autorefs-internal" title="DatasetConfig
+
+    schema" href="./#benchrep.assembly.schemas.training_config_schema.DatasetConfig">DatasetConfig</a>[<a class="autorefs autorefs-internal" title="CIFAR10DatasetParams
+
+    schema" href="./#benchrep.assembly.schemas.training_config_schema.CIFAR10DatasetParams">CIFAR10DatasetParams</a>]</code>.</p>
+
+
+
+        <p>Configuration selecting BenchRep's built-in CIFAR-10 dataset.</p>
+
+
+
+
+
+
+
+
+
+<p class="br-schema-extra"><strong>Additional fields:</strong> Forbidden at this configuration level; unknown fields raise a validation error.</p>
+<div class="br-schema-fields">
+  <details class="br-schema-field" id="benchrep.assembly.schemas.training_config_schema.CIFAR10DatasetConfig.name">
+    <summary>
+      <code>name</code>
+      <span class="br-schema-default">Default: <code>&#x27;cifar10&#x27;</code></span>
+    </summary>
+    <p><strong>Type:</strong> <code class="br-schema-type">Literal[&#x27;cifar10&#x27;, &#x27;cifar_10&#x27;]</code></p>
+    <p>Registered name of the built-in CIFAR-10 dataset. <code>cifar_10</code> is accepted as an alias.</p>
+        <div class="br-schema-behavior"><strong>If omitted</strong>
+          <p>Uses <code>cifar10</code>.</p>
+        </div>
+        <div class="br-schema-behavior"><strong>If null</strong>
+          <p>Not allowed.</p>
+        </div>
+  </details>
+  <details class="br-schema-field" id="benchrep.assembly.schemas.training_config_schema.CIFAR10DatasetConfig.params">
+    <summary>
+      <code>params</code>
+      <span class="br-schema-default">Required</span>
+    </summary>
+    <p><strong>Type:</strong> <code class="br-schema-type"><a class="autorefs autorefs-internal" title="CIFAR10DatasetParams
+
+    schema" href="./#benchrep.assembly.schemas.training_config_schema.CIFAR10DatasetParams">CIFAR10DatasetParams</a></code></p>
+    <p>Parameters used to construct the CIFAR-10 dataset.</p>
+        <div class="br-schema-behavior"><strong>If omitted</strong>
+          <p>Required; omission raises a validation error.</p>
+        </div>
+        <div class="br-schema-behavior"><strong>If null</strong>
+          <p>Not allowed.</p>
+        </div>
+  </details>
+</div>    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h3 id="benchrep.assembly.schemas.training_config_schema.CIFAR10DatasetParams" class="doc doc-heading">
+  <code class="br-api-name">CIFAR10DatasetParams</code>
+
+    <span class="br-api-badge br-api-badge--schema">schema</span>
+
+<a href="#benchrep.assembly.schemas.training_config_schema.CIFAR10DatasetParams" class="headerlink" title="Permanent link">&para;</a></h3>
+  <div class="br-api-location">
+    <span>Defined in <code>benchrep.assembly.schemas.training_config_schema</code></span>
+      <a class="br-api-source" href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/assembly/schemas/training_config_schema.py#L2021">Source</a>
+  </div>
+  
+
+
+    <div class="doc doc-contents first">
+
+
+
+        <p>Parameters for the built-in CIFAR-10 dataset.</p>
+
+
+
+
+
+
+
+
+
+<p class="br-schema-extra"><strong>Additional fields:</strong> Forbidden at this configuration level; unknown fields raise a validation error.</p>
+<div class="br-schema-fields">
+  <details class="br-schema-field" id="benchrep.assembly.schemas.training_config_schema.CIFAR10DatasetParams.root">
+    <summary>
+      <code>root</code>
+      <span class="br-schema-default">Required</span>
+    </summary>
+    <p><strong>Type:</strong> <code class="br-schema-type"><a class="autorefs autorefs-internal" title="PathInput
+
+    type alias" href="./#benchrep.assembly.registries.utils.PathInput">PathInput</a></code></p>
+    <p>Directory containing or receiving the CIFAR-10 dataset files.</p>
+        <div class="br-schema-behavior"><strong>If omitted</strong>
+          <p>Required; omission raises a validation error.</p>
+        </div>
+        <div class="br-schema-behavior"><strong>If null</strong>
+          <p>Not allowed.</p>
+        </div>
+  </details>
+  <details class="br-schema-field" id="benchrep.assembly.schemas.training_config_schema.CIFAR10DatasetParams.split">
+    <summary>
+      <code>split</code>
+      <span class="br-schema-default">Default: <code>&#x27;train&#x27;</code></span>
+    </summary>
+    <p><strong>Type:</strong> <code class="br-schema-type">Literal[&#x27;train&#x27;, &#x27;test&#x27;]</code></p>
+    <p>CIFAR-10 split to load: <code>train</code> contains 50,000 labeled images; <code>test</code> contains 10,000 labeled images. Both cover 10 classes. Counts are before any datamodule partitioning.</p>
+        <div class="br-schema-behavior"><strong>If omitted</strong>
+          <p>Uses the training split.</p>
+        </div>
+        <div class="br-schema-behavior"><strong>If null</strong>
+          <p>Not allowed.</p>
+        </div>
+  </details>
+  <details class="br-schema-field" id="benchrep.assembly.schemas.training_config_schema.CIFAR10DatasetParams.download">
+    <summary>
+      <code>download</code>
+      <span class="br-schema-default">Default: <code>False</code></span>
+    </summary>
+    <p><strong>Type:</strong> <code class="br-schema-type">bool</code></p>
+    <p>Whether torchvision should download the dataset when it is not available under <code>root</code>.</p>
+        <div class="br-schema-behavior"><strong>If omitted</strong>
+          <p>Does not download the dataset.</p>
+        </div>
+        <div class="br-schema-behavior"><strong>If null</strong>
+          <p>Not allowed.</p>
+        </div>
+  </details>
+</div>    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h3 id="benchrep.assembly.schemas.training_config_schema.STL10DatasetConfig" class="doc doc-heading">
+  <code class="br-api-name">STL10DatasetConfig</code>
+
+    <span class="br-api-badge br-api-badge--schema">schema</span>
+
+<a href="#benchrep.assembly.schemas.training_config_schema.STL10DatasetConfig" class="headerlink" title="Permanent link">&para;</a></h3>
+  <div class="br-api-location">
+    <span>Defined in <code>benchrep.assembly.schemas.training_config_schema</code></span>
+      <a class="br-api-source" href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/assembly/schemas/training_config_schema.py#L2127">Source</a>
+  </div>
+  
+
+
+    <div class="doc doc-contents first">
+      <p>Based on: <code><a class="autorefs autorefs-internal" title="DatasetConfig
+
+    schema" href="./#benchrep.assembly.schemas.training_config_schema.DatasetConfig">DatasetConfig</a>[<a class="autorefs autorefs-internal" title="STL10DatasetParams
+
+    schema" href="./#benchrep.assembly.schemas.training_config_schema.STL10DatasetParams">STL10DatasetParams</a>]</code>.</p>
+
+
+
+        <p>Configuration selecting BenchRep's built-in STL-10 dataset.</p>
+
+
+
+
+
+
+
+
+
+<p class="br-schema-extra"><strong>Additional fields:</strong> Forbidden at this configuration level; unknown fields raise a validation error.</p>
+<div class="br-schema-fields">
+  <details class="br-schema-field" id="benchrep.assembly.schemas.training_config_schema.STL10DatasetConfig.name">
+    <summary>
+      <code>name</code>
+      <span class="br-schema-default">Default: <code>&#x27;stl10&#x27;</code></span>
+    </summary>
+    <p><strong>Type:</strong> <code class="br-schema-type">Literal[&#x27;stl10&#x27;, &#x27;stl_10&#x27;]</code></p>
+    <p>Registered name of the built-in STL-10 dataset. <code>stl_10</code> is accepted as an alias.</p>
+        <div class="br-schema-behavior"><strong>If omitted</strong>
+          <p>Uses <code>stl10</code>.</p>
+        </div>
+        <div class="br-schema-behavior"><strong>If null</strong>
+          <p>Not allowed.</p>
+        </div>
+  </details>
+  <details class="br-schema-field" id="benchrep.assembly.schemas.training_config_schema.STL10DatasetConfig.params">
+    <summary>
+      <code>params</code>
+      <span class="br-schema-default">Required</span>
+    </summary>
+    <p><strong>Type:</strong> <code class="br-schema-type"><a class="autorefs autorefs-internal" title="STL10DatasetParams
+
+    schema" href="./#benchrep.assembly.schemas.training_config_schema.STL10DatasetParams">STL10DatasetParams</a></code></p>
+    <p>Parameters used to construct the STL-10 dataset.</p>
+        <div class="br-schema-behavior"><strong>If omitted</strong>
+          <p>Required; omission raises a validation error.</p>
+        </div>
+        <div class="br-schema-behavior"><strong>If null</strong>
+          <p>Not allowed.</p>
+        </div>
+  </details>
+</div>    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h3 id="benchrep.assembly.schemas.training_config_schema.STL10DatasetParams" class="doc doc-heading">
+  <code class="br-api-name">STL10DatasetParams</code>
+
+    <span class="br-api-badge br-api-badge--schema">schema</span>
+
+<a href="#benchrep.assembly.schemas.training_config_schema.STL10DatasetParams" class="headerlink" title="Permanent link">&para;</a></h3>
+  <div class="br-api-location">
+    <span>Defined in <code>benchrep.assembly.schemas.training_config_schema</code></span>
+      <a class="br-api-source" href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/assembly/schemas/training_config_schema.py#L2082">Source</a>
+  </div>
+  
+
+
+    <div class="doc doc-contents first">
+
+
+
+        <p>Parameters for the built-in STL-10 dataset.</p>
+
+
+
+
+
+
+
+
+
+<p class="br-schema-extra"><strong>Additional fields:</strong> Forbidden at this configuration level; unknown fields raise a validation error.</p>
+<div class="br-schema-fields">
+  <details class="br-schema-field" id="benchrep.assembly.schemas.training_config_schema.STL10DatasetParams.root">
+    <summary>
+      <code>root</code>
+      <span class="br-schema-default">Required</span>
+    </summary>
+    <p><strong>Type:</strong> <code class="br-schema-type"><a class="autorefs autorefs-internal" title="PathInput
+
+    type alias" href="./#benchrep.assembly.registries.utils.PathInput">PathInput</a></code></p>
+    <p>Directory containing or receiving the STL-10 dataset files.</p>
+        <div class="br-schema-behavior"><strong>If omitted</strong>
+          <p>Required; omission raises a validation error.</p>
+        </div>
+        <div class="br-schema-behavior"><strong>If null</strong>
+          <p>Not allowed.</p>
+        </div>
+  </details>
+  <details class="br-schema-field" id="benchrep.assembly.schemas.training_config_schema.STL10DatasetParams.split">
+    <summary>
+      <code>split</code>
+      <span class="br-schema-default">Default: <code>&#x27;train&#x27;</code></span>
+    </summary>
+    <p><strong>Type:</strong> <code class="br-schema-type">Literal[&#x27;train&#x27;, &#x27;test&#x27;, &#x27;unlabeled&#x27;, &#x27;train+unlabeled&#x27;]</code></p>
+    <p>STL-10 split to load: <code>train</code> contains 5,000 labeled images; <code>test</code> contains 8,000 labeled images; <code>unlabeled</code> contains 100,000 unlabeled images; <code>train+unlabeled</code> combines the training and unlabeled splits into 105,000 images. Unlabeled samples have label <code>-1</code>. Counts are before any datamodule partitioning.</p>
+        <div class="br-schema-behavior"><strong>If omitted</strong>
+          <p>Uses the training split.</p>
+        </div>
+        <div class="br-schema-behavior"><strong>If null</strong>
+          <p>Not allowed.</p>
+        </div>
+  </details>
+  <details class="br-schema-field" id="benchrep.assembly.schemas.training_config_schema.STL10DatasetParams.download">
+    <summary>
+      <code>download</code>
+      <span class="br-schema-default">Default: <code>False</code></span>
+    </summary>
+    <p><strong>Type:</strong> <code class="br-schema-type">bool</code></p>
+    <p>Whether torchvision should download the dataset when it is not available under <code>root</code>.</p>
+        <div class="br-schema-behavior"><strong>If omitted</strong>
+          <p>Does not download the dataset.</p>
+        </div>
+        <div class="br-schema-behavior"><strong>If null</strong>
+          <p>Not allowed.</p>
+        </div>
+  </details>
+</div>    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h3 id="benchrep.assembly.schemas.training_config_schema.CustomDatasetConfig" class="doc doc-heading">
+  <code class="br-api-name">CustomDatasetConfig</code>
+
+    <span class="br-api-badge br-api-badge--schema">schema</span>
+
+<a href="#benchrep.assembly.schemas.training_config_schema.CustomDatasetConfig" class="headerlink" title="Permanent link">&para;</a></h3>
+  <div class="br-api-location">
+    <span>Defined in <code>benchrep.assembly.schemas.training_config_schema</code></span>
+      <a class="br-api-source" href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/assembly/schemas/training_config_schema.py#L2151">Source</a>
+  </div>
+  
+
+
+    <div class="doc doc-contents first">
+      <p>Based on: <code><a class="autorefs autorefs-internal" title="DatasetConfig
+
+    schema" href="./#benchrep.assembly.schemas.training_config_schema.DatasetConfig">DatasetConfig</a>[dict[str, Any]]</code>.</p>
+
+
+
+        <p>Configuration for a user-registered dataset.</p>
+<p>The dataset must be registered before the training workflow builds it
+and must produce a <code>BaseDataset</code> instance. <code>params</code> are passed as keyword
+arguments to its constructor.</p>
+
+
+
+
+
+
+
+
+
+<p class="br-schema-extra"><strong>Additional fields:</strong> Forbidden at this configuration level; unknown fields raise a validation error.</p>
+<div class="br-schema-fields">
+  <details class="br-schema-field" id="benchrep.assembly.schemas.training_config_schema.CustomDatasetConfig.name">
+    <summary>
+      <code>name</code>
+      <span class="br-schema-default">Required</span>
+    </summary>
+    <p><strong>Type:</strong> <code class="br-schema-type">str</code></p>
+    <p>Registered name of the custom dataset to build.</p>
+        <div class="br-schema-behavior"><strong>If omitted</strong>
+          <p>Required; omission raises a validation error.</p>
+        </div>
+        <div class="br-schema-behavior"><strong>If null</strong>
+          <p>Not allowed.</p>
+        </div>
+  </details>
+  <details class="br-schema-field" id="benchrep.assembly.schemas.training_config_schema.CustomDatasetConfig.params">
+    <summary>
+      <code>params</code>
+      <span class="br-schema-default">Default factory: <code>dict()</code></span>
+    </summary>
+    <p><strong>Type:</strong> <code class="br-schema-type">dict[str, Any]</code></p>
+    <p>Keyword arguments passed to the registered dataset constructor.</p>
+        <div class="br-schema-behavior"><strong>If omitted</strong>
+          <p>Uses an empty parameter mapping.</p>
+        </div>
+        <div class="br-schema-behavior"><strong>If null</strong>
+          <p>Not allowed; use an empty mapping instead.</p>
+        </div>
+  </details>
+</div>    </div>
+
+</div><h2 id="composite-model-declarations-and-assembly">Composite model declarations and assembly<a class="headerlink" href="#composite-model-declarations-and-assembly" title="Permanent link">&para;</a></h2>
+
+
+<div class="doc doc-object doc-class">
+
+
+
+<h3 id="benchrep.assembly.schemas.composite_model_config_schema.CompositeModelDeclarationsConfig" class="doc doc-heading">
+  <code class="br-api-name">CompositeModelDeclarationsConfig</code>
+
+    <span class="br-api-badge br-api-badge--schema">schema</span>
+
+<a href="#benchrep.assembly.schemas.composite_model_config_schema.CompositeModelDeclarationsConfig" class="headerlink" title="Permanent link">&para;</a></h3>
+  <div class="br-api-location">
+    <span>Defined in <code>benchrep.assembly.schemas.composite_model_config_schema</code></span>
+      <a class="br-api-source" href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/assembly/schemas/composite_model_config_schema.py#L58">Source</a>
+  </div>
+  
+
+
+    <div class="doc doc-contents first">
+
+
+
+        <p>Declares named model inputs, contextual metadata, and model outputs.</p>
+<p>Each mapping associates user-defined names with semantic roles. Roles
+determine the expected data structure and inform graph compatibility,
+transform routing, loss wiring, and prediction export.</p>
+<p>Declarations describe the data contract; they do not create tensors or
+architecture components. Assembly steps generate the declared outputs.</p>
+
+
+
+
+
+
+
+
+
+<p class="br-schema-extra"><strong>Additional fields:</strong> Unknown fields raise a validation error.</p>
+<div class="br-schema-fields">
+  <details class="br-schema-field" id="benchrep.assembly.schemas.composite_model_config_schema.CompositeModelDeclarationsConfig.expects">
+    <summary>
+      <code>expects</code>
+      <span class="br-schema-default">Required</span>
+    </summary>
+    <p><strong>Type:</strong> <code class="br-schema-type">dict[str, <a class="autorefs autorefs-internal" title="CompositeModelInputRole
+
+    type alias" href="./#benchrep.architecture.composite_model_roles.CompositeModelInputRole">CompositeModelInputRole</a>]</code></p>
+    <p>Nonempty mapping from model-input field names to semantic roles.</p>
+      <p><strong>Field constraints and settings:</strong>
+<code>min_length=1</code>.</p>
+        <div class="br-schema-behavior"><strong>If omitted</strong>
+          <p>Required; omission raises a validation error.</p>
+        </div>
+        <div class="br-schema-behavior"><strong>If null</strong>
+          <p>Not allowed.</p>
+        </div>
+      <div class="br-schema-notes"><strong>Notes</strong><ul>
+<li><p>At least one input must have role <code>sample_image</code>.</p></li><li><p>Inputs must be available in the batch passed to the model, after any configured dataset transforms.</p></li><li><p>Assembly steps and ordinary losses reference these fields using <code>expects.&lt;name&gt;</code>.</p></li><li><p>Multiple inputs may share a role; features relying on a unique input may then require explicit field selection.</p></li>      </ul></div>
+  </details>
+  <details class="br-schema-field" id="benchrep.assembly.schemas.composite_model_config_schema.CompositeModelDeclarationsConfig.batch_metadata">
+    <summary>
+      <code>batch_metadata</code>
+      <span class="br-schema-default">Default: <code>None</code></span>
+    </summary>
+    <p><strong>Type:</strong> <code class="br-schema-type">dict[str, <a class="autorefs autorefs-internal" title="CompositeModelBatchMetadataRole
+
+    type alias" href="./#benchrep.architecture.composite_model_roles.CompositeModelBatchMetadataRole">CompositeModelBatchMetadataRole</a>] | None</code></p>
+    <p>Mapping from contextual batch-field names to <code>index</code> or <code>group</code> roles.</p>
+        <div class="br-schema-behavior"><strong>If omitted</strong>
+          <p>Declares no batch metadata.</p>
+        </div>
+        <div class="br-schema-behavior"><strong>If null</strong>
+          <p>Equivalent to omission.</p>
+        </div>
+      <div class="br-schema-notes"><strong>Notes</strong><ul>
+<li><p>An empty mapping also declares no batch metadata.</p></li><li><p>At most one field may have role <code>index</code>.</p></li><li><p>For AnnData export, index metadata supplies observation identifiers and group metadata supplies observation columns.</p></li><li><p>These declarations are not valid sources for assembly inputs or ordinary loss wiring; those use <code>expects</code> and <code>produces</code> references.</p></li>      </ul></div>
+  </details>
+  <details class="br-schema-field" id="benchrep.assembly.schemas.composite_model_config_schema.CompositeModelDeclarationsConfig.produces">
+    <summary>
+      <code>produces</code>
+      <span class="br-schema-default">Required</span>
+    </summary>
+    <p><strong>Type:</strong> <code class="br-schema-type">dict[str, <a class="autorefs autorefs-internal" title="CompositeModelOutputRole
+
+    type alias" href="./#benchrep.architecture.composite_model_roles.CompositeModelOutputRole">CompositeModelOutputRole</a>]</code></p>
+    <p>Nonempty mapping from model-output names to semantic roles.</p>
+      <p><strong>Field constraints and settings:</strong>
+<code>min_length=1</code>.</p>
+        <div class="br-schema-behavior"><strong>If omitted</strong>
+          <p>Required; omission raises a validation error.</p>
+        </div>
+        <div class="br-schema-behavior"><strong>If null</strong>
+          <p>Not allowed.</p>
+        </div>
+      <div class="br-schema-notes"><strong>Notes</strong><ul>
+<li><p>Every declared output must be bound exactly once by the assembly graph.</p></li><li><p>Outputs may be consumed by downstream assembly steps and ordinary losses through <code>produces.&lt;name&gt;</code> references.</p></li><li><p>Intermediate graph values must also be declared here when they are passed between assembly steps.</p></li><li><p>Output roles determine eligibility for AnnData and reconstruction exports.</p></li>      </ul></div>
+  </details>
+</div>    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h3 id="benchrep.assembly.schemas.composite_model_config_schema.CompositeModelNamedConfig" class="doc doc-heading">
+  <code class="br-api-name">CompositeModelNamedConfig</code>
+
+    <span class="br-api-badge br-api-badge--schema">schema</span>
+
+<a href="#benchrep.assembly.schemas.composite_model_config_schema.CompositeModelNamedConfig" class="headerlink" title="Permanent link">&para;</a></h3>
+  <div class="br-api-location">
+    <span>Defined in <code>benchrep.assembly.schemas.composite_model_config_schema</code></span>
+      <a class="br-api-source" href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/assembly/schemas/composite_model_config_schema.py#L22">Source</a>
+  </div>
+  
+
+
+    <div class="doc doc-contents first">
+
+
+
+        <p>Selects a registered component and supplies its constructor arguments.</p>
+
+
+
+
+
+
+
+
+
+<p class="br-schema-extra"><strong>Additional fields:</strong> Unknown fields raise a validation error.</p>
+<div class="br-schema-fields">
+  <details class="br-schema-field" id="benchrep.assembly.schemas.composite_model_config_schema.CompositeModelNamedConfig.name">
+    <summary>
+      <code>name</code>
+      <span class="br-schema-default">Required</span>
+    </summary>
+    <p><strong>Type:</strong> <code class="br-schema-type">str</code></p>
+    <p>Registered component name or alias.</p>
+        <div class="br-schema-behavior"><strong>If omitted</strong>
+          <p>Required; omission raises a validation error.</p>
+        </div>
+        <div class="br-schema-behavior"><strong>If null</strong>
+          <p>Not allowed.</p>
+        </div>
+      <div class="br-schema-notes"><strong>Notes</strong><ul>
+<li><p>The component's <code>kind</code> selects the registry used for lookup.</p></li>      </ul></div>
+  </details>
+  <details class="br-schema-field" id="benchrep.assembly.schemas.composite_model_config_schema.CompositeModelNamedConfig.params">
+    <summary>
+      <code>params</code>
+      <span class="br-schema-default">Default factory: <code>dict()</code></span>
+    </summary>
+    <p><strong>Type:</strong> <code class="br-schema-type">dict[str, Any]</code></p>
+    <p>Keyword arguments passed to the registered component constructor.</p>
+        <div class="br-schema-behavior"><strong>If omitted</strong>
+          <p>Uses an empty parameter mapping.</p>
+        </div>
+        <div class="br-schema-behavior"><strong>If null</strong>
+          <p>Not allowed; use an empty mapping instead.</p>
+        </div>
+      <div class="br-schema-notes"><strong>Notes</strong><ul>
+<li><p>All required constructor arguments must be supplied.</p></li><li><p>Unlike canonical decoder assembly, Composite assembly does not automatically supply dimensions from upstream components.</p></li><li><p>Constructor arguments are separate from runtime tensor bindings configured in assembly steps.</p></li>      </ul></div>
+  </details>
+</div>    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h3 id="benchrep.assembly.schemas.composite_model_config_schema.CompositeModelComponentConfig" class="doc doc-heading">
+  <code class="br-api-name">CompositeModelComponentConfig</code>
+
+    <span class="br-api-badge br-api-badge--schema">schema</span>
+
+<a href="#benchrep.assembly.schemas.composite_model_config_schema.CompositeModelComponentConfig" class="headerlink" title="Permanent link">&para;</a></h3>
+  <div class="br-api-location">
+    <span>Defined in <code>benchrep.assembly.schemas.composite_model_config_schema</code></span>
+      <a class="br-api-source" href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/assembly/schemas/composite_model_config_schema.py#L133">Source</a>
+  </div>
+  
+
+
+    <div class="doc doc-contents first">
+      <p>Based on: <code><a class="autorefs autorefs-internal" title="CompositeModelNamedConfig
+
+    schema" href="./#benchrep.assembly.schemas.composite_model_config_schema.CompositeModelNamedConfig">CompositeModelNamedConfig</a></code>.</p>
+
+
+
+        <p>Configures one reusable architecture component.</p>
+<p>The enclosing <code>composite_model_components</code> mapping supplies its component
+ID. Each ID is instantiated once and may be invoked by multiple assembly
+steps, sharing the same module and parameters.</p>
+<p>Compatibility is defined by the registered <code>ArchitectureComponent</code>
+runtime contract. Composite encoders and decoders do not need to subclass
+the canonical <code>BaseEncoder</code> or <code>BaseDecoder</code> interfaces.</p>
+<p>Every configured component must be used by at least one assembly step.
+User registrations must be repeated in each process that reconstructs
+the model.</p>
+
+
+
+
+
+
+
+
+
+<p class="br-schema-extra"><strong>Additional fields:</strong> Unknown fields raise a validation error.</p>
+<div class="br-schema-fields">
+  <details class="br-schema-field" id="benchrep.assembly.schemas.composite_model_config_schema.CompositeModelComponentConfig.name">
+    <summary>
+      <code>name</code>
+      <span class="br-schema-default">Required</span>
+    </summary>
+    <p><strong>Type:</strong> <code class="br-schema-type">str</code></p>
+    <p>Registered component name or alias.</p>
+        <div class="br-schema-behavior"><strong>If omitted</strong>
+          <p>Required; omission raises a validation error.</p>
+        </div>
+        <div class="br-schema-behavior"><strong>If null</strong>
+          <p>Not allowed.</p>
+        </div>
+      <div class="br-schema-notes"><strong>Notes</strong><ul>
+<li><p>The component's <code>kind</code> selects the registry used for lookup.</p></li>      </ul></div>
+  </details>
+  <details class="br-schema-field" id="benchrep.assembly.schemas.composite_model_config_schema.CompositeModelComponentConfig.params">
+    <summary>
+      <code>params</code>
+      <span class="br-schema-default">Default factory: <code>dict()</code></span>
+    </summary>
+    <p><strong>Type:</strong> <code class="br-schema-type">dict[str, Any]</code></p>
+    <p>Keyword arguments passed to the registered component constructor.</p>
+        <div class="br-schema-behavior"><strong>If omitted</strong>
+          <p>Uses an empty parameter mapping.</p>
+        </div>
+        <div class="br-schema-behavior"><strong>If null</strong>
+          <p>Not allowed; use an empty mapping instead.</p>
+        </div>
+      <div class="br-schema-notes"><strong>Notes</strong><ul>
+<li><p>All required constructor arguments must be supplied.</p></li><li><p>Unlike canonical decoder assembly, Composite assembly does not automatically supply dimensions from upstream components.</p></li><li><p>Constructor arguments are separate from runtime tensor bindings configured in assembly steps.</p></li>      </ul></div>
+  </details>
+  <details class="br-schema-field" id="benchrep.assembly.schemas.composite_model_config_schema.CompositeModelComponentConfig.kind">
+    <summary>
+      <code>kind</code>
+      <span class="br-schema-default">Required</span>
+    </summary>
+    <p><strong>Type:</strong> <code class="br-schema-type"><a class="autorefs autorefs-internal" title="CompositeModelComponentKind
+
+    type alias" href="./#benchrep.architecture.composite_model_roles.CompositeModelComponentKind">CompositeModelComponentKind</a></code></p>
+    <p>Registry containing the component: <code>encoder</code>, <code>decoder</code>, or <code>head</code>.</p>
+        <div class="br-schema-behavior"><strong>If omitted</strong>
+          <p>Required; omission raises a validation error.</p>
+        </div>
+        <div class="br-schema-behavior"><strong>If null</strong>
+          <p>Not allowed.</p>
+        </div>
+      <div class="br-schema-notes"><strong>Notes</strong><ul>
+<li><p>Use <code>benchrep.inspect_registry(kind)</code> to list components.</p></li><li><p>Pass the component name as the second argument to inspect its constructor and Composite runtime contract.</p></li><li><p>Registry kind alone does not establish compatibility; the registered runtime contract must support the wiring.</p></li>      </ul></div>
+  </details>
+</div>    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h3 id="benchrep.assembly.schemas.composite_model_config_schema.CompositeModelAssemblyStepConfig" class="doc doc-heading">
+  <code class="br-api-name">CompositeModelAssemblyStepConfig</code>
+
+    <span class="br-api-badge br-api-badge--schema">schema</span>
+
+<a href="#benchrep.assembly.schemas.composite_model_config_schema.CompositeModelAssemblyStepConfig" class="headerlink" title="Permanent link">&para;</a></h3>
+  <div class="br-api-location">
+    <span>Defined in <code>benchrep.assembly.schemas.composite_model_config_schema</code></span>
+      <a class="br-api-source" href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/assembly/schemas/composite_model_config_schema.py#L170">Source</a>
+  </div>
+  
+
+
+    <div class="doc doc-contents first">
+
+
+
+        <p>Invokes one configured component with explicitly wired runtime inputs.</p>
+<p>The enclosing <code>composite_model_assembly</code> mapping supplies the step ID.
+This identifies an invocation, whereas <code>component</code> identifies the reusable
+module being invoked.</p>
+<p>Execution order follows output dependencies. Mapping order is preserved
+among steps at the same dependency level. Dependency cycles are rejected.</p>
+<p>Input and output bindings must match the selected component's registered
+runtime contract. Tensor shapes and other runtime requirements are also
+checked when the model executes.</p>
+
+
+
+
+
+
+
+
+
+<p class="br-schema-extra"><strong>Additional fields:</strong> Unknown fields raise a validation error.</p>
+<div class="br-schema-fields">
+  <details class="br-schema-field" id="benchrep.assembly.schemas.composite_model_config_schema.CompositeModelAssemblyStepConfig.component">
+    <summary>
+      <code>component</code>
+      <span class="br-schema-default">Required</span>
+    </summary>
+    <p><strong>Type:</strong> <code class="br-schema-type">str</code></p>
+    <p>Existing component ID from <code>composite_model_components</code>.</p>
+        <div class="br-schema-behavior"><strong>If omitted</strong>
+          <p>Required; omission raises a validation error.</p>
+        </div>
+        <div class="br-schema-behavior"><strong>If null</strong>
+          <p>Not allowed.</p>
+        </div>
+      <div class="br-schema-notes"><strong>Notes</strong><ul>
+<li><p>Use the configured component ID, not its registry name.</p></li><li><p>Multiple assembly steps may reference the same component.</p></li>      </ul></div>
+  </details>
+  <details class="br-schema-field" id="benchrep.assembly.schemas.composite_model_config_schema.CompositeModelAssemblyStepConfig.inputs">
+    <summary>
+      <code>inputs</code>
+      <span class="br-schema-default">Required</span>
+    </summary>
+    <p><strong>Type:</strong> <code class="br-schema-type">dict[str, str]</code></p>
+    <p>Mapping from component runtime-input parameter names to <code>expects.&lt;name&gt;</code> or <code>produces.&lt;name&gt;</code> references.</p>
+      <p><strong>Field constraints and settings:</strong>
+<code>min_length=1</code>.</p>
+        <div class="br-schema-behavior"><strong>If omitted</strong>
+          <p>Required; omission raises a validation error.</p>
+        </div>
+        <div class="br-schema-behavior"><strong>If null</strong>
+          <p>Not allowed.</p>
+        </div>
+      <div class="br-schema-notes"><strong>Notes</strong><ul>
+<li><p>Keys must exactly match the component's registered runtime-input contract.</p></li><li><p>Each referenced declaration must have a semantic role accepted by that runtime input.</p></li><li><p>A <code>produces</code> reference creates a dependency on the step that generates that output.</p></li><li><p>Constructor arguments belong in the component's <code>params</code>, not in this mapping.</p></li>      </ul></div>
+  </details>
+  <details class="br-schema-field" id="benchrep.assembly.schemas.composite_model_config_schema.CompositeModelAssemblyStepConfig.outputs">
+    <summary>
+      <code>outputs</code>
+      <span class="br-schema-default">Required</span>
+    </summary>
+    <p><strong>Type:</strong> <code class="br-schema-type">str | dict[str, str]</code></p>
+    <p>Bindings from the component's runtime result to declared <code>produces.&lt;name&gt;</code> outputs.</p>
+      <p><strong>Field constraints and settings:</strong>
+<code>min_length=1</code>.</p>
+        <div class="br-schema-behavior"><strong>If omitted</strong>
+          <p>Required; omission raises a validation error.</p>
+        </div>
+        <div class="br-schema-behavior"><strong>If null</strong>
+          <p>Not allowed.</p>
+        </div>
+      <div class="br-schema-notes"><strong>Notes</strong><ul>
+<li><p>A component returning one tensor requires a single <code>produces.&lt;name&gt;</code> string.</p></li><li><p>A component returning a mapping requires a mapping from runtime-result keys to <code>produces.&lt;name&gt;</code> references.</p></li><li><p>Mapping keys must exactly match the registered result contract; individual result entries cannot be omitted.</p></li><li><p>Each destination declaration must have a tensor structure supported by the corresponding runtime result.</p></li><li><p>Each declared model output may be bound only once across the complete assembly graph.</p></li>      </ul></div>
+  </details>
+</div>    </div>
+
+</div><h2 id="evaluation-base-schemas">Evaluation base schemas<a class="headerlink" href="#evaluation-base-schemas" title="Permanent link">&para;</a></h2>
+
+
+<div class="doc doc-object doc-class">
+
+
+
+<h3 id="benchrep.assembly.schemas.evaluation_config_schema.EvaluationStepConfig" class="doc doc-heading">
+  <code class="br-api-name">EvaluationStepConfig</code>
+
+    <span class="br-api-badge br-api-badge--schema">schema</span>
+
+<a href="#benchrep.assembly.schemas.evaluation_config_schema.EvaluationStepConfig" class="headerlink" title="Permanent link">&para;</a></h3>
+  <div class="br-api-location">
+    <span>Defined in <code>benchrep.assembly.schemas.evaluation_config_schema</code></span>
+      <a class="br-api-source" href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/assembly/schemas/evaluation_config_schema.py#L119">Source</a>
+  </div>
+  
+
+
+    <div class="doc doc-contents first">
+
+
+
+        <p>Shared configuration for an optional evaluation step.</p>
+<p>Evaluation steps use tri-state enablement. <code>True</code> explicitly enables the
+step, <code>False</code> disables it, and <code>None</code> delegates the decision to the
+evaluation resolver. Automatic behavior differs between concrete steps and
+may depend on available source artifacts.</p>
+<p>Enabling a step requests its execution but does not guarantee success.
+Recoverable step-local failures are recorded with a <code>failed</code> status and the
+pipeline continues, while dependent steps are skipped. Fatal configuration,
+dependency, or unexpected runtime failures terminate the workflow.</p>
+
+
+
+
+
+
+
+
+
+<p class="br-schema-extra"><strong>Additional fields:</strong> Forbidden at this configuration level; unknown fields raise a validation error.</p>
+<div class="br-schema-fields">
+  <details class="br-schema-field" id="benchrep.assembly.schemas.evaluation_config_schema.EvaluationStepConfig.enabled">
+    <summary>
+      <code>enabled</code>
+      <span class="br-schema-default">Default: <code>None</code></span>
+    </summary>
+    <p><strong>Type:</strong> <code class="br-schema-type">bool | None</code></p>
+    <p>Tri-state switch controlling whether the evaluation step runs. Automatic behavior is defined by the concrete step.</p>
+        <div class="br-schema-behavior"><strong>If omitted</strong>
+          <p>Uses the concrete step's automatic behavior.</p>
+        </div>
+        <div class="br-schema-behavior"><strong>If null</strong>
+          <p>Equivalent to omission.</p>
+        </div>
+  </details>
+  <details class="br-schema-field" id="benchrep.assembly.schemas.evaluation_config_schema.EvaluationStepConfig.params">
+    <summary>
+      <code>params</code>
+      <span class="br-schema-default">Default: <code>None</code></span>
+    </summary>
+    <p><strong>Type:</strong> <code class="br-schema-type">dict[str, Any] | None</code></p>
+    <p>Parameters supplied to the evaluation step. Concrete step schemas replace this mapping with their corresponding typed parameter model.</p>
+        <div class="br-schema-behavior"><strong>If omitted</strong>
+          <p>Uses the concrete step's configured defaults.</p>
+        </div>
+        <div class="br-schema-behavior"><strong>If null</strong>
+          <p>Equivalent to omission.</p>
+        </div>
+  </details>
+</div>    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h3 id="benchrep.assembly.schemas.evaluation_config_schema.EvaluationMetricGroupConfig" class="doc doc-heading">
+  <code class="br-api-name">EvaluationMetricGroupConfig</code>
+
+    <span class="br-api-badge br-api-badge--schema">schema</span>
+
+<a href="#benchrep.assembly.schemas.evaluation_config_schema.EvaluationMetricGroupConfig" class="headerlink" title="Permanent link">&para;</a></h3>
+  <div class="br-api-location">
+    <span>Defined in <code>benchrep.assembly.schemas.evaluation_config_schema</code></span>
+      <a class="br-api-source" href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/assembly/schemas/evaluation_config_schema.py#L158">Source</a>
+  </div>
+  
+
+
+    <div class="doc doc-contents first">
+
+
+
+        <p>Shared configuration for a registry-backed metric group.</p>
+<p>Selection is independent of enablement. Once the group runs, <code>None</code> uses its
+curated default selection, <code>"all"</code> selects every metric registered in the
+process, including custom metrics, and a list selects exactly the provided
+metric names or aliases.</p>
+<p>If some selected metrics fail recoverably, successful results are retained and
+the group completes with warnings. If every selected metric fails recoverably,
+the group is marked failed and the evaluation pipeline continues. Invalid
+configuration and unexpected runtime failures remain fatal.</p>
+
+
+
+
+
+
+
+
+
+<p class="br-schema-extra"><strong>Additional fields:</strong> Forbidden at this configuration level; unknown fields raise a validation error.</p>
+<div class="br-schema-fields">
+  <details class="br-schema-field" id="benchrep.assembly.schemas.evaluation_config_schema.EvaluationMetricGroupConfig.enabled">
+    <summary>
+      <code>enabled</code>
+      <span class="br-schema-default">Default: <code>None</code></span>
+    </summary>
+    <p><strong>Type:</strong> <code class="br-schema-type">bool | None</code></p>
+    <p>Tri-state switch controlling whether the metric group runs. Automatic behavior is defined by the concrete group and may depend on enabled upstream steps or available source artifacts.</p>
+        <div class="br-schema-behavior"><strong>If omitted</strong>
+          <p>Uses the concrete metric group's automatic behavior.</p>
+        </div>
+        <div class="br-schema-behavior"><strong>If null</strong>
+          <p>Equivalent to omission.</p>
+        </div>
+  </details>
+  <details class="br-schema-field" id="benchrep.assembly.schemas.evaluation_config_schema.EvaluationMetricGroupConfig.selected">
+    <summary>
+      <code>selected</code>
+      <span class="br-schema-default">Default: <code>None</code></span>
+    </summary>
+    <p><strong>Type:</strong> <code class="br-schema-type"><a class="autorefs autorefs-internal" title="RegistrySelection
+
+    type alias" href="../evaluation/#benchrep.assembly.schemas.evaluation_config_schema.RegistrySelection">RegistrySelection</a></code></p>
+    <p>Metrics to compute: curated defaults, every registered metric, or an explicit list of registered names or aliases.</p>
+        <div class="br-schema-behavior"><strong>If omitted</strong>
+          <p>Uses the concrete metric group's curated defaults.</p>
+        </div>
+        <div class="br-schema-behavior"><strong>If null</strong>
+          <p>Equivalent to omission.</p>
+        </div>
+      <div class="br-schema-notes"><strong>Notes</strong><ul>
+<li><p><code>"all"</code> selects every registered metric, including custom metrics.</p></li><li><p>An explicit list selects exactly the provided metric names or aliases.</p></li><li><p>An empty list is rejected when the metric group runs.</p></li><li><p>Selection does not enable or disable the metric group.</p></li>      </ul></div>
+  </details>
+  <details class="br-schema-field" id="benchrep.assembly.schemas.evaluation_config_schema.EvaluationMetricGroupConfig.params">
+    <summary>
+      <code>params</code>
+      <span class="br-schema-default">Default: <code>None</code></span>
+    </summary>
+    <p><strong>Type:</strong> <code class="br-schema-type">dict[str, dict[str, Any]] | None</code></p>
+    <p>Per-metric keyword arguments keyed by registered metric name or alias.</p>
+        <div class="br-schema-behavior"><strong>If omitted</strong>
+          <p>Passes no metric-specific parameters.</p>
+        </div>
+        <div class="br-schema-behavior"><strong>If null</strong>
+          <p>Equivalent to omission.</p>
+        </div>
+      <div class="br-schema-notes"><strong>Notes</strong><ul>
+<li><p>Nested mappings intentionally permit callable-specific arguments and are validated against the resolved metric callable.</p></li>      </ul></div>
+  </details>
+</div>    </div>
+
+</div><h2 id="field-types">Field types<a class="headerlink" href="#field-types" title="Permanent link">&para;</a></h2>
+<p>These aliases define allowed values, constrained types, or alternative schemas. They are types, not additional YAML sections. Validator names in <code>Annotated</code> declarations describe validation hooks, not configuration arguments.</p>
+
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h3 id="benchrep.assembly.schemas.training_config_schema.Float32MatmulPrecision" class="doc doc-heading">
+  <code class="br-api-name">Float32MatmulPrecision</code>
+
+    <span class="br-api-badge br-api-badge--type-alias">type alias</span>
+
+<a href="#benchrep.assembly.schemas.training_config_schema.Float32MatmulPrecision" class="headerlink" title="Permanent link">&para;</a></h3>
+  <div class="br-api-location">
+    <span>Defined in <code>benchrep.assembly.schemas.training_config_schema</code></span>
+      <a class="br-api-source" href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/assembly/schemas/training_config_schema.py#L90">Source</a>
+  </div>
+    <div class="br-schema-alias"><code>Literal[&#x27;medium&#x27;, &#x27;high&#x27;, &#x27;highest&#x27;]</code></div>
+
+
+    <div class="doc doc-contents first">
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h3 id="benchrep.assembly.schemas.training_config_schema.SupportedDatasetConfig" class="doc doc-heading">
+  <code class="br-api-name">SupportedDatasetConfig</code>
+
+    <span class="br-api-badge br-api-badge--type-alias">type alias</span>
+
+<a href="#benchrep.assembly.schemas.training_config_schema.SupportedDatasetConfig" class="headerlink" title="Permanent link">&para;</a></h3>
+  <div class="br-api-location">
+    <span>Defined in <code>benchrep.assembly.schemas.training_config_schema</code></span>
+      <a class="br-api-source" href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/assembly/schemas/training_config_schema.py#L2200">Source</a>
+  </div>
+    <div class="br-schema-alias"><code>Annotated[Annotated[<a class="autorefs autorefs-internal" title="CIFAR10DatasetConfig
+
+    schema" href="./#benchrep.assembly.schemas.training_config_schema.CIFAR10DatasetConfig">CIFAR10DatasetConfig</a>, Tag(&#x27;cifar10&#x27;)] | Annotated[<a class="autorefs autorefs-internal" title="MNISTDatasetConfig
+
+    schema" href="./#benchrep.assembly.schemas.training_config_schema.MNISTDatasetConfig">MNISTDatasetConfig</a>, Tag(&#x27;mnist&#x27;)] | Annotated[<a class="autorefs autorefs-internal" title="STL10DatasetConfig
+
+    schema" href="./#benchrep.assembly.schemas.training_config_schema.STL10DatasetConfig">STL10DatasetConfig</a>, Tag(&#x27;stl10&#x27;)] | Annotated[<a class="autorefs autorefs-internal" title="CustomDatasetConfig
+
+    schema" href="./#benchrep.assembly.schemas.training_config_schema.CustomDatasetConfig">CustomDatasetConfig</a>, Tag(&#x27;custom&#x27;)], Discriminator(_dataset_config_discriminator)]</code></div>
+
+
+    <div class="doc doc-contents first">
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h3 id="benchrep.assembly.registries.utils.PathInput" class="doc doc-heading">
+  <code class="br-api-name">PathInput</code>
+
+    <span class="br-api-badge br-api-badge--type-alias">type alias</span>
+
+<a href="#benchrep.assembly.registries.utils.PathInput" class="headerlink" title="Permanent link">&para;</a></h3>
+  <div class="br-api-location">
+    <span>Defined in <code>benchrep.assembly.registries.utils</code></span>
+      <a class="br-api-source" href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/assembly/registries/utils.py#L29">Source</a>
+  </div>
+    <div class="br-schema-alias"><code>Annotated[Path | str, AfterValidator(normalize_path)]</code></div>
+
+
+    <div class="doc doc-contents first">
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h3 id="benchrep.architecture.composite_model_roles.CompositeModelInputRole" class="doc doc-heading">
+  <code class="br-api-name">CompositeModelInputRole</code>
+
+    <span class="br-api-badge br-api-badge--type-alias">type alias</span>
+
+<a href="#benchrep.architecture.composite_model_roles.CompositeModelInputRole" class="headerlink" title="Permanent link">&para;</a></h3>
+  <div class="br-api-location">
+    <span>Defined in <code>benchrep.architecture.composite_model_roles</code></span>
+      <a class="br-api-source" href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/architecture/composite_model_roles.py#L7">Source</a>
+  </div>
+    <div class="br-schema-alias"><code>Literal[&#x27;sample_image&#x27;, &#x27;positive_image&#x27;, &#x27;negative_image&#x27;, &#x27;categorical_prediction_target_scalar&#x27;, &#x27;categorical_prediction_target_vector&#x27;, &#x27;continuous_prediction_target_scalar&#x27;, &#x27;continuous_prediction_target_vector&#x27;, &#x27;condition_image&#x27;, &#x27;categorical_condition_scalar&#x27;, &#x27;categorical_condition_vector&#x27;, &#x27;continuous_condition_scalar&#x27;, &#x27;continuous_condition_vector&#x27;]</code></div>
+
+
+    <div class="doc doc-contents first">
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h3 id="benchrep.architecture.composite_model_roles.CompositeModelBatchMetadataRole" class="doc doc-heading">
+  <code class="br-api-name">CompositeModelBatchMetadataRole</code>
+
+    <span class="br-api-badge br-api-badge--type-alias">type alias</span>
+
+<a href="#benchrep.architecture.composite_model_roles.CompositeModelBatchMetadataRole" class="headerlink" title="Permanent link">&para;</a></h3>
+  <div class="br-api-location">
+    <span>Defined in <code>benchrep.architecture.composite_model_roles</code></span>
+      <a class="br-api-source" href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/architecture/composite_model_roles.py#L23">Source</a>
+  </div>
+    <div class="br-schema-alias"><code>Literal[&#x27;index&#x27;, &#x27;group&#x27;]</code></div>
+
+
+    <div class="doc doc-contents first">
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h3 id="benchrep.architecture.composite_model_roles.CompositeModelOutputRole" class="doc doc-heading">
+  <code class="br-api-name">CompositeModelOutputRole</code>
+
+    <span class="br-api-badge br-api-badge--type-alias">type alias</span>
+
+<a href="#benchrep.architecture.composite_model_roles.CompositeModelOutputRole" class="headerlink" title="Permanent link">&para;</a></h3>
+  <div class="br-api-location">
+    <span>Defined in <code>benchrep.architecture.composite_model_roles</code></span>
+      <a class="br-api-source" href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/architecture/composite_model_roles.py#L27">Source</a>
+  </div>
+    <div class="br-schema-alias"><code>Literal[&#x27;embedding_vector&#x27;, &#x27;projection_vector&#x27;, &#x27;reconstruction_image&#x27;, &#x27;categorical_prediction_scalar&#x27;, &#x27;categorical_prediction_vector&#x27;, &#x27;continuous_prediction_scalar&#x27;, &#x27;continuous_prediction_vector&#x27;, &#x27;auxiliary_image&#x27;, &#x27;categorical_auxiliary_scalar&#x27;, &#x27;categorical_auxiliary_vector&#x27;, &#x27;continuous_auxiliary_scalar&#x27;, &#x27;continuous_auxiliary_vector&#x27;]</code></div>
+
+
+    <div class="doc doc-contents first">
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h3 id="benchrep.architecture.composite_model_roles.CompositeModelComponentKind" class="doc doc-heading">
+  <code class="br-api-name">CompositeModelComponentKind</code>
+
+    <span class="br-api-badge br-api-badge--type-alias">type alias</span>
+
+<a href="#benchrep.architecture.composite_model_roles.CompositeModelComponentKind" class="headerlink" title="Permanent link">&para;</a></h3>
+  <div class="br-api-location">
+    <span>Defined in <code>benchrep.architecture.composite_model_roles</code></span>
+      <a class="br-api-source" href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/architecture/composite_model_roles.py#L46">Source</a>
+  </div>
+    <div class="br-schema-alias"><code>Literal[&#x27;encoder&#x27;, &#x27;decoder&#x27;, &#x27;head&#x27;]</code></div>
+
+
+    <div class="doc doc-contents first">
+
+    </div>
+
+</div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../evaluation/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Evaluation">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                Evaluation
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../../wizards/" class="md-footer__link md-footer__link--next" aria-label="Next: Configuration wizards">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                Configuration wizards
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://zensical.org/" target="_blank" rel="noopener">
+      Zensical
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog" role="status" aria-atomic="true">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      
+      
+        
+        
+      <script id="__config" type="application/json">{"annotate":null,"base":"../../..","features":["navigation.tabs","navigation.indexes","navigation.footer","content.code.copy","content.action.view"],"redirect":null,"search":"../../../assets/javascripts/workers/search.719e0d91.min.js","tags":null,"translations":{"clipboard.copied":"Copied to clipboard","clipboard.copy":"Copy to clipboard","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 more on this page","search.result.more.other":"# more on this page","search.result.none":"No matching documents","search.result.one":"1 matching document","search.result.other":"# matching documents","search.result.placeholder":"Type to start searching","search.result.term.missing":"Missing","select.version":"Select version"},"version":{"provider":"mike"}}</script>
+    
+    
+      <script src="../../../assets/javascripts/bundle.ef37db6d.min.js"></script>
+      
+      
+        <script src="../../../javascripts/reference-navigation.js"></script>
+      
+    
+  </body>
+</html>

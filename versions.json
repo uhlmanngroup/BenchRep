@@ -1,0 +1,11 @@
+[
+  {
+    "version": "dev",
+    "title": "dev",
+    "aliases": [],
+    "properties": {
+      "benchrep_version": "0.1.0.dev0",
+      "commit": "c466bb2c783e357b74fbb25b8adf4f4ca29a6b2f"
+    }
+  }
+]

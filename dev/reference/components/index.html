@@ -1,0 +1,4938 @@
+
+
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Representation learning and benchmarking">
+      
+      
+      
+        <link rel="canonical" href="https://uhlmanngroup.github.io/BenchRep/dev/reference/components/">
+      
+      
+      
+      
+        <link rel="prev" href="../interfaces/">
+      
+      
+        <link rel="next" href="./models/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="zensical-0.1.5">
+    
+    
+      
+        <title>Component catalogue - BenchRep</title>
+      
+    
+    
+      
+        
+      
+      <link rel="stylesheet" href="../../assets/stylesheets/classic/main.0006804e.min.css">
+      
+        
+          
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/classic/palette.813d4b3f.min.css">
+      
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Instrument+Sans:300,300i,400,400i,500,500i,700,700i%7CRoboto+Mono:400,400i,700,700i&amp;display=fallback">
+        <style>:root{--md-text-font:"Instrument Sans";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../stylesheets/extra.css">
+    
+      <link rel="stylesheet" href="../../stylesheets/reference.css">
+    
+      <link rel="stylesheet" href="../../stylesheets/appearance.css">
+    
+      <link rel="stylesheet" href="../../stylesheets/home.css">
+    
+      <link rel="stylesheet" href="../../stylesheets/schemas.css">
+    
+      <link rel="stylesheet" href="../../stylesheets/reference-navigation.css">
+    
+      <link rel="stylesheet" href="../../stylesheets/codebase-map.css">
+    
+    <script>__md_scope=new URL("../..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce(((e,t)=>(e<<5)-e+t.charCodeAt(0)),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="deep-purple" data-md-color-accent="purple">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer" aria-hidden="true"></label>
+    <div data-md-component="skip">
+      <a href="#__skip" class="md-skip">
+        Skip to content
+      </a>
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+      <div data-md-color-scheme="default" data-md-component="outdated" hidden>
+        
+      </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="BenchRep" class="md-header__button md-logo" aria-label="BenchRep" data-md-component="logo">
+      
+  <img src="../../assets/logo.svg" alt="BenchRep">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+      <span class="md-visually-hidden">Navigation</span>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            BenchRep
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Component catalogue
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="None" data-md-color-scheme="default" data-md-color-primary="deep-purple" data-md-color-accent="purple"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="None" data-md-color-scheme="slate" data-md-color-primary="deep-purple" data-md-color-accent="purple"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+          <span class="md-visually-hidden">Search</span>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog" aria-label="Search">
+  <button type="button" class="md-search__button">
+    Search
+  </button>
+</div>
+      
+    
+    <div class="md-header__source">
+      
+        <a href="https://github.com/uhlmanngroup/BenchRep" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    uhlmanngroup/BenchRep
+  </div>
+</a>
+      
+    </div>
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../.." class="md-tabs__link">
+        
+  
+  Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+      
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../guides/" class="md-tabs__link">
+          
+  
+  Tutorials
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+      
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../concepts/" class="md-tabs__link">
+          
+  
+  Concepts & design
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+      
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../" class="md-tabs__link">
+          
+  
+  Reference
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="BenchRep" class="md-nav__button md-logo" aria-label="BenchRep" data-md-component="logo">
+      
+  <img src="../../assets/logo.svg" alt="BenchRep">
+
+    </a>
+    BenchRep
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/uhlmanngroup/BenchRep" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    uhlmanngroup/BenchRep
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Home
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../guides/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Tutorials
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_2" id="__nav_2_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_2">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Tutorials
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_2" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../guides/getting-started/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Getting started
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_2_2" id="__nav_2_2_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_2_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_2_2">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Getting started
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/installation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Installation
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../known-issues/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Known issues
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/first-workflow-chain/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Run your first workflow chain
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/configure-workflows/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Configure workflows
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/register-components/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Register external components
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/multitask-composite/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Build a composite model
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/learn-from-multiple-views/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Learn from multiple views
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/schedule-and-monitor-training/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Schedule and monitor training
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/bring-your-own-model-or-datamodule/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Bring your own model or datamodule
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/standalone-evaluation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Evaluate external outputs
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/optuna/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Tune with Optuna
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/trace-an-evaluation-result/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Trace an evaluation result
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../concepts/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Concepts & design
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_3" id="__nav_3_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_3">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Concepts & design
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_2" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../concepts/workflows/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Workflows & configuration
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_3_2" id="__nav_3_2_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_2_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_3_2">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Workflows & configuration
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../concepts/workflows/workflows/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Workflows and model families
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../concepts/workflows/configuration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Configuration semantics
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../concepts/workflows/overrides/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Overrides
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../concepts/workflows/wizards/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Configuration wizards
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../concepts/workflows/workflow-anatomy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Workflow implementation
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../concepts/workflows/wizard-architecture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Wizard implementation
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_3" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../concepts/data/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Data
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_3_3" id="__nav_3_3_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_3_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_3_3">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Data
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../concepts/data/datasets/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Datasets and sample structure
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../concepts/data/transforms/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Transform pipelines
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../concepts/data/datamodules/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Splits and dataloaders
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_4" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../concepts/models/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Models & objectives
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_3_4" id="__nav_3_4_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_4_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_3_4">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Models & objectives
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../concepts/models/canonical/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Canonical families
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../concepts/models/composite/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Composite family
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../concepts/models/yoyo/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  YOYO family
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../concepts/models/component-contracts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Architecture component contracts
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../concepts/models/losses/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Losses and objectives
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../concepts/models/loss-weight-schedules/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Loss-weight schedules
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_5" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../concepts/training/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Training
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_3_5" id="__nav_3_5_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_5_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_3_5">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Training
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../concepts/training/optimization/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Training and optimization
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../concepts/training/callbacks/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Callbacks and checkpoints
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../concepts/training/inspection/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Monitoring and inspection
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_6" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../concepts/prediction/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Prediction
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_3_6" id="__nav_3_6_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_6_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_3_6">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Prediction
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../concepts/prediction/loading-models/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Loading models for prediction
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../concepts/prediction/exports/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Selecting prediction exports
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_7" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../concepts/evaluation/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Evaluation
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_3_7" id="__nav_3_7_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_7_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_3_7">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Evaluation
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../concepts/evaluation/inputs/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Inputs and evaluation pipelines
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../concepts/evaluation/reductions-clustering/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Reductions and clustering
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../concepts/evaluation/metrics/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Metrics and their contracts
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../concepts/evaluation/predictability/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Predictability probes
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../concepts/evaluation/reconstructions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Reconstruction evaluation
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../concepts/evaluation/figures/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Figures and visualization
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_8" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../concepts/results/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Results & provenance
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_3_8" id="__nav_3_8_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_8_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_3_8">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Results & provenance
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../concepts/results/runs/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Run directories and result objects
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../concepts/results/artifacts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Artifact formats
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../concepts/results/provenance/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Manifests and provenance
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../concepts/results/reproducibility/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Reproducibility
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../concepts/results/statuses/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Statuses and failures
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_9" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../concepts/extensibility/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Extensibility
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_3_9" id="__nav_3_9_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_9_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_3_9">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Extensibility
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../concepts/extensibility/discovery/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Registries and discovery
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../concepts/extensibility/registration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Registering components
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../concepts/extensibility/runtime-implementations/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  External models and datamodules
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../concepts/codebase-map/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Codebase map
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" checked>
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Reference
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_4" id="__nav_4_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="true">
+            <label class="md-nav__title" for="__nav_4">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Reference
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../workflows/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Workflow entrypoints
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../configuration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Overrides and config helpers
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_4" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../schemas/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Configuration schemas
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_4_4" id="__nav_4_4_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_4_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_4_4">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Configuration schemas
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../schemas/training/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Training
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../schemas/prediction/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Prediction
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../schemas/evaluation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Evaluation
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../schemas/shared/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Shared and composite schemas
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../wizards/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Configuration wizards
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../results/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Results and statuses
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../registries/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Registries and discovery
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../interfaces/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Extension interfaces
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_9" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_4_9" id="__nav_4_9_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Component catalogue
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_9_label" aria-expanded="true">
+            <label class="md-nav__title" for="__nav_4_9">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Component catalogue
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      
+        <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Component catalogue
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="././" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Component catalogue
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#implementation-reference" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Implementation reference
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#clustering-metric-implementation" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Clustering metric implementation
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Clustering metric implementation">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#benchrep.evaluation.embeddings.clustering_metrics.calinski_harabasz_score" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        calinski_harabasz_score
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#catalogue-dataset" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Dataset
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#catalogue-transform" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Transform
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#catalogue-encoder" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Encoder
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#catalogue-decoder" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Decoder
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#catalogue-head" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Head
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#catalogue-model" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Model
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#catalogue-reconstruction_loss" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Reconstruction loss
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#catalogue-regularization_loss" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Regularization loss
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#catalogue-contrastive_loss" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Contrastive loss
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#catalogue-classification_loss" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Classification loss
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#catalogue-regression_loss" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Regression loss
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#catalogue-custom_objective_loss" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Custom objective loss
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#catalogue-loss_weight_schedule" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Loss weight schedule
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#catalogue-optimizer" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Optimizer
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#catalogue-lr_scheduler" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Lr scheduler
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#catalogue-logger" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Logger
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#catalogue-callback" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Callback
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#catalogue-reduction" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Reduction
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#catalogue-clustering_method" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Clustering method
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#catalogue-internal_clustering_metric" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Internal clustering metric
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#catalogue-external_clustering_metric" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        External clustering metric
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#catalogue-embedding_metric" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Embedding metric
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#catalogue-predictability_probe" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Predictability probe
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#catalogue-reconstruction_metric" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Reconstruction metric
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./models/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Models
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./architectures/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Encoders, decoders, and heads
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./datasets/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Datasets
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./losses/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Losses
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./schedules/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Loss-weight schedules
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../helpers/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Example and artifact helpers
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  
+                  <div class="md-sidebar__inner">
+                    
+
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#implementation-reference" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Implementation reference
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#clustering-metric-implementation" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Clustering metric implementation
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Clustering metric implementation">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#benchrep.evaluation.embeddings.clustering_metrics.calinski_harabasz_score" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        calinski_harabasz_score
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#catalogue-dataset" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Dataset
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#catalogue-transform" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Transform
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#catalogue-encoder" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Encoder
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#catalogue-decoder" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Decoder
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#catalogue-head" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Head
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#catalogue-model" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Model
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#catalogue-reconstruction_loss" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Reconstruction loss
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#catalogue-regularization_loss" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Regularization loss
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#catalogue-contrastive_loss" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Contrastive loss
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#catalogue-classification_loss" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Classification loss
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#catalogue-regression_loss" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Regression loss
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#catalogue-custom_objective_loss" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Custom objective loss
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#catalogue-loss_weight_schedule" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Loss weight schedule
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#catalogue-optimizer" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Optimizer
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#catalogue-lr_scheduler" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Lr scheduler
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#catalogue-logger" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Logger
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#catalogue-callback" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Callback
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#catalogue-reduction" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Reduction
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#catalogue-clustering_method" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Clustering method
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#catalogue-internal_clustering_metric" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Internal clustering metric
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#catalogue-external_clustering_metric" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        External clustering metric
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#catalogue-embedding_metric" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Embedding metric
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#catalogue-predictability_probe" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Predictability probe
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#catalogue-reconstruction_metric" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Reconstruction metric
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                <a id="__skip" tabindex="-1"></a>
+                
+                  
+
+  
+  
+    
+      
+    
+    <a href="https://github.com/uhlmanngroup/BenchRep/raw/main/docs/reference/components.md" title="View source of this page" class="md-content__button md-icon">
+      
+      <span aria-hidden="true">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M360.8 1.2c-17-4.9-34.7 5-39.6 22l-128 448c-4.9 17 5 34.7 22 39.6s34.7-5 39.6-22l128-448c4.9-17-5-34.7-22-39.6m64.6 136.1c-12.5 12.5-12.5 32.8 0 45.3l73.4 73.4-73.4 73.4c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0l96-96c12.5-12.5 12.5-32.8 0-45.3l-96-96c-12.5-12.5-32.8-12.5-45.3 0zm-274.7 0c-12.5-12.5-32.8-12.5-45.3 0l-96 96c-12.5 12.5-12.5 32.8 0 45.3l96 96c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L77.3 256l73.3-73.4c12.5-12.5 12.5-32.8 0-45.3z"/></svg>
+      </span>
+      <span class="md-visually-hidden">View source of this page</span>
+    </a>
+  
+
+
+<h1 id="component-catalogue">Component catalogue<a class="headerlink" href="#component-catalogue" title="Permanent link">&para;</a></h1>
+<p>Built-in names, aliases, implementations, and configuration locations, grouped by registry. This catalogue is generated from BenchRep's registry declarations and built-in registrations at documentation build time. Names registered by your own code appear in runtime discovery instead.</p>
+<p>Choose a component by its canonical name or any listed alias. Parameter handling depends on the configuration section: use the <a href="../schemas/">schema reference</a> for fields and the <a href="../registries/">discovery functions</a> for constructor signatures, descriptions, and runtime contracts:</p>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">benchrep</span><span class="w"> </span><span class="kn">import</span> <span class="n">inspect_registry</span>
+
+<span class="n">inspect_registry</span><span class="p">(</span><span class="s2">"encoder"</span><span class="p">,</span> <span class="s2">"conv2d"</span><span class="p">)</span>
+<span class="n">inspect_registry</span><span class="p">(</span><span class="s2">"custom_objective_loss"</span><span class="p">)</span>
+</code></pre></div>
+<p>Documented BenchRep implementations link to their API entries; separate source links open their definitions. Third-party implementations are identified by their Python path; their installed signatures can be inspected with the same discovery call. Availability in this catalogue does not imply that optional dependencies are installed.</p>
+<p>The model registry lists config-built implementations. YOYO has no registered built-in model: supply a complete LightningModule through a <a href="../interfaces/#whole-model-overrides">runtime override</a>.</p>
+<h2 id="implementation-reference">Implementation reference<a class="headerlink" href="#implementation-reference" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong><a href="../components/models/">Models</a>:</strong> autoencoder, VAE, and composite model behavior and Lightning hooks.</li>
+<li><strong><a href="../components/architectures/">Encoders, decoders, and heads</a>:</strong> constructor parameters, dimensions, and forward methods.</li>
+<li><strong><a href="../components/datasets/">Datasets</a>:</strong> sample formats and dataset access.</li>
+<li><strong><a href="../components/losses/">Losses</a>:</strong> raw objectives and their tensor inputs.</li>
+<li><strong><a href="../components/schedules/">Loss-weight schedules</a>:</strong> position-based multipliers and schedule parameters.</li>
+</ul>
+<h2 id="clustering-metric-implementation">Clustering metric implementation<a class="headerlink" href="#clustering-metric-implementation" title="Permanent link">&para;</a></h2>
+<p>The <code>calinski_harabasz</code> registration uses the wrapper below, which promotes its input to float64 before calling scikit-learn. It does not modify stored embeddings or inputs to other metrics.</p>
+
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="benchrep.evaluation.embeddings.clustering_metrics.calinski_harabasz_score" class="doc doc-heading">
+  <code class="br-api-name">calinski_harabasz_score</code>
+
+    <span class="br-api-badge br-api-badge--function">function</span>
+
+<a href="#benchrep.evaluation.embeddings.clustering_metrics.calinski_harabasz_score" class="headerlink" title="Permanent link">&para;</a></h3>
+  <div class="br-api-location">
+    <span>Defined in <code>benchrep.evaluation.embeddings.clustering_metrics</code></span>
+      <a class="br-api-source" href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/evaluation/embeddings/clustering_metrics.py#L29">Source</a>
+  </div>
+<div class="doc-signature highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">calinski_harabasz_score</span><span class="p">(</span><span class="n">X</span><span class="p">:</span> <span class="n"><span title="typing.Any">Any</span></span><span class="p">,</span> <span class="n">labels</span><span class="p">:</span> <span class="n"><span title="typing.Any">Any</span></span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n"><span title="float">float</span></span><span class="p">:</span>
+</code></pre></div>
+
+    <div class="doc doc-contents first">
+
+        <p>Compute the Calinski–Harabasz score with float64 intermediates.</p>
+<p>Older scikit-learn versions can overflow on finite float16 embeddings.
+Validate and promote only this metric's input; leave stored embeddings and
+inputs to other registered metrics unchanged.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-module">
+
+
+
+
+    <div class="doc doc-contents first">
+<h2 id="catalogue-dataset">        Dataset
+<a href="#catalogue-dataset" class="headerlink" title="Permanent link">&para;</a></h2>      <p><code>benchrep.assembly.registries.DATASETS</code> · Callable entries · External registration supported.</p>
+      <p>Configuration: <code>TrainingConfig.dataset</code>; <code>PredictionConfig.dataset</code>.</p>
+        <p>The registered callable must accept the configured <code>params</code> and return a <code>BaseDataset</code> instance.</p>
+        <table>
+          <thead><tr><th>Name</th><th>Aliases</th><th>Implementation</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><code>cifar10</code></td>
+              <td><code>cifar_10</code></td>
+              <td><a class="autorefs autorefs-internal" title="CIFAR10Dataset
+
+    class" href="datasets/#benchrep.architecture.data.datasets.CIFAR10Dataset"><code>benchrep.architecture.data.CIFAR10Dataset</code></a> · <a href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/architecture/data/datasets.py#L200">Source</a></td>
+            </tr>
+            <tr>
+              <td><code>mnist</code></td>
+              <td>—</td>
+              <td><a class="autorefs autorefs-internal" title="MNISTDataset
+
+    class" href="datasets/#benchrep.architecture.data.datasets.MNISTDataset"><code>benchrep.architecture.data.MNISTDataset</code></a> · <a href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/architecture/data/datasets.py#L155">Source</a></td>
+            </tr>
+            <tr>
+              <td><code>stl10</code></td>
+              <td><code>stl_10</code></td>
+              <td><a class="autorefs autorefs-internal" title="STL10Dataset
+
+    class" href="datasets/#benchrep.architecture.data.datasets.STL10Dataset"><code>benchrep.architecture.data.STL10Dataset</code></a> · <a href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/architecture/data/datasets.py#L245">Source</a></td>
+            </tr>
+          </tbody>
+        </table>
+<h2 id="catalogue-transform">        Transform
+<a href="#catalogue-transform" class="headerlink" title="Permanent link">&para;</a></h2>      <p><code>benchrep.assembly.registries.TRANSFORMS</code> · Callable entries · External registration supported.</p>
+      <p>Configuration: <code>TrainingConfig.transform_pipelines[*].steps[*]</code>; <code>PredictionConfig.transform_pipelines[*].steps[*]</code>.</p>
+        <p>The registered factory must accept the configured <code>params</code> and return a callable that transforms a routed sample tensor before batching. Pipeline routes determine the input and output sample fields.</p>
+        <table>
+          <thead><tr><th>Name</th><th>Aliases</th><th>Implementation</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><code>color_jitter</code></td>
+              <td><code>colorjitter</code></td>
+              <td><code>torchvision.transforms.v2.ColorJitter</code></td>
+            </tr>
+            <tr>
+              <td><code>gaussian_blur</code></td>
+              <td><code>gaussianblur</code></td>
+              <td><code>torchvision.transforms.v2.GaussianBlur</code></td>
+            </tr>
+            <tr>
+              <td><code>gaussian_noise</code></td>
+              <td><code>gaussiannoise</code></td>
+              <td><code>torchvision.transforms.v2.GaussianNoise</code></td>
+            </tr>
+            <tr>
+              <td><code>normalize</code></td>
+              <td><code>normalise</code>, <code>normalization</code>, <code>normalisation</code></td>
+              <td><code>torchvision.transforms.v2.Normalize</code></td>
+            </tr>
+            <tr>
+              <td><code>random_grayscale</code></td>
+              <td><code>randomgrayscale</code></td>
+              <td><code>torchvision.transforms.v2.RandomGrayscale</code></td>
+            </tr>
+            <tr>
+              <td><code>random_horizontal_flip</code></td>
+              <td><code>randomhorizontalflip</code>, <code>random_hflip</code>, <code>rand_hflip</code></td>
+              <td><code>torchvision.transforms.v2.RandomHorizontalFlip</code></td>
+            </tr>
+            <tr>
+              <td><code>random_resized_crop</code></td>
+              <td><code>randomresizedcrop</code></td>
+              <td><code>torchvision.transforms.v2.RandomResizedCrop</code></td>
+            </tr>
+            <tr>
+              <td><code>random_rotation</code></td>
+              <td><code>randomrotation</code>, <code>random_rotate</code>, <code>rand_rotation</code></td>
+              <td><code>torchvision.transforms.v2.RandomRotation</code></td>
+            </tr>
+            <tr>
+              <td><code>random_vertical_flip</code></td>
+              <td><code>randomverticalflip</code>, <code>random_vflip</code>, <code>rand_vflip</code></td>
+              <td><code>torchvision.transforms.v2.RandomVerticalFlip</code></td>
+            </tr>
+            <tr>
+              <td><code>resize</code></td>
+              <td><code>resizing</code></td>
+              <td><code>torchvision.transforms.v2.Resize</code></td>
+            </tr>
+            <tr>
+              <td><code>to_dtype</code></td>
+              <td><code>todtype</code>, <code>convert_dtype</code>, <code>convert_image_dtype</code></td>
+              <td><a href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/architecture/data/transforms.py#L75"><code>benchrep.architecture.data.transforms.create_to_dtype_transform</code></a></td>
+            </tr>
+          </tbody>
+        </table>
+<h2 id="catalogue-encoder">        Encoder
+<a href="#catalogue-encoder" class="headerlink" title="Permanent link">&para;</a></h2>      <p><code>benchrep.assembly.registries.ENCODERS</code> · ArchitectureComponent entries · External registration supported.</p>
+      <p>Configuration: <code>TrainingConfig.encoder</code>; <code>TrainingConfig.composite_model_components[*] (kind=&#39;encoder&#39;)</code>.</p>
+        <p>ArchitectureComponent.component must be an <code>nn.Module</code> class. Its declared runtime contract defines the supported Composite wiring. Canonical encoder use additionally requires the component to satisfy BenchRep's <code>BaseEncoder</code> interface.</p>
+        <table>
+          <thead><tr><th>Name</th><th>Aliases</th><th>Implementation</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><code>conv2d</code></td>
+              <td><code>conv</code>, <code>cnn</code>, <code>convolutional</code></td>
+              <td><a class="autorefs autorefs-internal" title="Conv2DEncoder
+
+    class" href="architectures/#benchrep.architecture.encoders.conv2d.Conv2DEncoder"><code>benchrep.architecture.encoders.Conv2DEncoder</code></a> · <a href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/architecture/encoders/conv2d.py#L142">Source</a></td>
+            </tr>
+            <tr>
+              <td><code>mlp</code></td>
+              <td><code>dense</code>, <code>fully_connected</code>, <code>fc</code></td>
+              <td><a class="autorefs autorefs-internal" title="MLPEncoder
+
+    class" href="architectures/#benchrep.architecture.encoders.mlp.MLPEncoder"><code>benchrep.architecture.encoders.MLPEncoder</code></a> · <a href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/architecture/encoders/mlp.py#L18">Source</a></td>
+            </tr>
+            <tr>
+              <td><code>torchvision_resnet</code></td>
+              <td><code>torchvision_resnets</code>, <code>resnet</code>, <code>resnets</code>, <code>tv_resnet</code>, <code>tv_resnets</code></td>
+              <td><a class="autorefs autorefs-internal" title="TorchvisionResNet
+
+    class" href="architectures/#benchrep.architecture.encoders.torchvision_resnets.TorchvisionResNet"><code>benchrep.architecture.encoders.TorchvisionResNet</code></a> · <a href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/architecture/encoders/torchvision_resnets.py#L10">Source</a></td>
+            </tr>
+          </tbody>
+        </table>
+<h2 id="catalogue-decoder">        Decoder
+<a href="#catalogue-decoder" class="headerlink" title="Permanent link">&para;</a></h2>      <p><code>benchrep.assembly.registries.DECODERS</code> · ArchitectureComponent entries · External registration supported.</p>
+      <p>Configuration: <code>TrainingConfig.decoder</code>; <code>TrainingConfig.composite_model_components[*] (kind=&#39;decoder&#39;)</code>.</p>
+        <p>ArchitectureComponent.component must be an <code>nn.Module</code> class. Its declared runtime contract defines the supported Composite wiring. Canonical decoder use additionally requires the component to satisfy BenchRep's <code>BaseDecoder</code> interface.</p>
+        <table>
+          <thead><tr><th>Name</th><th>Aliases</th><th>Implementation</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><code>mlp</code></td>
+              <td><code>dense</code>, <code>fully_connected</code>, <code>fc</code></td>
+              <td><a class="autorefs autorefs-internal" title="MLPDecoder
+
+    class" href="architectures/#benchrep.architecture.decoders.mlp.MLPDecoder"><code>benchrep.architecture.decoders.MLPDecoder</code></a> · <a href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/architecture/decoders/mlp.py#L18">Source</a></td>
+            </tr>
+            <tr>
+              <td><code>upsample_conv2d</code></td>
+              <td><code>upsampleconv2d</code>, <code>upsample_conv</code>, <code>upconv</code>, <code>resize_conv</code></td>
+              <td><a class="autorefs autorefs-internal" title="UpsampleConv2DDecoder
+
+    class" href="architectures/#benchrep.architecture.decoders.upsample_conv2d.UpsampleConv2DDecoder"><code>benchrep.architecture.decoders.UpsampleConv2DDecoder</code></a> · <a href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/architecture/decoders/upsample_conv2d.py#L129">Source</a></td>
+            </tr>
+          </tbody>
+        </table>
+<h2 id="catalogue-head">        Head
+<a href="#catalogue-head" class="headerlink" title="Permanent link">&para;</a></h2>      <p><code>benchrep.assembly.registries.HEADS</code> · ArchitectureComponent entries · External registration supported.</p>
+      <p>Configuration: <code>TrainingConfig.composite_model_components[*] (kind=&#39;head&#39;)</code>.</p>
+        <p>ArchitectureComponent.component must be an <code>nn.Module</code> class. Its declared runtime contract defines the supported Composite wiring, including accepted forward inputs and result structure.</p>
+        <table>
+          <thead><tr><th>Name</th><th>Aliases</th><th>Implementation</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><code>gaussian_variational</code></td>
+              <td><code>variational</code>, <code>gaussian</code></td>
+              <td><a class="autorefs autorefs-internal" title="GaussianVariationalHead
+
+    class" href="architectures/#benchrep.architecture.heads.variational.GaussianVariationalHead"><code>benchrep.architecture.heads.GaussianVariationalHead</code></a> · <a href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/architecture/heads/variational.py#L22">Source</a></td>
+            </tr>
+            <tr>
+              <td><code>mlp</code></td>
+              <td><code>dense</code>, <code>fully_connected</code>, <code>fc</code></td>
+              <td><a class="autorefs autorefs-internal" title="MLPHead
+
+    class" href="architectures/#benchrep.architecture.heads.mlp.MLPHead"><code>benchrep.architecture.heads.MLPHead</code></a> · <a href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/architecture/heads/mlp.py#L15">Source</a></td>
+            </tr>
+          </tbody>
+        </table>
+<h2 id="catalogue-model">        Model
+<a href="#catalogue-model" class="headerlink" title="Permanent link">&para;</a></h2>      <p><code>benchrep.assembly.registries.MODELS</code> · Callable entries · Closed registry.</p>
+      <p>Configuration: <code>TrainingConfig.model</code>.</p>
+        <table>
+          <thead><tr><th>Name</th><th>Aliases</th><th>Implementation</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><code>autoencoder</code></td>
+              <td><code>ae</code></td>
+              <td><a class="autorefs autorefs-internal" title="Autoencoder
+
+    class" href="models/#benchrep.architecture.models.autoencoder.Autoencoder"><code>benchrep.architecture.models.Autoencoder</code></a> · <a href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/architecture/models/autoencoder.py#L21">Source</a></td>
+            </tr>
+            <tr>
+              <td><code>composite</code></td>
+              <td><code>composite_model</code></td>
+              <td><a class="autorefs autorefs-internal" title="CompositeModel
+
+    class" href="models/#benchrep.architecture.models.composite.CompositeModel"><code>benchrep.architecture.models.CompositeModel</code></a> · <a href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/architecture/models/composite.py#L31">Source</a></td>
+            </tr>
+            <tr>
+              <td><code>vae</code></td>
+              <td><code>variational_autoencoder</code>, <code>variational_ae</code>, <code>gaussian_vae</code></td>
+              <td><a class="autorefs autorefs-internal" title="VAE
+
+    class" href="models/#benchrep.architecture.models.vae.VAE"><code>benchrep.architecture.models.VAE</code></a> · <a href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/architecture/models/vae.py#L22">Source</a></td>
+            </tr>
+          </tbody>
+        </table>
+<h2 id="catalogue-reconstruction_loss">        Reconstruction loss
+<a href="#catalogue-reconstruction_loss" class="headerlink" title="Permanent link">&para;</a></h2>      <p><code>benchrep.assembly.registries.RECONSTRUCTION_LOSSES</code> · LossComponent entries · External registration supported.</p>
+      <p>Configuration: <code>TrainingConfig.losses.reconstruction</code>.</p>
+        <p>Entries must be LossComponent instances wrapping an nn.Module loss that returns a scalar tensor. Canonical models call forward() with <code>reconstruction</code> and <code>target</code> as keyword arguments; use LossComponent(MyLoss) for canonical-only use. Composite use additionally requires explicit runtime_inputs declaring the accepted parameter names and semantic roles.</p>
+        <table>
+          <thead><tr><th>Name</th><th>Aliases</th><th>Implementation</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><code>mae</code></td>
+              <td><code>l1</code></td>
+              <td><a class="autorefs autorefs-internal" title="MAEReconstructionLoss
+
+    class" href="losses/#benchrep.architecture.losses.reconstruction.MAEReconstructionLoss"><code>benchrep.architecture.losses.MAEReconstructionLoss</code></a> · <a href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/architecture/losses/reconstruction.py#L47">Source</a></td>
+            </tr>
+            <tr>
+              <td><code>mse</code></td>
+              <td><code>l2</code>, <code>mean_squared_error</code></td>
+              <td><a class="autorefs autorefs-internal" title="MSEReconstructionLoss
+
+    class" href="losses/#benchrep.architecture.losses.reconstruction.MSEReconstructionLoss"><code>benchrep.architecture.losses.MSEReconstructionLoss</code></a> · <a href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/architecture/losses/reconstruction.py#L7">Source</a></td>
+            </tr>
+          </tbody>
+        </table>
+<h2 id="catalogue-regularization_loss">        Regularization loss
+<a href="#catalogue-regularization_loss" class="headerlink" title="Permanent link">&para;</a></h2>      <p><code>benchrep.assembly.registries.REGULARIZATION_LOSSES</code> · LossComponent entries · External registration supported.</p>
+      <p>Configuration: <code>TrainingConfig.losses.regularization</code>.</p>
+        <p>Entries must be LossComponent instances wrapping an nn.Module loss that returns a scalar tensor. Canonical VAEs call forward() with <code>z_mu</code> and <code>z_logvar</code> as keyword arguments; use LossComponent(MyLoss) for canonical-only use. Composite use additionally requires explicit runtime_inputs declaring the accepted parameter names and semantic roles.</p>
+        <table>
+          <thead><tr><th>Name</th><th>Aliases</th><th>Implementation</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><code>gaussian_kl</code></td>
+              <td><code>kl</code>, <code>kld</code>, <code>kldiv</code>, <code>kl_div</code>, <code>gaussian_kld</code>, <code>gaussian_kldiv</code>, <code>gaussian_kl_div</code></td>
+              <td><a class="autorefs autorefs-internal" title="GaussianKLDivergenceLoss
+
+    class" href="losses/#benchrep.architecture.losses.regularization.GaussianKLDivergenceLoss"><code>benchrep.architecture.losses.GaussianKLDivergenceLoss</code></a> · <a href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/architecture/losses/regularization.py#L13">Source</a></td>
+            </tr>
+          </tbody>
+        </table>
+<h2 id="catalogue-contrastive_loss">        Contrastive loss
+<a href="#catalogue-contrastive_loss" class="headerlink" title="Permanent link">&para;</a></h2>      <p><code>benchrep.assembly.registries.CONTRASTIVE_LOSSES</code> · LossComponent entries · External registration supported.</p>
+      <p>Configuration: <code>TrainingConfig.losses.contrastive</code>.</p>
+        <p>Entries must be LossComponent instances wrapping an nn.Module loss that returns a scalar tensor. This loss role is supported only by Composite models, so runtime_inputs must explicitly declare the forward parameter names and semantic roles accepted by the component.</p>
+        <table>
+          <thead><tr><th>Name</th><th>Aliases</th><th>Implementation</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><code>nt_xent</code></td>
+              <td><code>ntxent</code></td>
+              <td><a class="autorefs autorefs-internal" title="NTXentContrastiveLoss
+
+    class" href="losses/#benchrep.architecture.losses.contrastive.NTXentContrastiveLoss"><code>benchrep.architecture.losses.NTXentContrastiveLoss</code></a> · <a href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/architecture/losses/contrastive.py#L69">Source</a></td>
+            </tr>
+            <tr>
+              <td><code>triplet_margin</code></td>
+              <td><code>triplet</code>, <code>triplet_margin_loss</code></td>
+              <td><a class="autorefs autorefs-internal" title="TripletMarginContrastiveLoss
+
+    class" href="losses/#benchrep.architecture.losses.contrastive.TripletMarginContrastiveLoss"><code>benchrep.architecture.losses.TripletMarginContrastiveLoss</code></a> · <a href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/architecture/losses/contrastive.py#L14">Source</a></td>
+            </tr>
+          </tbody>
+        </table>
+<h2 id="catalogue-classification_loss">        Classification loss
+<a href="#catalogue-classification_loss" class="headerlink" title="Permanent link">&para;</a></h2>      <p><code>benchrep.assembly.registries.CLASSIFICATION_LOSSES</code> · LossComponent entries · External registration supported.</p>
+      <p>Configuration: <code>TrainingConfig.losses.classification</code>.</p>
+        <p>Entries must be LossComponent instances wrapping an nn.Module loss that returns a scalar tensor. This loss role is supported only by Composite models, so runtime_inputs must explicitly declare the forward parameter names and semantic roles accepted by the component.</p>
+        <table>
+          <thead><tr><th>Name</th><th>Aliases</th><th>Implementation</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><code>cross_entropy</code></td>
+              <td><code>categorical_cross_entropy</code>, <code>ce</code></td>
+              <td><a class="autorefs autorefs-internal" title="CrossEntropyClassificationLoss
+
+    class" href="losses/#benchrep.architecture.losses.classification.CrossEntropyClassificationLoss"><code>benchrep.architecture.losses.CrossEntropyClassificationLoss</code></a> · <a href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/architecture/losses/classification.py#L11">Source</a></td>
+            </tr>
+          </tbody>
+        </table>
+<h2 id="catalogue-regression_loss">        Regression loss
+<a href="#catalogue-regression_loss" class="headerlink" title="Permanent link">&para;</a></h2>      <p><code>benchrep.assembly.registries.REGRESSION_LOSSES</code> · LossComponent entries · External registration supported.</p>
+      <p>Configuration: <code>TrainingConfig.losses.regression</code>.</p>
+        <p>Entries must be LossComponent instances wrapping an nn.Module loss that returns a scalar tensor. This loss role is supported only by Composite models, so runtime_inputs must explicitly declare the forward parameter names and semantic roles accepted by the component.</p>
+        <table>
+          <thead><tr><th>Name</th><th>Aliases</th><th>Implementation</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><code>mse</code></td>
+              <td><code>l2</code>, <code>mean_squared_error</code></td>
+              <td><a class="autorefs autorefs-internal" title="MSERegressionLoss
+
+    class" href="losses/#benchrep.architecture.losses.regression.MSERegressionLoss"><code>benchrep.architecture.losses.MSERegressionLoss</code></a> · <a href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/architecture/losses/regression.py#L11">Source</a></td>
+            </tr>
+          </tbody>
+        </table>
+<h2 id="catalogue-custom_objective_loss">        Custom objective loss
+<a href="#catalogue-custom_objective_loss" class="headerlink" title="Permanent link">&para;</a></h2>      <p><code>benchrep.assembly.registries.CUSTOM_OBJECTIVE_LOSSES</code> · LossComponent entries · External registration supported.</p>
+      <p>Configuration: <code>TrainingConfig.losses.custom_objective</code>.</p>
+        <p>Entries must be LossComponent instances wrapping a BaseCustomObjectiveLoss subclass. runtime_inputs must be omitted because BenchRep always supplies the complete <code>batch</code> and <code>model_output</code> mappings automatically under canonical and Composite models. The component's forward() method must accept both as keyword arguments and return a scalar tensor.</p>
+        <p>No built-in entries. Register an implementation before using this registry in a config.</p>
+<h2 id="catalogue-loss_weight_schedule">        Loss weight schedule
+<a href="#catalogue-loss_weight_schedule" class="headerlink" title="Permanent link">&para;</a></h2>      <p><code>benchrep.assembly.registries.LOSS_WEIGHT_SCHEDULES</code> · Callable entries · External registration supported.</p>
+      <p>Configuration: <code>TrainingConfig.losses.&lt;role&gt;[*].weight_schedule</code>.</p>
+        <p>The registered constructor accepts the configured <code>params</code> as keyword arguments and returns an object satisfying the <code>LossWeightSchedule</code> Protocol; explicit inheritance is not required. Its <code>factor</code> method must accept a position as one positional argument, regardless of parameter name, and return a finite, nonnegative scalar multiplier for the loss's base weight. Position is a nonnegative epoch index or completed optimizer-step count. Results must be deterministic and independent of call history. Optional cycling is applied by BenchRep.</p>
+        <table>
+          <thead><tr><th>Name</th><th>Aliases</th><th>Implementation</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><code>cosine</code></td>
+              <td>—</td>
+              <td><a class="autorefs autorefs-internal" title="CosineSchedule
+
+    class" href="schedules/#benchrep.architecture.losses.weight_schedules.CosineSchedule"><code>benchrep.architecture.losses.weight_schedules.CosineSchedule</code></a> · <a href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/architecture/losses/weight_schedules.py#L100">Source</a></td>
+            </tr>
+            <tr>
+              <td><code>exponential</code></td>
+              <td>—</td>
+              <td><a class="autorefs autorefs-internal" title="ExponentialSchedule
+
+    class" href="schedules/#benchrep.architecture.losses.weight_schedules.ExponentialSchedule"><code>benchrep.architecture.losses.weight_schedules.ExponentialSchedule</code></a> · <a href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/architecture/losses/weight_schedules.py#L182">Source</a></td>
+            </tr>
+            <tr>
+              <td><code>linear</code></td>
+              <td>—</td>
+              <td><a class="autorefs autorefs-internal" title="LinearSchedule
+
+    class" href="schedules/#benchrep.architecture.losses.weight_schedules.LinearSchedule"><code>benchrep.architecture.losses.weight_schedules.LinearSchedule</code></a> · <a href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/architecture/losses/weight_schedules.py#L50">Source</a></td>
+            </tr>
+            <tr>
+              <td><code>piecewise_constant</code></td>
+              <td>—</td>
+              <td><a class="autorefs autorefs-internal" title="PiecewiseConstantSchedule
+
+    class" href="schedules/#benchrep.architecture.losses.weight_schedules.PiecewiseConstantSchedule"><code>benchrep.architecture.losses.weight_schedules.PiecewiseConstantSchedule</code></a> · <a href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/architecture/losses/weight_schedules.py#L228">Source</a></td>
+            </tr>
+            <tr>
+              <td><code>piecewise_linear</code></td>
+              <td>—</td>
+              <td><a class="autorefs autorefs-internal" title="PiecewiseLinearSchedule
+
+    class" href="schedules/#benchrep.architecture.losses.weight_schedules.PiecewiseLinearSchedule"><code>benchrep.architecture.losses.weight_schedules.PiecewiseLinearSchedule</code></a> · <a href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/architecture/losses/weight_schedules.py#L293">Source</a></td>
+            </tr>
+            <tr>
+              <td><code>sigmoid</code></td>
+              <td>—</td>
+              <td><a class="autorefs autorefs-internal" title="SigmoidSchedule
+
+    class" href="schedules/#benchrep.architecture.losses.weight_schedules.SigmoidSchedule"><code>benchrep.architecture.losses.weight_schedules.SigmoidSchedule</code></a> · <a href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/architecture/losses/weight_schedules.py#L111">Source</a></td>
+            </tr>
+          </tbody>
+        </table>
+<h2 id="catalogue-optimizer">        Optimizer
+<a href="#catalogue-optimizer" class="headerlink" title="Permanent link">&para;</a></h2>      <p><code>benchrep.assembly.registries.OPTIMIZERS</code> · Callable entries · External registration supported.</p>
+      <p>Configuration: <code>TrainingConfig.optimizer</code>.</p>
+        <p>The registered callable must accept model parameters as its first argument and the configured <code>params</code> as keyword arguments, and return a <code>torch.optim.Optimizer</code>.</p>
+        <table>
+          <thead><tr><th>Name</th><th>Aliases</th><th>Implementation</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><code>adam</code></td>
+              <td>—</td>
+              <td><code>torch.optim.Adam</code></td>
+            </tr>
+            <tr>
+              <td><code>adamw</code></td>
+              <td>—</td>
+              <td><code>torch.optim.AdamW</code></td>
+            </tr>
+            <tr>
+              <td><code>sgd</code></td>
+              <td>—</td>
+              <td><code>torch.optim.SGD</code></td>
+            </tr>
+          </tbody>
+        </table>
+<h2 id="catalogue-lr_scheduler">        Lr scheduler
+<a href="#catalogue-lr_scheduler" class="headerlink" title="Permanent link">&para;</a></h2>      <p><code>benchrep.assembly.registries.LR_SCHEDULERS</code> · Callable entries · External registration supported.</p>
+      <p>Configuration: <code>TrainingConfig.optimizer.lr_scheduler</code>.</p>
+        <p>The registered class or factory is called as <code>factory(optimizer, **params)</code>, where <code>optimizer</code> is the optimizer BenchRep created for training. It must return a <code>torch.optim.lr_scheduler.LRScheduler</code> or <code>ReduceLROnPlateau</code> instance constructed with that same optimizer. The scheduler stores a reference to it; it does not create or replace the optimizer. Lightning uses the optimizer to update model parameters and calls the scheduler to update that optimizer's learning rate. Lightning also saves and restores scheduler state. <code>interval</code>, <code>frequency</code>, and <code>monitor</code> control scheduler execution and are not passed to the constructor. If the returned scheduler is a <code>ReduceLROnPlateau</code> instance, <code>monitor</code> must name the logged metric it should track.</p>
+        <table>
+          <thead><tr><th>Name</th><th>Aliases</th><th>Implementation</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><code>constant</code></td>
+              <td><code>constantlr</code></td>
+              <td><code>torch.optim.lr_scheduler.ConstantLR</code></td>
+            </tr>
+            <tr>
+              <td><code>cosine_annealing</code></td>
+              <td><code>cosineannealinglr</code></td>
+              <td><code>torch.optim.lr_scheduler.CosineAnnealingLR</code></td>
+            </tr>
+            <tr>
+              <td><code>cosine_annealing_warm_restarts</code></td>
+              <td><code>cosineannealingwarmrestarts</code></td>
+              <td><code>torch.optim.lr_scheduler.CosineAnnealingWarmRestarts</code></td>
+            </tr>
+            <tr>
+              <td><code>cyclic</code></td>
+              <td><code>cycliclr</code></td>
+              <td><code>torch.optim.lr_scheduler.CyclicLR</code></td>
+            </tr>
+            <tr>
+              <td><code>exponential</code></td>
+              <td><code>exponentiallr</code></td>
+              <td><code>torch.optim.lr_scheduler.ExponentialLR</code></td>
+            </tr>
+            <tr>
+              <td><code>linear</code></td>
+              <td><code>linearlr</code></td>
+              <td><code>torch.optim.lr_scheduler.LinearLR</code></td>
+            </tr>
+            <tr>
+              <td><code>multi_step</code></td>
+              <td><code>multisteplr</code></td>
+              <td><code>torch.optim.lr_scheduler.MultiStepLR</code></td>
+            </tr>
+            <tr>
+              <td><code>one_cycle</code></td>
+              <td><code>onecyclelr</code></td>
+              <td><code>torch.optim.lr_scheduler.OneCycleLR</code></td>
+            </tr>
+            <tr>
+              <td><code>polynomial</code></td>
+              <td><code>polynomiallr</code></td>
+              <td><code>torch.optim.lr_scheduler.PolynomialLR</code></td>
+            </tr>
+            <tr>
+              <td><code>reduce_on_plateau</code></td>
+              <td><code>reducelronplateau</code></td>
+              <td><code>torch.optim.lr_scheduler.ReduceLROnPlateau</code></td>
+            </tr>
+            <tr>
+              <td><code>step</code></td>
+              <td><code>steplr</code></td>
+              <td><code>torch.optim.lr_scheduler.StepLR</code></td>
+            </tr>
+          </tbody>
+        </table>
+<h2 id="catalogue-logger">        Logger
+<a href="#catalogue-logger" class="headerlink" title="Permanent link">&para;</a></h2>      <p><code>benchrep.assembly.registries.LOGGERS</code> · Callable entries · External registration supported.</p>
+      <p>Configuration: <code>TrainingConfig.logger</code>.</p>
+        <p>The registered class must satisfy Lightning's logger interface.</p>
+        <table>
+          <thead><tr><th>Name</th><th>Aliases</th><th>Implementation</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><code>csv</code></td>
+              <td><code>csvlogger</code></td>
+              <td><code>lightning.pytorch.loggers.CSVLogger</code></td>
+            </tr>
+            <tr>
+              <td><code>mlflow</code></td>
+              <td><code>mlflowlogger</code></td>
+              <td><code>lightning.pytorch.loggers.MLFlowLogger</code></td>
+            </tr>
+            <tr>
+              <td><code>tensorboard</code></td>
+              <td><code>tensorboardlogger</code>, <code>tb</code>, <code>tblogger</code></td>
+              <td><code>lightning.pytorch.loggers.TensorBoardLogger</code></td>
+            </tr>
+            <tr>
+              <td><code>wandb</code></td>
+              <td><code>wandblogger</code></td>
+              <td><code>lightning.pytorch.loggers.WandbLogger</code></td>
+            </tr>
+          </tbody>
+        </table>
+<h2 id="catalogue-callback">        Callback
+<a href="#catalogue-callback" class="headerlink" title="Permanent link">&para;</a></h2>      <p><code>benchrep.assembly.registries.CALLBACKS</code> · Callable entries · External registration supported.</p>
+      <p>Configuration: <code>TrainingConfig.additional_callbacks</code>.</p>
+        <p>The registered class or factory must accept the configured <code>params</code> and return a Lightning <code>Callback</code> instance.</p>
+        <table>
+          <thead><tr><th>Name</th><th>Aliases</th><th>Implementation</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><code>device_stats_monitor</code></td>
+              <td><code>devicestatsmonitor</code></td>
+              <td><code>lightning.pytorch.callbacks.DeviceStatsMonitor</code></td>
+            </tr>
+            <tr>
+              <td><code>gradient_accumulation_scheduler</code></td>
+              <td><code>gradientaccumulationscheduler</code></td>
+              <td><code>lightning.pytorch.callbacks.GradientAccumulationScheduler</code></td>
+            </tr>
+            <tr>
+              <td><code>learning_rate_monitor</code></td>
+              <td><code>learningratemonitor</code>, <code>lr_monitor</code></td>
+              <td><code>lightning.pytorch.callbacks.LearningRateMonitor</code></td>
+            </tr>
+            <tr>
+              <td><code>model_summary</code></td>
+              <td><code>modelsummary</code></td>
+              <td><code>lightning.pytorch.callbacks.ModelSummary</code></td>
+            </tr>
+            <tr>
+              <td><code>rich_model_summary</code></td>
+              <td><code>richmodelsummary</code></td>
+              <td><code>lightning.pytorch.callbacks.RichModelSummary</code></td>
+            </tr>
+            <tr>
+              <td><code>rich_progress_bar</code></td>
+              <td><code>richprogressbar</code></td>
+              <td><code>lightning.pytorch.callbacks.RichProgressBar</code></td>
+            </tr>
+            <tr>
+              <td><code>timer</code></td>
+              <td>—</td>
+              <td><code>lightning.pytorch.callbacks.Timer</code></td>
+            </tr>
+            <tr>
+              <td><code>tqdm_progress_bar</code></td>
+              <td><code>tqdmprogressbar</code></td>
+              <td><code>lightning.pytorch.callbacks.TQDMProgressBar</code></td>
+            </tr>
+            <tr>
+              <td><code>weight_averaging</code></td>
+              <td><code>weightaveraging</code></td>
+              <td><code>lightning.pytorch.callbacks.WeightAveraging</code></td>
+            </tr>
+          </tbody>
+        </table>
+<h2 id="catalogue-reduction">        Reduction
+<a href="#catalogue-reduction" class="headerlink" title="Permanent link">&para;</a></h2>      <p><code>benchrep.assembly.registries.EVAL_REDUCTIONS</code> · Callable entries · Closed registry.</p>
+      <p>Configuration: <code>EvaluationConfig.reductions</code>.</p>
+        <table>
+          <thead><tr><th>Name</th><th>Aliases</th><th>Implementation</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><code>pca</code></td>
+              <td><code>principal_component_analysis</code>, <code>principal_components</code></td>
+              <td><a href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/evaluation/embeddings/reductions.py#L19"><code>benchrep.evaluation.embeddings.reductions.run_pca</code></a></td>
+            </tr>
+            <tr>
+              <td><code>tsne</code></td>
+              <td><code>t_sne</code></td>
+              <td><a href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/evaluation/embeddings/reductions.py#L265"><code>benchrep.evaluation.embeddings.reductions.run_tsne</code></a></td>
+            </tr>
+            <tr>
+              <td><code>umap</code></td>
+              <td>—</td>
+              <td><a href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/evaluation/embeddings/reductions.py#L120"><code>benchrep.evaluation.embeddings.reductions.run_umap</code></a></td>
+            </tr>
+          </tbody>
+        </table>
+<h2 id="catalogue-clustering_method">        Clustering method
+<a href="#catalogue-clustering_method" class="headerlink" title="Permanent link">&para;</a></h2>      <p><code>benchrep.assembly.registries.EVAL_CLUSTERING_METHODS</code> · Callable entries · Closed registry.</p>
+      <p>Configuration: <code>EvaluationConfig.clustering</code>.</p>
+        <table>
+          <thead><tr><th>Name</th><th>Aliases</th><th>Implementation</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><code>hdbscan</code></td>
+              <td>—</td>
+              <td><a href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/evaluation/embeddings/clustering.py#L292"><code>benchrep.evaluation.embeddings.clustering.run_hdbscan</code></a></td>
+            </tr>
+            <tr>
+              <td><code>kmeans</code></td>
+              <td><code>k_means</code></td>
+              <td><a href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/evaluation/embeddings/clustering.py#L20"><code>benchrep.evaluation.embeddings.clustering.run_kmeans</code></a></td>
+            </tr>
+            <tr>
+              <td><code>leiden</code></td>
+              <td>—</td>
+              <td><a href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/evaluation/embeddings/clustering.py#L125"><code>benchrep.evaluation.embeddings.clustering.run_leiden</code></a></td>
+            </tr>
+          </tbody>
+        </table>
+<h2 id="catalogue-internal_clustering_metric">        Internal clustering metric
+<a href="#catalogue-internal_clustering_metric" class="headerlink" title="Permanent link">&para;</a></h2>      <p><code>benchrep.assembly.registries.EVAL_INTERNAL_CLUSTERING_METRICS</code> · EvaluationMetric entries · External registration supported.</p>
+      <p>Configuration: <code>EvaluationConfig.metrics.clustering.internal</code>.</p>
+        <p>The registered value must be an EvaluationMetric whose callable accepts an embedding matrix and cluster labels, followed by the configured parameters. Its return value must satisfy the declared result_kind and vector_axis contract.</p>
+        <table>
+          <thead><tr><th>Name</th><th>Aliases</th><th>Implementation</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><code>calinski_harabasz</code></td>
+              <td><code>calinski_harabasz_score</code>, <code>ch</code>, <code>ch_score</code></td>
+              <td><a class="autorefs autorefs-internal" title="calinski_harabasz_score
+
+    function" href="./#benchrep.evaluation.embeddings.clustering_metrics.calinski_harabasz_score"><code>benchrep.evaluation.embeddings.clustering_metrics.calinski_harabasz_score</code></a> · <a href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/evaluation/embeddings/clustering_metrics.py#L29">Source</a></td>
+            </tr>
+            <tr>
+              <td><code>davies_bouldin</code></td>
+              <td><code>davies_bouldin_score</code>, <code>db</code>, <code>db_score</code></td>
+              <td><code>sklearn.metrics.davies_bouldin_score</code></td>
+            </tr>
+            <tr>
+              <td><code>silhouette</code></td>
+              <td><code>silhouette_score</code></td>
+              <td><code>sklearn.metrics.silhouette_score</code></td>
+            </tr>
+          </tbody>
+        </table>
+<h2 id="catalogue-external_clustering_metric">        External clustering metric
+<a href="#catalogue-external_clustering_metric" class="headerlink" title="Permanent link">&para;</a></h2>      <p><code>benchrep.assembly.registries.EVAL_EXTERNAL_CLUSTERING_METRICS</code> · EvaluationMetric entries · External registration supported.</p>
+      <p>Configuration: <code>EvaluationConfig.metrics.clustering.external</code>.</p>
+        <p>The registered value must be an EvaluationMetric whose callable accepts reference labels and predicted cluster labels, followed by the configured parameters. Its return value must satisfy the declared result_kind and vector_axis contract.</p>
+        <table>
+          <thead><tr><th>Name</th><th>Aliases</th><th>Implementation</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><code>adjusted_mutual_info</code></td>
+              <td><code>adjusted_mutual_info_score</code>, <code>adjusted_mutual_information</code>, <code>adjusted_mutual_information_score</code>, <code>adj_mutual_info</code>, <code>adj_mutual_info_score</code>, <code>ami</code>, <code>ami_score</code></td>
+              <td><code>sklearn.metrics.adjusted_mutual_info_score</code></td>
+            </tr>
+            <tr>
+              <td><code>adjusted_rand_index</code></td>
+              <td><code>adjusted_rand_score</code>, <code>adjusted_rand</code>, <code>adj_rand_index</code>, <code>adj_rand_score</code>, <code>ari</code>, <code>ari_score</code></td>
+              <td><code>sklearn.metrics.adjusted_rand_score</code></td>
+            </tr>
+            <tr>
+              <td><code>homogeneity</code></td>
+              <td><code>homogeneity_score</code></td>
+              <td><code>sklearn.metrics.homogeneity_score</code></td>
+            </tr>
+          </tbody>
+        </table>
+<h2 id="catalogue-embedding_metric">        Embedding metric
+<a href="#catalogue-embedding_metric" class="headerlink" title="Permanent link">&para;</a></h2>      <p><code>benchrep.assembly.registries.EVAL_EMBEDDING_METRICS</code> · EvaluationMetric entries · External registration supported.</p>
+      <p>Configuration: <code>EvaluationConfig.metrics.embedding</code>.</p>
+        <p>The registered value must be an EvaluationMetric whose callable accepts an embedding matrix followed by the configured parameters. Its return value must satisfy the declared result_kind and vector_axis contract.</p>
+        <table>
+          <thead><tr><th>Name</th><th>Aliases</th><th>Implementation</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><code>maximum</code></td>
+              <td><code>dimensionwise_maximum</code>, <code>max</code></td>
+              <td><a href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/evaluation/embeddings/embedding_metrics.py#L232"><code>benchrep.evaluation.embeddings.embedding_metrics.dimensionwise_maximum</code></a></td>
+            </tr>
+            <tr>
+              <td><code>mean</code></td>
+              <td><code>dimensionwise_mean</code></td>
+              <td><a href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/evaluation/embeddings/embedding_metrics.py#L165"><code>benchrep.evaluation.embeddings.embedding_metrics.dimensionwise_mean</code></a></td>
+            </tr>
+            <tr>
+              <td><code>median</code></td>
+              <td><code>dimensionwise_median</code></td>
+              <td><a href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/evaluation/embeddings/embedding_metrics.py#L176"><code>benchrep.evaluation.embeddings.embedding_metrics.dimensionwise_median</code></a></td>
+            </tr>
+            <tr>
+              <td><code>minimum</code></td>
+              <td><code>dimensionwise_minimum</code>, <code>min</code></td>
+              <td><a href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/evaluation/embeddings/embedding_metrics.py#L221"><code>benchrep.evaluation.embeddings.embedding_metrics.dimensionwise_minimum</code></a></td>
+            </tr>
+            <tr>
+              <td><code>quantiles</code></td>
+              <td><code>dimensionwise_quantiles</code>, <code>quantile</code></td>
+              <td><a href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/evaluation/embeddings/embedding_metrics.py#L243"><code>benchrep.evaluation.embeddings.embedding_metrics.dimensionwise_quantiles</code></a></td>
+            </tr>
+            <tr>
+              <td><code>standard_deviation</code></td>
+              <td><code>dimensionwise_standard_deviation</code>, <code>std</code></td>
+              <td><a href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/evaluation/embeddings/embedding_metrics.py#L187"><code>benchrep.evaluation.embeddings.embedding_metrics.dimensionwise_standard_deviation</code></a></td>
+            </tr>
+          </tbody>
+        </table>
+<h2 id="catalogue-predictability_probe">        Predictability probe
+<a href="#catalogue-predictability_probe" class="headerlink" title="Permanent link">&para;</a></h2>      <p><code>benchrep.assembly.registries.EVAL_PREDICTABILITY_PROBES</code> · Callable entries · Closed registry.</p>
+      <p>Configuration: <code>EvaluationConfig.metrics.predictability.targets[*]</code>.</p>
+        <table>
+          <thead><tr><th>Name</th><th>Aliases</th><th>Implementation</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><code>dummy</code></td>
+              <td><code>baseline</code></td>
+              <td><a href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/evaluation/embeddings/predictability_probes.py#L26"><code>benchrep.evaluation.embeddings.predictability_probes.build_dummy_predictability_probe</code></a></td>
+            </tr>
+            <tr>
+              <td><code>knn</code></td>
+              <td><code>k_nearest_neighbors</code></td>
+              <td><a href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/evaluation/embeddings/predictability_probes.py#L130"><code>benchrep.evaluation.embeddings.predictability_probes.build_knn_predictability_probe</code></a></td>
+            </tr>
+            <tr>
+              <td><code>linear</code></td>
+              <td><code>linear_probe</code></td>
+              <td><a href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/evaluation/embeddings/predictability_probes.py#L71"><code>benchrep.evaluation.embeddings.predictability_probes.build_linear_predictability_probe</code></a></td>
+            </tr>
+            <tr>
+              <td><code>random_forest</code></td>
+              <td><code>rf</code>, <code>forest</code></td>
+              <td><a href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/evaluation/embeddings/predictability_probes.py#L179"><code>benchrep.evaluation.embeddings.predictability_probes.build_random_forest_predictability_probe</code></a></td>
+            </tr>
+            <tr>
+              <td><code>svm_rbf</code></td>
+              <td><code>support_vector_machine_rbf</code>, <code>svm_radial_basis_function</code>, <code>support_vector_machine_radial_basis_function</code>, <code>rbf_svm</code></td>
+              <td><a href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/evaluation/embeddings/predictability_probes.py#L260"><code>benchrep.evaluation.embeddings.predictability_probes.build_svm_rbf_predictability_probe</code></a></td>
+            </tr>
+            <tr>
+              <td><code>xgboost</code></td>
+              <td><code>xgb</code></td>
+              <td><a href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/evaluation/embeddings/predictability_probes.py#L218"><code>benchrep.evaluation.embeddings.predictability_probes.build_xgboost_predictability_probe</code></a></td>
+            </tr>
+          </tbody>
+        </table>
+<h2 id="catalogue-reconstruction_metric">        Reconstruction metric
+<a href="#catalogue-reconstruction_metric" class="headerlink" title="Permanent link">&para;</a></h2>      <p><code>benchrep.assembly.registries.EVAL_RECONSTRUCTION_METRICS</code> · EvaluationMetric entries · External registration supported.</p>
+      <p>Configuration: <code>EvaluationConfig.metrics.reconstruction</code>.</p>
+        <p>The registered value must be an EvaluationMetric whose callable accepts input and reconstruction arrays, followed by the configured parameters. Its return value must satisfy the declared result_kind and vector_axis contract.</p>
+        <table>
+          <thead><tr><th>Name</th><th>Aliases</th><th>Implementation</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><code>mae</code></td>
+              <td><code>mean_absolute_error</code>, <code>mean_abs_error</code></td>
+              <td><a href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/evaluation/reconstructions/reconstruction_metrics.py#L25"><code>benchrep.evaluation.reconstructions.reconstruction_metrics.mean_absolute_error</code></a></td>
+            </tr>
+            <tr>
+              <td><code>max_absolute_error</code></td>
+              <td><code>max_abs_error</code></td>
+              <td><a href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/evaluation/reconstructions/reconstruction_metrics.py#L45"><code>benchrep.evaluation.reconstructions.reconstruction_metrics.max_absolute_error</code></a></td>
+            </tr>
+            <tr>
+              <td><code>mse</code></td>
+              <td><code>mean_squared_error</code>, <code>mean_sq_error</code></td>
+              <td><a href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/evaluation/reconstructions/reconstruction_metrics.py#L33"><code>benchrep.evaluation.reconstructions.reconstruction_metrics.mean_squared_error</code></a></td>
+            </tr>
+            <tr>
+              <td><code>rmse</code></td>
+              <td><code>root_mean_squared_error</code>, <code>root_mean_sq_error</code></td>
+              <td><a href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/evaluation/reconstructions/reconstruction_metrics.py#L41"><code>benchrep.evaluation.reconstructions.reconstruction_metrics.root_mean_squared_error</code></a></td>
+            </tr>
+          </tbody>
+        </table>
+    </div>
+
+</div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../interfaces/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Extension interfaces">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                Extension interfaces
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="./models/" class="md-footer__link md-footer__link--next" aria-label="Next: Models">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                Models
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://zensical.org/" target="_blank" rel="noopener">
+      Zensical
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog" role="status" aria-atomic="true">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      
+      
+        
+        
+      <script id="__config" type="application/json">{"annotate":null,"base":"../..","features":["navigation.tabs","navigation.indexes","navigation.footer","content.code.copy","content.action.view"],"redirect":null,"search":"../../assets/javascripts/workers/search.719e0d91.min.js","tags":null,"translations":{"clipboard.copied":"Copied to clipboard","clipboard.copy":"Copy to clipboard","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 more on this page","search.result.more.other":"# more on this page","search.result.none":"No matching documents","search.result.one":"1 matching document","search.result.other":"# matching documents","search.result.placeholder":"Type to start searching","search.result.term.missing":"Missing","select.version":"Select version"},"version":{"provider":"mike"}}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.ef37db6d.min.js"></script>
+      
+      
+        <script src="../../javascripts/reference-navigation.js"></script>
+      
+    
+  </body>
+</html>

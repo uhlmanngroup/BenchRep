@@ -1,0 +1,6383 @@
+
+
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Representation learning and benchmarking">
+      
+      
+      
+        <link rel="canonical" href="https://uhlmanngroup.github.io/BenchRep/dev/reference/results/">
+      
+      
+      
+      
+        <link rel="prev" href="../wizards/">
+      
+      
+        <link rel="next" href="../registries/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="zensical-0.1.5">
+    
+    
+      
+        <title>Results and statuses - BenchRep</title>
+      
+    
+    
+      
+        
+      
+      <link rel="stylesheet" href="../../assets/stylesheets/classic/main.0006804e.min.css">
+      
+        
+          
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/classic/palette.813d4b3f.min.css">
+      
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Instrument+Sans:300,300i,400,400i,500,500i,700,700i%7CRoboto+Mono:400,400i,700,700i&amp;display=fallback">
+        <style>:root{--md-text-font:"Instrument Sans";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../stylesheets/extra.css">
+    
+      <link rel="stylesheet" href="../../stylesheets/reference.css">
+    
+      <link rel="stylesheet" href="../../stylesheets/appearance.css">
+    
+      <link rel="stylesheet" href="../../stylesheets/home.css">
+    
+      <link rel="stylesheet" href="../../stylesheets/schemas.css">
+    
+      <link rel="stylesheet" href="../../stylesheets/reference-navigation.css">
+    
+      <link rel="stylesheet" href="../../stylesheets/codebase-map.css">
+    
+    <script>__md_scope=new URL("../..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce(((e,t)=>(e<<5)-e+t.charCodeAt(0)),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="deep-purple" data-md-color-accent="purple">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer" aria-hidden="true"></label>
+    <div data-md-component="skip">
+      <a href="#__skip" class="md-skip">
+        Skip to content
+      </a>
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+      <div data-md-color-scheme="default" data-md-component="outdated" hidden>
+        
+      </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="BenchRep" class="md-header__button md-logo" aria-label="BenchRep" data-md-component="logo">
+      
+  <img src="../../assets/logo.svg" alt="BenchRep">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+      <span class="md-visually-hidden">Navigation</span>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            BenchRep
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Results and statuses
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="None" data-md-color-scheme="default" data-md-color-primary="deep-purple" data-md-color-accent="purple"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="None" data-md-color-scheme="slate" data-md-color-primary="deep-purple" data-md-color-accent="purple"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+          <span class="md-visually-hidden">Search</span>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog" aria-label="Search">
+  <button type="button" class="md-search__button">
+    Search
+  </button>
+</div>
+      
+    
+    <div class="md-header__source">
+      
+        <a href="https://github.com/uhlmanngroup/BenchRep" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    uhlmanngroup/BenchRep
+  </div>
+</a>
+      
+    </div>
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../.." class="md-tabs__link">
+        
+  
+  Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+      
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../guides/" class="md-tabs__link">
+          
+  
+  Tutorials
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+      
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../concepts/" class="md-tabs__link">
+          
+  
+  Concepts & design
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+      
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../" class="md-tabs__link">
+          
+  
+  Reference
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="BenchRep" class="md-nav__button md-logo" aria-label="BenchRep" data-md-component="logo">
+      
+  <img src="../../assets/logo.svg" alt="BenchRep">
+
+    </a>
+    BenchRep
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/uhlmanngroup/BenchRep" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    uhlmanngroup/BenchRep
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Home
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../guides/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Tutorials
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_2" id="__nav_2_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_2">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Tutorials
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_2" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../guides/getting-started/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Getting started
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_2_2" id="__nav_2_2_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_2_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_2_2">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Getting started
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/installation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Installation
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../known-issues/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Known issues
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/first-workflow-chain/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Run your first workflow chain
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/configure-workflows/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Configure workflows
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/register-components/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Register external components
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/multitask-composite/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Build a composite model
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/learn-from-multiple-views/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Learn from multiple views
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/schedule-and-monitor-training/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Schedule and monitor training
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/bring-your-own-model-or-datamodule/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Bring your own model or datamodule
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/standalone-evaluation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Evaluate external outputs
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/optuna/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Tune with Optuna
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/trace-an-evaluation-result/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Trace an evaluation result
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../concepts/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Concepts & design
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_3" id="__nav_3_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_3">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Concepts & design
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_2" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../concepts/workflows/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Workflows & configuration
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_3_2" id="__nav_3_2_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_2_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_3_2">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Workflows & configuration
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../concepts/workflows/workflows/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Workflows and model families
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../concepts/workflows/configuration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Configuration semantics
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../concepts/workflows/overrides/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Overrides
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../concepts/workflows/wizards/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Configuration wizards
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../concepts/workflows/workflow-anatomy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Workflow implementation
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../concepts/workflows/wizard-architecture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Wizard implementation
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_3" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../concepts/data/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Data
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_3_3" id="__nav_3_3_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_3_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_3_3">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Data
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../concepts/data/datasets/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Datasets and sample structure
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../concepts/data/transforms/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Transform pipelines
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../concepts/data/datamodules/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Splits and dataloaders
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_4" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../concepts/models/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Models & objectives
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_3_4" id="__nav_3_4_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_4_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_3_4">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Models & objectives
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../concepts/models/canonical/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Canonical families
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../concepts/models/composite/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Composite family
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../concepts/models/yoyo/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  YOYO family
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../concepts/models/component-contracts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Architecture component contracts
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../concepts/models/losses/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Losses and objectives
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../concepts/models/loss-weight-schedules/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Loss-weight schedules
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_5" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../concepts/training/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Training
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_3_5" id="__nav_3_5_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_5_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_3_5">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Training
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../concepts/training/optimization/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Training and optimization
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../concepts/training/callbacks/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Callbacks and checkpoints
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../concepts/training/inspection/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Monitoring and inspection
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_6" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../concepts/prediction/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Prediction
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_3_6" id="__nav_3_6_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_6_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_3_6">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Prediction
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../concepts/prediction/loading-models/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Loading models for prediction
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../concepts/prediction/exports/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Selecting prediction exports
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_7" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../concepts/evaluation/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Evaluation
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_3_7" id="__nav_3_7_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_7_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_3_7">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Evaluation
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../concepts/evaluation/inputs/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Inputs and evaluation pipelines
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../concepts/evaluation/reductions-clustering/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Reductions and clustering
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../concepts/evaluation/metrics/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Metrics and their contracts
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../concepts/evaluation/predictability/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Predictability probes
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../concepts/evaluation/reconstructions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Reconstruction evaluation
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../concepts/evaluation/figures/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Figures and visualization
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_8" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../concepts/results/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Results & provenance
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_3_8" id="__nav_3_8_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_8_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_3_8">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Results & provenance
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../concepts/results/runs/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Run directories and result objects
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../concepts/results/artifacts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Artifact formats
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../concepts/results/provenance/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Manifests and provenance
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../concepts/results/reproducibility/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Reproducibility
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../concepts/results/statuses/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Statuses and failures
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_9" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../concepts/extensibility/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Extensibility
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_3_9" id="__nav_3_9_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_9_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_3_9">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Extensibility
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../concepts/extensibility/discovery/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Registries and discovery
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../concepts/extensibility/registration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Registering components
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../concepts/extensibility/runtime-implementations/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  External models and datamodules
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../concepts/codebase-map/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Codebase map
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" checked>
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Reference
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_4" id="__nav_4_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="true">
+            <label class="md-nav__title" for="__nav_4">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Reference
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../workflows/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Workflow entrypoints
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../configuration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Overrides and config helpers
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_4" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../schemas/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Configuration schemas
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_4_4" id="__nav_4_4_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_4_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_4_4">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Configuration schemas
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../schemas/training/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Training
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../schemas/prediction/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Prediction
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../schemas/evaluation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Evaluation
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../schemas/shared/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Shared and composite schemas
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../wizards/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Configuration wizards
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      
+        <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Results and statuses
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="././" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Results and statuses
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#workflow-results" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Workflow results
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Workflow results">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#benchrep.workflows.train.TrainingWorkflowResult" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        TrainingWorkflowResult
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#benchrep.workflows.predict.PredictionWorkflowResult" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        PredictionWorkflowResult
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#benchrep.workflows.evaluate.EvaluationWorkflowResult" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        EvaluationWorkflowResult
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="EvaluationWorkflowResult">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#benchrep.workflows.evaluate.EvaluationWorkflowResult.get_metric" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        get_metric
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#run-identity-and-directories" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Run identity and directories
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Run identity and directories">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#benchrep.runtime.run_context.RunContext" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        RunContext
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#prediction-export-results" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Prediction export results
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Prediction export results">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#benchrep.records.prediction_exports.PredictionExportResult" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        PredictionExportResult
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="PredictionExportResult">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#benchrep.records.prediction_exports.PredictionExportResult.outcomes" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        outcomes
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#benchrep.records.prediction_exports.PredictionAnnDataExportResult" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        PredictionAnnDataExportResult
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#benchrep.records.prediction_exports.PredictionReconstructionsExportResult" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        PredictionReconstructionsExportResult
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#benchrep.records.prediction_exports.PredictionReconstructionPairExportResult" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        PredictionReconstructionPairExportResult
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#benchrep.records.prediction_exports.PredictionReconstructionBundlePaths" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        PredictionReconstructionBundlePaths
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#evaluation-export-paths" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Evaluation export paths
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Evaluation export paths">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#benchrep.records.evaluation_exports.EvaluationExportPaths" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        EvaluationExportPaths
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#status-reports" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Status reports
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Status reports">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#training" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Training
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Training">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#benchrep.runtime.status.training.TrainingStatusReport" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        TrainingStatusReport
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#prediction" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Prediction
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Prediction">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#benchrep.runtime.status.prediction.PredictionStatusReport" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        PredictionStatusReport
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#benchrep.runtime.status.prediction.PredictionOutcome" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        PredictionOutcome
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#evaluation" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Evaluation
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Evaluation">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#benchrep.runtime.status.evaluation.EvaluationStatusReport" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        EvaluationStatusReport
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#benchrep.runtime.status.evaluation.EvaluationSectionStatus" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        EvaluationSectionStatus
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#benchrep.runtime.status.evaluation.EvaluationOutcome" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        EvaluationOutcome
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../registries/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Registries and discovery
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../interfaces/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Extension interfaces
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_9" >
+        
+          
+          <label class="md-nav__link" for="__nav_4_9" id="__nav_4_9_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Component catalogue
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_9_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_4_9">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Component catalogue
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../components/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Component catalogue
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../components/models/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Models
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../components/architectures/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Encoders, decoders, and heads
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../components/datasets/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Datasets
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../components/losses/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Losses
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../components/schedules/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Loss-weight schedules
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../helpers/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Example and artifact helpers
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  
+                  <div class="md-sidebar__inner">
+                    
+
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#workflow-results" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Workflow results
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Workflow results">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#benchrep.workflows.train.TrainingWorkflowResult" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        TrainingWorkflowResult
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#benchrep.workflows.predict.PredictionWorkflowResult" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        PredictionWorkflowResult
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#benchrep.workflows.evaluate.EvaluationWorkflowResult" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        EvaluationWorkflowResult
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="EvaluationWorkflowResult">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#benchrep.workflows.evaluate.EvaluationWorkflowResult.get_metric" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        get_metric
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#run-identity-and-directories" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Run identity and directories
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Run identity and directories">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#benchrep.runtime.run_context.RunContext" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        RunContext
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#prediction-export-results" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Prediction export results
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Prediction export results">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#benchrep.records.prediction_exports.PredictionExportResult" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        PredictionExportResult
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="PredictionExportResult">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#benchrep.records.prediction_exports.PredictionExportResult.outcomes" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        outcomes
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#benchrep.records.prediction_exports.PredictionAnnDataExportResult" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        PredictionAnnDataExportResult
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#benchrep.records.prediction_exports.PredictionReconstructionsExportResult" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        PredictionReconstructionsExportResult
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#benchrep.records.prediction_exports.PredictionReconstructionPairExportResult" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        PredictionReconstructionPairExportResult
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#benchrep.records.prediction_exports.PredictionReconstructionBundlePaths" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        PredictionReconstructionBundlePaths
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#evaluation-export-paths" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Evaluation export paths
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Evaluation export paths">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#benchrep.records.evaluation_exports.EvaluationExportPaths" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        EvaluationExportPaths
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#status-reports" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Status reports
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Status reports">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#training" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Training
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Training">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#benchrep.runtime.status.training.TrainingStatusReport" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        TrainingStatusReport
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#prediction" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Prediction
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Prediction">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#benchrep.runtime.status.prediction.PredictionStatusReport" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        PredictionStatusReport
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#benchrep.runtime.status.prediction.PredictionOutcome" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        PredictionOutcome
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#evaluation" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Evaluation
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Evaluation">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#benchrep.runtime.status.evaluation.EvaluationStatusReport" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        EvaluationStatusReport
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#benchrep.runtime.status.evaluation.EvaluationSectionStatus" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        EvaluationSectionStatus
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#benchrep.runtime.status.evaluation.EvaluationOutcome" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        EvaluationOutcome
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                <a id="__skip" tabindex="-1"></a>
+                
+                  
+
+  
+  
+    
+      
+    
+    <a href="https://github.com/uhlmanngroup/BenchRep/raw/main/docs/reference/results.md" title="View source of this page" class="md-content__button md-icon">
+      
+      <span aria-hidden="true">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M360.8 1.2c-17-4.9-34.7 5-39.6 22l-128 448c-4.9 17 5 34.7 22 39.6s34.7-5 39.6-22l128-448c4.9-17-5-34.7-22-39.6m64.6 136.1c-12.5 12.5-12.5 32.8 0 45.3l73.4 73.4-73.4 73.4c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0l96-96c12.5-12.5 12.5-32.8 0-45.3l-96-96c-12.5-12.5-32.8-12.5-45.3 0zm-274.7 0c-12.5-12.5-32.8-12.5-45.3 0l-96 96c-12.5 12.5-12.5 32.8 0 45.3l96 96c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L77.3 256l73.3-73.4c12.5-12.5 12.5-32.8 0-45.3z"/></svg>
+      </span>
+      <span class="md-visually-hidden">View source of this page</span>
+    </a>
+  
+
+
+<h1 id="results-and-statuses">Results and statuses<a class="headerlink" href="#results-and-statuses" title="Permanent link">&para;</a></h1>
+<p>Each <a href="../workflows/">workflow entrypoint</a> returns a result containing its resolved config, run context, status report, and manifest path, together with stage-specific objects and outputs. These are returned objects to inspect; you normally do not construct them yourself.</p>
+<div class="admonition warning">
+<p class="admonition-title">Check the status report</p>
+<p>A returned result is not a guarantee that every requested operation succeeded. Inspect <code>status_report</code> for warnings, interruptions, and incomplete exports. Errors raised before a result can be assembled still propagate to the caller.</p>
+</div>
+<h2 id="workflow-results">Workflow results<a class="headerlink" href="#workflow-results" title="Permanent link">&para;</a></h2>
+
+
+<div class="doc doc-object doc-class">
+
+
+
+<h3 id="benchrep.workflows.train.TrainingWorkflowResult" class="doc doc-heading">
+  <code class="br-api-name">TrainingWorkflowResult</code>
+
+    <span class="br-api-badge br-api-badge--dataclass">dataclass</span>
+
+<a href="#benchrep.workflows.train.TrainingWorkflowResult" class="headerlink" title="Permanent link">&para;</a></h3>
+  <div class="br-api-location">
+    <span>Defined in <code>benchrep.workflows.train</code></span>
+      <a class="br-api-source" href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/workflows/train.py#L81">Source</a>
+  </div>
+  <div class="doc-signature highlight"><pre><span></span><code><span class="nf">TrainingWorkflowResult</span><span class="p">(</span>
+    <span class="n">config</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-internal" title="TrainingConfig
+
+    schema (benchrep.assembly.schemas.TrainingConfig)" href="../schemas/training/#benchrep.assembly.schemas.training_config_schema.TrainingConfig">TrainingConfig</a></span><span class="p">,</span>
+    <span class="n">run_spec</span><span class="p">:</span> <span class="n"><span title="benchrep.assembly.resolvers.TrainingRunSpec">TrainingRunSpec</span></span><span class="p">,</span>
+    <span class="n">run_context</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-internal" title="RunContext
+
+    dataclass (benchrep.runtime.run_context.RunContext)" href="./#benchrep.runtime.run_context.RunContext">RunContext</a></span><span class="p">,</span>
+    <span class="n">model</span><span class="p">:</span> <span class="n"><span title="lightning.LightningModule">LightningModule</span></span><span class="p">,</span>
+    <span class="n">datamodule</span><span class="p">:</span> <span class="n"><span title="lightning.LightningDataModule">LightningDataModule</span></span><span class="p">,</span>
+    <span class="n">trainer</span><span class="p">:</span> <span class="n"><span title="lightning.Trainer">Trainer</span></span><span class="p">,</span>
+    <span class="n">checkpoint_callback</span><span class="p">:</span> <span class="n"><span title="lightning.pytorch.callbacks.ModelCheckpoint">ModelCheckpoint</span></span><span class="p">,</span>
+    <span class="n">early_stopping_callback</span><span class="p">:</span> <span class="n"><span title="lightning.pytorch.callbacks.EarlyStopping">EarlyStopping</span></span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">composite_model_spec_graph_path</span><span class="p">:</span> <span class="n"><span title="pathlib.Path">Path</span></span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">torchview_graph_path</span><span class="p">:</span> <span class="n"><span title="pathlib.Path">Path</span></span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">status_report</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-internal" title="TrainingStatusReport
+
+    dataclass (benchrep.runtime.status.TrainingStatusReport)" href="./#benchrep.runtime.status.training.TrainingStatusReport">TrainingStatusReport</a></span><span class="p">,</span>
+    <span class="n">manifest_path</span><span class="p">:</span> <span class="n"><span title="pathlib.Path">Path</span></span><span class="p">,</span>
+<span class="p">)</span>
+</code></pre></div>
+
+
+    <div class="doc doc-contents first">
+    
+
+
+
+        <p>Objects and records returned by a training workflow.</p>
+
+
+<p><span class="doc-section-title">Attributes:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+          <b><code><span title="benchrep.workflows.train.TrainingWorkflowResult.config">config</span></code></b>
+              (<code><a class="autorefs autorefs-internal" title="TrainingConfig
+
+    schema (benchrep.assembly.schemas.TrainingConfig)" href="../schemas/training/#benchrep.assembly.schemas.training_config_schema.TrainingConfig">TrainingConfig</a></code>)
+          –
+          <div class="doc-md-description">
+            <p>Resolved configuration used by this workflow.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+          <b><code><span title="benchrep.workflows.train.TrainingWorkflowResult.run_spec">run_spec</span></code></b>
+              (<code><span title="benchrep.assembly.resolvers.TrainingRunSpec">TrainingRunSpec</span></code>)
+          –
+          <div class="doc-md-description">
+            <p>Resolved execution plan. Primarily useful when inspecting how configuration was translated into runtime instructions.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+          <b><code><span title="benchrep.workflows.train.TrainingWorkflowResult.run_context">run_context</span></code></b>
+              (<code><a class="autorefs autorefs-internal" title="RunContext
+
+    dataclass (benchrep.runtime.run_context.RunContext)" href="./#benchrep.runtime.run_context.RunContext">RunContext</a></code>)
+          –
+          <div class="doc-md-description">
+            <p>Run identity and conventional output locations. A path being present here does not guarantee an artifact was written.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+          <b><code><span title="benchrep.workflows.train.TrainingWorkflowResult.manifest_path">manifest_path</span></code></b>
+              (<code><span title="pathlib.Path">Path</span></code>)
+          –
+          <div class="doc-md-description">
+            <p>Path to this run's manifest, for provenance and downstream workflow inputs.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+          <b><code><span title="benchrep.workflows.train.TrainingWorkflowResult.status_report">status_report</span></code></b>
+              (<code><a class="autorefs autorefs-internal" title="TrainingStatusReport
+
+    dataclass (benchrep.runtime.status.TrainingStatusReport)" href="./#benchrep.runtime.status.training.TrainingStatusReport">TrainingStatusReport</a></code>)
+          –
+          <div class="doc-md-description">
+            <p>Overall status and workflow-specific outcomes or issues.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+          <b><code><span title="benchrep.workflows.train.TrainingWorkflowResult.model">model</span></code></b>
+              (<code><span title="lightning.LightningModule">LightningModule</span></code>)
+          –
+          <div class="doc-md-description">
+            <p>Model instance used by the workflow. A supplied instance is trained in place.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+          <b><code><span title="benchrep.workflows.train.TrainingWorkflowResult.datamodule">datamodule</span></code></b>
+              (<code><span title="lightning.LightningDataModule">LightningDataModule</span></code>)
+          –
+          <div class="doc-md-description">
+            <p>Datamodule instance used by the workflow.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+          <b><code><span title="benchrep.workflows.train.TrainingWorkflowResult.trainer">trainer</span></code></b>
+              (<code><span title="lightning.Trainer">Trainer</span></code>)
+          –
+          <div class="doc-md-description">
+            <p>Lightning trainer used by the workflow.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+          <b><code><span title="benchrep.workflows.train.TrainingWorkflowResult.composite_model_spec_graph_path">composite_model_spec_graph_path</span></code></b>
+              (<code><span title="pathlib.Path">Path</span> | None</code>)
+          –
+          <div class="doc-md-description">
+            <p>Exported composite specification graph, or <code>None</code> if unavailable.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+          <b><code><span title="benchrep.workflows.train.TrainingWorkflowResult.checkpoint_callback">checkpoint_callback</span></code></b>
+              (<code><span title="lightning.pytorch.callbacks.ModelCheckpoint">ModelCheckpoint</span></code>)
+          –
+          <div class="doc-md-description">
+            <p>Checkpoint callback used during training; inspect it for selected checkpoint paths.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+          <b><code><span title="benchrep.workflows.train.TrainingWorkflowResult.early_stopping_callback">early_stopping_callback</span></code></b>
+              (<code><span title="lightning.pytorch.callbacks.EarlyStopping">EarlyStopping</span> | None</code>)
+          –
+          <div class="doc-md-description">
+            <p>Early-stopping callback when configured, otherwise <code>None</code>.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+          <b><code><span title="benchrep.workflows.train.TrainingWorkflowResult.torchview_graph_path">torchview_graph_path</span></code></b>
+              (<code><span title="pathlib.Path">Path</span> | None</code>)
+          –
+          <div class="doc-md-description">
+            <p>Exported model graph, or <code>None</code> if unavailable.</p>
+          </div>
+        </li>
+    </ul>
+
+
+
+
+
+
+
+
+
+    
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+
+
+  </div>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h3 id="benchrep.workflows.predict.PredictionWorkflowResult" class="doc doc-heading">
+  <code class="br-api-name">PredictionWorkflowResult</code>
+
+    <span class="br-api-badge br-api-badge--dataclass">dataclass</span>
+
+<a href="#benchrep.workflows.predict.PredictionWorkflowResult" class="headerlink" title="Permanent link">&para;</a></h3>
+  <div class="br-api-location">
+    <span>Defined in <code>benchrep.workflows.predict</code></span>
+      <a class="br-api-source" href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/workflows/predict.py#L79">Source</a>
+  </div>
+  <div class="doc-signature highlight"><pre><span></span><code><span class="nf">PredictionWorkflowResult</span><span class="p">(</span>
+    <span class="n">config</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-internal" title="PredictionConfig
+
+    schema (benchrep.assembly.schemas.PredictionConfig)" href="../schemas/prediction/#benchrep.assembly.schemas.prediction_config_schema.PredictionConfig">PredictionConfig</a></span><span class="p">,</span>
+    <span class="n">run_spec</span><span class="p">:</span> <span class="n"><span title="benchrep.assembly.resolvers.PredictionRunSpec">PredictionRunSpec</span></span><span class="p">,</span>
+    <span class="n">run_context</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-internal" title="RunContext
+
+    dataclass (benchrep.runtime.RunContext)" href="./#benchrep.runtime.run_context.RunContext">RunContext</a></span><span class="p">,</span>
+    <span class="n">datamodule</span><span class="p">:</span> <span class="n"><span title="lightning.LightningDataModule">LightningDataModule</span></span><span class="p">,</span>
+    <span class="n">model</span><span class="p">:</span> <span class="n"><span title="lightning.LightningModule">LightningModule</span></span><span class="p">,</span>
+    <span class="n">trainer</span><span class="p">:</span> <span class="n"><span title="lightning.Trainer">Trainer</span></span><span class="p">,</span>
+    <span class="n">predictions</span><span class="p">:</span> <span class="n"><span title="list">list</span></span><span class="p">[</span><span class="n"><span title="typing.Any">Any</span></span><span class="p">],</span>
+    <span class="n">export_result</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-internal" title="PredictionExportResult
+
+    dataclass (benchrep.records.prediction_exports.PredictionExportResult)" href="./#benchrep.records.prediction_exports.PredictionExportResult">PredictionExportResult</a></span><span class="p">,</span>
+    <span class="n">composite_model_spec_graph_path</span><span class="p">:</span> <span class="n"><span title="pathlib.Path">Path</span></span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">status_report</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-internal" title="PredictionStatusReport
+
+    dataclass (benchrep.runtime.status.PredictionStatusReport)" href="./#benchrep.runtime.status.prediction.PredictionStatusReport">PredictionStatusReport</a></span><span class="p">,</span>
+    <span class="n">manifest_path</span><span class="p">:</span> <span class="n"><span title="pathlib.Path">Path</span></span><span class="p">,</span>
+<span class="p">)</span>
+</code></pre></div>
+
+
+    <div class="doc doc-contents first">
+    
+
+
+
+        <p>Predictions, exported artifacts, and records returned by prediction.</p>
+
+
+<p><span class="doc-section-title">Attributes:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+          <b><code><span title="benchrep.workflows.predict.PredictionWorkflowResult.config">config</span></code></b>
+              (<code><a class="autorefs autorefs-internal" title="PredictionConfig
+
+    schema (benchrep.assembly.schemas.PredictionConfig)" href="../schemas/prediction/#benchrep.assembly.schemas.prediction_config_schema.PredictionConfig">PredictionConfig</a></code>)
+          –
+          <div class="doc-md-description">
+            <p>Resolved configuration used by this workflow.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+          <b><code><span title="benchrep.workflows.predict.PredictionWorkflowResult.run_spec">run_spec</span></code></b>
+              (<code><span title="benchrep.assembly.resolvers.PredictionRunSpec">PredictionRunSpec</span></code>)
+          –
+          <div class="doc-md-description">
+            <p>Resolved execution plan. Primarily useful when inspecting how configuration was translated into runtime instructions.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+          <b><code><span title="benchrep.workflows.predict.PredictionWorkflowResult.run_context">run_context</span></code></b>
+              (<code><a class="autorefs autorefs-internal" title="RunContext
+
+    dataclass (benchrep.runtime.RunContext)" href="./#benchrep.runtime.run_context.RunContext">RunContext</a></code>)
+          –
+          <div class="doc-md-description">
+            <p>Run identity and conventional output locations. A path being present here does not guarantee an artifact was written.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+          <b><code><span title="benchrep.workflows.predict.PredictionWorkflowResult.manifest_path">manifest_path</span></code></b>
+              (<code><span title="pathlib.Path">Path</span></code>)
+          –
+          <div class="doc-md-description">
+            <p>Path to this run's manifest, for provenance and downstream workflow inputs.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+          <b><code><span title="benchrep.workflows.predict.PredictionWorkflowResult.status_report">status_report</span></code></b>
+              (<code><a class="autorefs autorefs-internal" title="PredictionStatusReport
+
+    dataclass (benchrep.runtime.status.PredictionStatusReport)" href="./#benchrep.runtime.status.prediction.PredictionStatusReport">PredictionStatusReport</a></code>)
+          –
+          <div class="doc-md-description">
+            <p>Overall status and workflow-specific outcomes or issues.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+          <b><code><span title="benchrep.workflows.predict.PredictionWorkflowResult.model">model</span></code></b>
+              (<code><span title="lightning.LightningModule">LightningModule</span></code>)
+          –
+          <div class="doc-md-description">
+            <p>Model instance used by the workflow.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+          <b><code><span title="benchrep.workflows.predict.PredictionWorkflowResult.datamodule">datamodule</span></code></b>
+              (<code><span title="lightning.LightningDataModule">LightningDataModule</span></code>)
+          –
+          <div class="doc-md-description">
+            <p>Datamodule instance used by the workflow.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+          <b><code><span title="benchrep.workflows.predict.PredictionWorkflowResult.trainer">trainer</span></code></b>
+              (<code><span title="lightning.Trainer">Trainer</span></code>)
+          –
+          <div class="doc-md-description">
+            <p>Lightning trainer used by the workflow.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+          <b><code><span title="benchrep.workflows.predict.PredictionWorkflowResult.composite_model_spec_graph_path">composite_model_spec_graph_path</span></code></b>
+              (<code><span title="pathlib.Path">Path</span> | None</code>)
+          –
+          <div class="doc-md-description">
+            <p>Exported composite specification graph, or <code>None</code> if unavailable.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+          <b><code><span title="benchrep.workflows.predict.PredictionWorkflowResult.predictions">predictions</span></code></b>
+              (<code><span title="list">list</span>[<span title="typing.Any">Any</span>]</code>)
+          –
+          <div class="doc-md-description">
+            <p>Per-batch prediction outputs collected by Lightning, before artifact export.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+          <b><code><span title="benchrep.workflows.predict.PredictionWorkflowResult.export_result">export_result</span></code></b>
+              (<code><a class="autorefs autorefs-internal" title="PredictionExportResult
+
+    dataclass (benchrep.records.prediction_exports.PredictionExportResult)" href="./#benchrep.records.prediction_exports.PredictionExportResult">PredictionExportResult</a></code>)
+          –
+          <div class="doc-md-description">
+            <p>Paths and outcomes for AnnData and reconstruction exports.</p>
+          </div>
+        </li>
+    </ul>
+
+
+
+
+
+
+
+
+
+    
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+
+
+  </div>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h3 id="benchrep.workflows.evaluate.EvaluationWorkflowResult" class="doc doc-heading">
+  <code class="br-api-name">EvaluationWorkflowResult</code>
+
+    <span class="br-api-badge br-api-badge--dataclass">dataclass</span>
+
+<a href="#benchrep.workflows.evaluate.EvaluationWorkflowResult" class="headerlink" title="Permanent link">&para;</a></h3>
+  <div class="br-api-location">
+    <span>Defined in <code>benchrep.workflows.evaluate</code></span>
+      <a class="br-api-source" href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/workflows/evaluate.py#L54">Source</a>
+  </div>
+  <div class="doc-signature highlight"><pre><span></span><code><span class="nf">EvaluationWorkflowResult</span><span class="p">(</span>
+    <span class="n">config</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-internal" title="EvaluationConfig
+
+    schema (benchrep.assembly.schemas.EvaluationConfig)" href="../schemas/evaluation/#benchrep.assembly.schemas.evaluation_config_schema.EvaluationConfig">EvaluationConfig</a></span><span class="p">,</span>
+    <span class="n">run_spec</span><span class="p">:</span> <span class="n"><span title="benchrep.assembly.resolvers.evaluation_config_resolver.EvaluationRunSpec">EvaluationRunSpec</span></span><span class="p">,</span>
+    <span class="n">run_context</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-internal" title="RunContext
+
+    dataclass (benchrep.runtime.RunContext)" href="./#benchrep.runtime.run_context.RunContext">RunContext</a></span><span class="p">,</span>
+    <span class="n">adata</span><span class="p">:</span> <span class="n"><span title="anndata.AnnData">AnnData</span></span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">reconstruction_outputs</span><span class="p">:</span> <span class="n"><span title="dict">dict</span></span><span class="p">[</span><span class="n"><span title="str">str</span></span><span class="p">,</span> <span class="n"><span title="typing.Any">Any</span></span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">export_paths</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-internal" title="EvaluationExportPaths
+
+    dataclass (benchrep.records.evaluation_exports.EvaluationExportPaths)" href="./#benchrep.records.evaluation_exports.EvaluationExportPaths">EvaluationExportPaths</a></span><span class="p">,</span>
+    <span class="n">status_report</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-internal" title="EvaluationStatusReport
+
+    dataclass (benchrep.runtime.status.EvaluationStatusReport)" href="./#benchrep.runtime.status.evaluation.EvaluationStatusReport">EvaluationStatusReport</a></span><span class="p">,</span>
+    <span class="n">manifest_path</span><span class="p">:</span> <span class="n"><span title="pathlib.Path">Path</span></span><span class="p">,</span>
+<span class="p">)</span>
+</code></pre></div>
+
+
+    <div class="doc doc-contents first">
+    
+
+
+
+        <p>Evaluated data, exported paths, and records returned by evaluation.</p>
+
+
+<p><span class="doc-section-title">Attributes:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+          <b><code><span title="benchrep.workflows.evaluate.EvaluationWorkflowResult.config">config</span></code></b>
+              (<code><a class="autorefs autorefs-internal" title="EvaluationConfig
+
+    schema (benchrep.assembly.schemas.EvaluationConfig)" href="../schemas/evaluation/#benchrep.assembly.schemas.evaluation_config_schema.EvaluationConfig">EvaluationConfig</a></code>)
+          –
+          <div class="doc-md-description">
+            <p>Resolved configuration used by this workflow.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+          <b><code><span title="benchrep.workflows.evaluate.EvaluationWorkflowResult.run_spec">run_spec</span></code></b>
+              (<code><span title="benchrep.assembly.resolvers.evaluation_config_resolver.EvaluationRunSpec">EvaluationRunSpec</span></code>)
+          –
+          <div class="doc-md-description">
+            <p>Resolved execution plan. Primarily useful when inspecting how configuration was translated into runtime instructions.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+          <b><code><span title="benchrep.workflows.evaluate.EvaluationWorkflowResult.run_context">run_context</span></code></b>
+              (<code><a class="autorefs autorefs-internal" title="RunContext
+
+    dataclass (benchrep.runtime.RunContext)" href="./#benchrep.runtime.run_context.RunContext">RunContext</a></code>)
+          –
+          <div class="doc-md-description">
+            <p>Run identity and conventional output locations. A path being present here does not guarantee an artifact was written.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+          <b><code><span title="benchrep.workflows.evaluate.EvaluationWorkflowResult.manifest_path">manifest_path</span></code></b>
+              (<code><span title="pathlib.Path">Path</span></code>)
+          –
+          <div class="doc-md-description">
+            <p>Path to this run's manifest, for provenance and downstream workflow inputs.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+          <b><code><span title="benchrep.workflows.evaluate.EvaluationWorkflowResult.status_report">status_report</span></code></b>
+              (<code><a class="autorefs autorefs-internal" title="EvaluationStatusReport
+
+    dataclass (benchrep.runtime.status.EvaluationStatusReport)" href="./#benchrep.runtime.status.evaluation.EvaluationStatusReport">EvaluationStatusReport</a></code>)
+          –
+          <div class="doc-md-description">
+            <p>Overall status and workflow-specific outcomes or issues.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+          <b><code><span title="benchrep.workflows.evaluate.EvaluationWorkflowResult.adata">adata</span></code></b>
+              (<code><span title="anndata.AnnData">AnnData</span> | None</code>)
+          –
+          <div class="doc-md-description">
+            <p>Evaluated AnnData object when an AnnData input was loaded, otherwise <code>None</code>. Metrics and analysis outputs are attached to this object.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+          <b><code><span title="benchrep.workflows.evaluate.EvaluationWorkflowResult.reconstruction_outputs">reconstruction_outputs</span></code></b>
+              (<code><span title="dict">dict</span>[<span title="str">str</span>, <span title="typing.Any">Any</span>] | None</code>)
+          –
+          <div class="doc-md-description">
+            <p>In-memory reconstruction evaluation outputs, or <code>None</code> when unavailable.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+          <b><code><span title="benchrep.workflows.evaluate.EvaluationWorkflowResult.export_paths">export_paths</span></code></b>
+              (<code><a class="autorefs autorefs-internal" title="EvaluationExportPaths
+
+    dataclass (benchrep.records.evaluation_exports.EvaluationExportPaths)" href="./#benchrep.records.evaluation_exports.EvaluationExportPaths">EvaluationExportPaths</a></code>)
+          –
+          <div class="doc-md-description">
+            <p>Paths of exported evaluated data, metrics, and figures.</p>
+          </div>
+        </li>
+    </ul>
+
+
+
+
+
+
+
+
+
+    
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="benchrep.workflows.evaluate.EvaluationWorkflowResult.get_metric" class="doc doc-heading">
+  <code class="br-api-name">get_metric</code>
+
+    <span class="br-api-badge br-api-badge--method">method</span>
+
+<a href="#benchrep.workflows.evaluate.EvaluationWorkflowResult.get_metric" class="headerlink" title="Permanent link">&para;</a></h4>
+  <div class="br-api-location">
+    <span>Defined in <code>benchrep.workflows.evaluate</code></span>
+      <a class="br-api-source" href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/workflows/evaluate.py#L86">Source</a>
+  </div>
+<div class="doc-signature highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">get_metric</span><span class="p">(</span><span class="o">*</span><span class="n">path</span><span class="p">:</span> <span class="n"><span title="str">str</span></span> <span class="o">|</span> <span class="n"><span title="int">int</span></span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n"><span title="typing.Any">Any</span></span><span class="p">:</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Read an in-memory metric using the nesting shown in <code>metrics.json</code>.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+            <b><code>*path</code></b>
+              (<code><span title="str">str</span> | <span title="int">int</span></code>, default:
+                  <code>()</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>String mapping keys or integer sequence indices, in traversal order.
+With no arguments, return the complete metrics mapping.</p>
+          </div>
+        </li>
+    </ul>
+
+
+<p><span class="doc-section-title">Returns:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+              <code><span title="typing.Any">Any</span></code>
+          –
+          <div class="doc-md-description">
+            <p>Value at the requested path. No JSON file is read.</p>
+          </div>
+        </li>
+    </ul>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+              <code><span title="KeyError">KeyError</span></code>
+            –
+          <div class="doc-md-description">
+            <p>A mapping key is absent, for example when the metric was not computed.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+              <code><span title="IndexError">IndexError</span></code>
+            –
+          <div class="doc-md-description">
+            <p>A sequence index is out of range.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+              <code><span title="TypeError">TypeError</span></code>
+            –
+          <div class="doc-md-description">
+            <p>A path element cannot index the current value.</p>
+          </div>
+        </li>
+    </ul>
+
+
+<p><span class="doc-section-title">Examples:</span></p>
+    <div class="highlight"><pre><span></span><code><span class="gp">&gt;&gt;&gt; </span><span class="n">ami</span> <span class="o">=</span> <span class="n">evaluation_result</span><span class="o">.</span><span class="n">get_metric</span><span class="p">(</span>
+<span class="gp">... </span>    <span class="s2">"clustering"</span><span class="p">,</span> <span class="s2">"external"</span><span class="p">,</span> <span class="s2">"kmeans"</span><span class="p">,</span> <span class="s2">"metrics"</span><span class="p">,</span>
+<span class="gp">... </span>    <span class="s2">"adjusted_mutual_info"</span><span class="p">,</span> <span class="s2">"value"</span><span class="p">,</span>
+<span class="gp">... </span><span class="p">)</span>
+</code></pre></div>
+
+
+    </div>
+
+</div>
+
+
+
+  </div>
+
+
+    </div>
+
+</div><h2 id="run-identity-and-directories">Run identity and directories<a class="headerlink" href="#run-identity-and-directories" title="Permanent link">&para;</a></h2>
+<p><a class="autorefs autorefs-internal" title="RunContext
+
+    dataclass" href="./#benchrep.runtime.run_context.RunContext"><code>run_context</code></a> centralizes the run name and conventional output paths. Paths describe where outputs belong; use the workflow's export results to determine which artifacts were actually written. The <code>run_spec</code> field exposes the resolved execution plan for inspection, rather than a separate configuration interface.</p>
+
+
+<div class="doc doc-object doc-class">
+
+
+
+<h3 id="benchrep.runtime.run_context.RunContext" class="doc doc-heading">
+  <code class="br-api-name">RunContext</code>
+
+    <span class="br-api-badge br-api-badge--dataclass">dataclass</span>
+
+<a href="#benchrep.runtime.run_context.RunContext" class="headerlink" title="Permanent link">&para;</a></h3>
+  <div class="br-api-location">
+    <span>Defined in <code>benchrep.runtime.run_context</code></span>
+      <a class="br-api-source" href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/runtime/run_context.py#L15">Source</a>
+  </div>
+  <div class="doc-signature highlight"><pre><span></span><code><span class="nf">RunContext</span><span class="p">(</span>
+    <span class="n">stage</span><span class="p">:</span> <span class="n"><span title="benchrep.runtime.run_context.RunStage">RunStage</span></span><span class="p">,</span>
+    <span class="n">run_name</span><span class="p">:</span> <span class="n"><span title="str">str</span></span><span class="p">,</span>
+    <span class="n">output_dir</span><span class="p">:</span> <span class="n"><span title="pathlib.Path">Path</span></span><span class="p">,</span>
+    <span class="n">records_dir</span><span class="p">:</span> <span class="n"><span title="pathlib.Path">Path</span></span><span class="p">,</span>
+    <span class="n">config_dir</span><span class="p">:</span> <span class="n"><span title="pathlib.Path">Path</span></span><span class="p">,</span>
+    <span class="n">log_dir</span><span class="p">:</span> <span class="n"><span title="pathlib.Path">Path</span></span><span class="p">,</span>
+    <span class="n">metadata_dir</span><span class="p">:</span> <span class="n"><span title="pathlib.Path">Path</span></span><span class="p">,</span>
+    <span class="n">training_checkpoint_dir</span><span class="p">:</span> <span class="n"><span title="pathlib.Path">Path</span></span><span class="p">,</span>
+    <span class="n">training_architecture_dir</span><span class="p">:</span> <span class="n"><span title="pathlib.Path">Path</span></span><span class="p">,</span>
+    <span class="n">prediction_architecture_dir</span><span class="p">:</span> <span class="n"><span title="pathlib.Path">Path</span></span><span class="p">,</span>
+    <span class="n">prediction_anndata_dir</span><span class="p">:</span> <span class="n"><span title="pathlib.Path">Path</span></span><span class="p">,</span>
+    <span class="n">prediction_reconstructions_dir</span><span class="p">:</span> <span class="n"><span title="pathlib.Path">Path</span></span><span class="p">,</span>
+    <span class="n">evaluation_artifacts_dir</span><span class="p">:</span> <span class="n"><span title="pathlib.Path">Path</span></span><span class="p">,</span>
+    <span class="n">evaluation_figures_dir</span><span class="p">:</span> <span class="n"><span title="pathlib.Path">Path</span></span><span class="p">,</span>
+    <span class="n">evaluation_metrics_dir</span><span class="p">:</span> <span class="n"><span title="pathlib.Path">Path</span></span><span class="p">,</span>
+    <span class="n">evaluation_anndata_dir</span><span class="p">:</span> <span class="n"><span title="pathlib.Path">Path</span></span><span class="p">,</span>
+    <span class="n">evaluation_reconstructions_dir</span><span class="p">:</span> <span class="n"><span title="pathlib.Path">Path</span></span><span class="p">,</span>
+    <span class="n">evaluation_anndata_figures_dir</span><span class="p">:</span> <span class="n"><span title="pathlib.Path">Path</span></span><span class="p">,</span>
+    <span class="n">evaluation_reconstructions_figures_dir</span><span class="p">:</span> <span class="n"><span title="pathlib.Path">Path</span></span><span class="p">,</span>
+    <span class="n">evaluation_reconstruction_inputs_dir</span><span class="p">:</span> <span class="n"><span title="pathlib.Path">Path</span></span><span class="p">,</span>
+    <span class="n">evaluation_reconstruction_predictions_dir</span><span class="p">:</span> <span class="n"><span title="pathlib.Path">Path</span></span><span class="p">,</span>
+    <span class="n">evaluation_reconstruction_error_maps_dir</span><span class="p">:</span> <span class="n"><span title="pathlib.Path">Path</span></span><span class="p">,</span>
+<span class="p">)</span>
+</code></pre></div>
+
+
+    <div class="doc doc-contents first">
+    
+
+
+
+        <p>Filesystem context for one BenchRep workflow run.</p>
+<p><code>RunContext</code> is the central path registry for a single training,
+prediction, or evaluation run. It stores the resolved run name, the root
+output directory for that run, and the standard subdirectories where other
+parts of the workflow should write configs, logs, manifests, checkpoints,
+prediction exports, evaluation artifacts, figures, metrics, and other
+generated records.</p>
+<p>Instances should be created through <code>RunContext.create()</code> rather than by
+direct construction. The factory method applies BenchRep's output
+convention:</p>
+<div class="highlight"><pre><span></span><code>&lt;output_root&gt;/&lt;stage&gt;/&lt;run_name&gt;/
+</code></pre></div>
+<p>where <code>stage</code> is one of <code>"training"</code>, <code>"prediction"</code>, or <code>"evaluation"</code>.
+The run name is derived from the run name prefix, model name, and timestamp.
+If a run directory with the same name already exists, a short UUID suffix
+is appended to avoid overwriting existing outputs.</p>
+<p>Common record directories are created for every stage:</p>
+<div class="highlight"><pre><span></span><code>records/configs/
+records/logs/
+records/metadata/
+</code></pre></div>
+<p>Stage-specific directories are created only for the stages that currently
+use them. Training creates <code>checkpoints/</code> and <code>architecture/</code>. Prediction
+creates top-level <code>anndata/</code> and <code>reconstructions/</code> directories for
+prediction exports. Evaluation creates a centralized <code>records/metrics/</code>
+directory for machine-readable metric records, an <code>artifacts/</code> tree for
+exported evaluation data products, and a <code>figures/</code> tree for generated
+evaluation plots and visual summaries. Evaluation reconstruction artifacts
+are organized under <code>artifacts/reconstructions/inputs/</code>,
+<code>artifacts/reconstructions/predictions/</code>, and
+<code>artifacts/reconstructions/error_maps/</code>.</p>
+<p>Even when a stage-specific directory is not created, its conventional path
+is still stored on the context object so downstream code has a single source
+of truth for path names.</p>
+<p>The context does not write model weights, configs, logs, anndata,
+reconstructions, metrics, or figures itself. It only owns the directory
+layout and exposes immutable paths for the rest of the pipeline.</p>
+
+
+<p><span class="doc-section-title">Attributes:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+          <b><code><span title="benchrep.runtime.run_context.RunContext.stage">stage</span></code></b>
+              (<code><span title="benchrep.runtime.run_context.RunStage">RunStage</span></code>)
+          –
+          <div class="doc-md-description">
+            <p>Workflow stage for this run: <code>"training"</code>, <code>"prediction"</code>, or
+<code>"evaluation"</code>.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+          <b><code><span title="benchrep.runtime.run_context.RunContext.run_name">run_name</span></code></b>
+              (<code><span title="str">str</span></code>)
+          –
+          <div class="doc-md-description">
+            <p>Final directory name for this run, including timestamp and optional
+collision suffix.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+          <b><code><span title="benchrep.runtime.run_context.RunContext.output_dir">output_dir</span></code></b>
+              (<code><span title="pathlib.Path">Path</span></code>)
+          –
+          <div class="doc-md-description">
+            <p>Root directory for this specific run.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+          <b><code><span title="benchrep.runtime.run_context.RunContext.records_dir">records_dir</span></code></b>
+              (<code><span title="pathlib.Path">Path</span></code>)
+          –
+          <div class="doc-md-description">
+            <p>Parent directory for BenchRep-managed record files.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+          <b><code><span title="benchrep.runtime.run_context.RunContext.config_dir">config_dir</span></code></b>
+              (<code><span title="pathlib.Path">Path</span></code>)
+          –
+          <div class="doc-md-description">
+            <p>Directory for input and resolved configuration files.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+          <b><code><span title="benchrep.runtime.run_context.RunContext.log_dir">log_dir</span></code></b>
+              (<code><span title="pathlib.Path">Path</span></code>)
+          –
+          <div class="doc-md-description">
+            <p>Directory for console captures and local run logs.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+          <b><code><span title="benchrep.runtime.run_context.RunContext.metadata_dir">metadata_dir</span></code></b>
+              (<code><span title="pathlib.Path">Path</span></code>)
+          –
+          <div class="doc-md-description">
+            <p>Directory for manifests, environment records, and workflow metadata.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+          <b><code><span title="benchrep.runtime.run_context.RunContext.training_checkpoint_dir">training_checkpoint_dir</span></code></b>
+              (<code><span title="pathlib.Path">Path</span></code>)
+          –
+          <div class="doc-md-description">
+            <p>Conventional directory for training checkpoints.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+          <b><code><span title="benchrep.runtime.run_context.RunContext.training_architecture_dir">training_architecture_dir</span></code></b>
+              (<code><span title="pathlib.Path">Path</span></code>)
+          –
+          <div class="doc-md-description">
+            <p>Conventional directory for architecture inspection artifacts, such as
+torchview graphs or model summaries.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+          <b><code><span title="benchrep.runtime.run_context.RunContext.prediction_architecture_dir">prediction_architecture_dir</span></code></b>
+              (<code><span title="pathlib.Path">Path</span></code>)
+          –
+          <div class="doc-md-description">
+            <p>Directory containing prediction-time architecture records.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+          <b><code><span title="benchrep.runtime.run_context.RunContext.prediction_anndata_dir">prediction_anndata_dir</span></code></b>
+              (<code><span title="pathlib.Path">Path</span></code>)
+          –
+          <div class="doc-md-description">
+            <p>Conventional directory for prediction AnnData exports.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+          <b><code><span title="benchrep.runtime.run_context.RunContext.prediction_reconstructions_dir">prediction_reconstructions_dir</span></code></b>
+              (<code><span title="pathlib.Path">Path</span></code>)
+          –
+          <div class="doc-md-description">
+            <p>Conventional directory for selected prediction reconstruction exports.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+          <b><code><span title="benchrep.runtime.run_context.RunContext.evaluation_artifacts_dir">evaluation_artifacts_dir</span></code></b>
+              (<code><span title="pathlib.Path">Path</span></code>)
+          –
+          <div class="doc-md-description">
+            <p>Parent directory for exported evaluation data products.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+          <b><code><span title="benchrep.runtime.run_context.RunContext.evaluation_figures_dir">evaluation_figures_dir</span></code></b>
+              (<code><span title="pathlib.Path">Path</span></code>)
+          –
+          <div class="doc-md-description">
+            <p>Parent directory for generated evaluation figures.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+          <b><code><span title="benchrep.runtime.run_context.RunContext.evaluation_metrics_dir">evaluation_metrics_dir</span></code></b>
+              (<code><span title="pathlib.Path">Path</span></code>)
+          –
+          <div class="doc-md-description">
+            <p>Directory for machine-readable evaluation metric records.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+          <b><code><span title="benchrep.runtime.run_context.RunContext.evaluation_anndata_dir">evaluation_anndata_dir</span></code></b>
+              (<code><span title="pathlib.Path">Path</span></code>)
+          –
+          <div class="doc-md-description">
+            <p>Directory for embedding-side evaluation artifacts.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+          <b><code><span title="benchrep.runtime.run_context.RunContext.evaluation_reconstructions_dir">evaluation_reconstructions_dir</span></code></b>
+              (<code><span title="pathlib.Path">Path</span></code>)
+          –
+          <div class="doc-md-description">
+            <p>Directory for reconstruction-side evaluation artifacts.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+          <b><code><span title="benchrep.runtime.run_context.RunContext.evaluation_anndata_figures_dir">evaluation_anndata_figures_dir</span></code></b>
+              (<code><span title="pathlib.Path">Path</span></code>)
+          –
+          <div class="doc-md-description">
+            <p>Directory for embedding-side evaluation figures.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+          <b><code><span title="benchrep.runtime.run_context.RunContext.evaluation_reconstructions_figures_dir">evaluation_reconstructions_figures_dir</span></code></b>
+              (<code><span title="pathlib.Path">Path</span></code>)
+          –
+          <div class="doc-md-description">
+            <p>Directory for reconstruction-side evaluation figures.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+          <b><code><span title="benchrep.runtime.run_context.RunContext.evaluation_reconstruction_inputs_dir">evaluation_reconstruction_inputs_dir</span></code></b>
+              (<code><span title="pathlib.Path">Path</span></code>)
+          –
+          <div class="doc-md-description">
+            <p>Directory for exported reconstruction input examples.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+          <b><code><span title="benchrep.runtime.run_context.RunContext.evaluation_reconstruction_predictions_dir">evaluation_reconstruction_predictions_dir</span></code></b>
+              (<code><span title="pathlib.Path">Path</span></code>)
+          –
+          <div class="doc-md-description">
+            <p>Directory for exported reconstruction prediction examples.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+          <b><code><span title="benchrep.runtime.run_context.RunContext.evaluation_reconstruction_error_maps_dir">evaluation_reconstruction_error_maps_dir</span></code></b>
+              (<code><span title="pathlib.Path">Path</span></code>)
+          –
+          <div class="doc-md-description">
+            <p>Directory for exported reconstruction error maps.</p>
+          </div>
+        </li>
+    </ul>
+
+
+
+
+
+
+
+
+
+    
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+
+
+  </div>
+
+
+    </div>
+
+</div><h2 id="prediction-export-results">Prediction export results<a class="headerlink" href="#prediction-export-results" title="Permanent link">&para;</a></h2>
+<p>Start with <a class="autorefs autorefs-internal" title="PredictionExportResult
+
+    dataclass" href="./#benchrep.records.prediction_exports.PredictionExportResult"><code>prediction_result.export_result</code></a>. The AnnData branch exposes its path and outcome; the reconstruction branch exposes one result per input–reconstruction pair. Disabled, skipped, or unsuccessful exports may have no written file.</p>
+
+
+<div class="doc doc-object doc-class">
+
+
+
+<h3 id="benchrep.records.prediction_exports.PredictionExportResult" class="doc doc-heading">
+  <code class="br-api-name">PredictionExportResult</code>
+
+    <span class="br-api-badge br-api-badge--dataclass">dataclass</span>
+
+<a href="#benchrep.records.prediction_exports.PredictionExportResult" class="headerlink" title="Permanent link">&para;</a></h3>
+  <div class="br-api-location">
+    <span>Defined in <code>benchrep.records.prediction_exports</code></span>
+      <a class="br-api-source" href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/records/prediction_exports.py#L116">Source</a>
+  </div>
+  <div class="doc-signature highlight"><pre><span></span><code><span class="nf">PredictionExportResult</span><span class="p">(</span>
+    <span class="n">anndata</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-internal" title="PredictionAnnDataExportResult
+
+    dataclass (benchrep.records.prediction_exports.PredictionAnnDataExportResult)" href="./#benchrep.records.prediction_exports.PredictionAnnDataExportResult">PredictionAnnDataExportResult</a></span><span class="p">,</span>
+    <span class="n">reconstructions</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-internal" title="PredictionReconstructionsExportResult
+
+    dataclass (benchrep.records.prediction_exports.PredictionReconstructionsExportResult)" href="./#benchrep.records.prediction_exports.PredictionReconstructionsExportResult">PredictionReconstructionsExportResult</a></span><span class="p">,</span>
+<span class="p">)</span>
+</code></pre></div>
+
+
+    <div class="doc doc-contents first">
+    
+
+
+
+        <p>Artifact export results attached to a prediction workflow result.</p>
+
+
+<p><span class="doc-section-title">Attributes:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+          <b><code><span title="benchrep.records.prediction_exports.PredictionExportResult.anndata">anndata</span></code></b>
+              (<code><a class="autorefs autorefs-internal" title="PredictionAnnDataExportResult
+
+    dataclass (benchrep.records.prediction_exports.PredictionAnnDataExportResult)" href="./#benchrep.records.prediction_exports.PredictionAnnDataExportResult">PredictionAnnDataExportResult</a></code>)
+          –
+          <div class="doc-md-description">
+            <p>AnnData export path and outcome.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+          <b><code><span title="benchrep.records.prediction_exports.PredictionExportResult.reconstructions">reconstructions</span></code></b>
+              (<code><a class="autorefs autorefs-internal" title="PredictionReconstructionsExportResult
+
+    dataclass (benchrep.records.prediction_exports.PredictionReconstructionsExportResult)" href="./#benchrep.records.prediction_exports.PredictionReconstructionsExportResult">PredictionReconstructionsExportResult</a></code>)
+          –
+          <div class="doc-md-description">
+            <p>Reconstruction bundle results and aggregate outcome.</p>
+          </div>
+        </li>
+    </ul>
+
+
+
+
+
+
+
+
+
+    
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h4 id="benchrep.records.prediction_exports.PredictionExportResult.outcomes" class="doc doc-heading">
+  <code class="br-api-name">outcomes</code>
+
+    <span class="br-api-badge br-api-badge--property">property</span>
+
+<a href="#benchrep.records.prediction_exports.PredictionExportResult.outcomes" class="headerlink" title="Permanent link">&para;</a></h4>
+  <div class="br-api-location">
+    <span>Defined in <code>benchrep.records.prediction_exports</code></span>
+      <a class="br-api-source" href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/records/prediction_exports.py#L131">Source</a>
+  </div>
+    <div class="doc-signature highlight"><pre><span></span><code><span class="n">outcomes</span><span class="p">:</span> <span class="n"><span title="tuple">tuple</span></span><span class="p">[</span><span class="n"><a class="autorefs autorefs-internal" title="PredictionOutcome
+
+    dataclass (benchrep.runtime.status.PredictionOutcome)" href="./#benchrep.runtime.status.prediction.PredictionOutcome">PredictionOutcome</a></span><span class="p">,</span> <span class="n"><a class="autorefs autorefs-internal" title="PredictionOutcome
+
+    dataclass (benchrep.runtime.status.PredictionOutcome)" href="./#benchrep.runtime.status.prediction.PredictionOutcome">PredictionOutcome</a></span><span class="p">]</span>
+</code></pre></div>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Return the AnnData and reconstruction outcomes, in that order.</p>
+
+    </div>
+
+</div>
+
+
+
+
+
+
+  </div>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h3 id="benchrep.records.prediction_exports.PredictionAnnDataExportResult" class="doc doc-heading">
+  <code class="br-api-name">PredictionAnnDataExportResult</code>
+
+    <span class="br-api-badge br-api-badge--dataclass">dataclass</span>
+
+<a href="#benchrep.records.prediction_exports.PredictionAnnDataExportResult" class="headerlink" title="Permanent link">&para;</a></h3>
+  <div class="br-api-location">
+    <span>Defined in <code>benchrep.records.prediction_exports</code></span>
+      <a class="br-api-source" href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/records/prediction_exports.py#L32">Source</a>
+  </div>
+  <div class="doc-signature highlight"><pre><span></span><code><span class="nf">PredictionAnnDataExportResult</span><span class="p">(</span>
+    <span class="n">path</span><span class="p">:</span> <span class="n"><span title="pathlib.Path">Path</span></span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span> <span class="n">outcome</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-internal" title="PredictionOutcome
+
+    dataclass (benchrep.runtime.status.PredictionOutcome)" href="./#benchrep.runtime.status.prediction.PredictionOutcome">PredictionOutcome</a></span>
+<span class="p">)</span>
+</code></pre></div>
+
+
+    <div class="doc doc-contents first">
+    
+
+
+
+        <p>AnnData artifact location and export outcome.</p>
+
+
+<p><span class="doc-section-title">Attributes:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+          <b><code><span title="benchrep.records.prediction_exports.PredictionAnnDataExportResult.path">path</span></code></b>
+              (<code><span title="pathlib.Path">Path</span> | None</code>)
+          –
+          <div class="doc-md-description">
+            <p>Written AnnData path, or <code>None</code> if no file was exported.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+          <b><code><span title="benchrep.records.prediction_exports.PredictionAnnDataExportResult.outcome">outcome</span></code></b>
+              (<code><a class="autorefs autorefs-internal" title="PredictionOutcome
+
+    dataclass (benchrep.runtime.status.PredictionOutcome)" href="./#benchrep.runtime.status.prediction.PredictionOutcome">PredictionOutcome</a></code>)
+          –
+          <div class="doc-md-description">
+            <p>AnnData export outcome and issues.</p>
+          </div>
+        </li>
+    </ul>
+
+
+
+
+
+
+
+
+
+    
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+
+
+  </div>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h3 id="benchrep.records.prediction_exports.PredictionReconstructionsExportResult" class="doc doc-heading">
+  <code class="br-api-name">PredictionReconstructionsExportResult</code>
+
+    <span class="br-api-badge br-api-badge--dataclass">dataclass</span>
+
+<a href="#benchrep.records.prediction_exports.PredictionReconstructionsExportResult" class="headerlink" title="Permanent link">&para;</a></h3>
+  <div class="br-api-location">
+    <span>Defined in <code>benchrep.records.prediction_exports</code></span>
+      <a class="br-api-source" href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/records/prediction_exports.py#L101">Source</a>
+  </div>
+  <div class="doc-signature highlight"><pre><span></span><code><span class="nf">PredictionReconstructionsExportResult</span><span class="p">(</span>
+    <span class="n">pairs</span><span class="p">:</span> <span class="n"><span title="tuple">tuple</span></span><span class="p">[</span><span class="n"><a class="autorefs autorefs-internal" title="PredictionReconstructionPairExportResult
+
+    dataclass (benchrep.records.prediction_exports.PredictionReconstructionPairExportResult)" href="./#benchrep.records.prediction_exports.PredictionReconstructionPairExportResult">PredictionReconstructionPairExportResult</a></span><span class="p">,</span> <span class="o">...</span><span class="p">],</span>
+    <span class="n">outcome</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-internal" title="PredictionOutcome
+
+    dataclass (benchrep.runtime.status.PredictionOutcome)" href="./#benchrep.runtime.status.prediction.PredictionOutcome">PredictionOutcome</a></span><span class="p">,</span>
+<span class="p">)</span>
+</code></pre></div>
+
+
+    <div class="doc doc-contents first">
+    
+
+
+
+        <p>Per-pair reconstruction exports and their aggregate outcome.</p>
+
+
+<p><span class="doc-section-title">Attributes:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+          <b><code><span title="benchrep.records.prediction_exports.PredictionReconstructionsExportResult.pairs">pairs</span></code></b>
+              (<code><span title="tuple">tuple</span>[<a class="autorefs autorefs-internal" title="PredictionReconstructionPairExportResult
+
+    dataclass (benchrep.records.prediction_exports.PredictionReconstructionPairExportResult)" href="./#benchrep.records.prediction_exports.PredictionReconstructionPairExportResult">PredictionReconstructionPairExportResult</a>, ...]</code>)
+          –
+          <div class="doc-md-description">
+            <p>Results for the requested reconstruction pairs.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+          <b><code><span title="benchrep.records.prediction_exports.PredictionReconstructionsExportResult.outcome">outcome</span></code></b>
+              (<code><a class="autorefs autorefs-internal" title="PredictionOutcome
+
+    dataclass (benchrep.runtime.status.PredictionOutcome)" href="./#benchrep.runtime.status.prediction.PredictionOutcome">PredictionOutcome</a></code>)
+          –
+          <div class="doc-md-description">
+            <p>Aggregate reconstruction export outcome.</p>
+          </div>
+        </li>
+    </ul>
+
+
+
+
+
+
+
+
+
+    
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+
+
+  </div>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h3 id="benchrep.records.prediction_exports.PredictionReconstructionPairExportResult" class="doc doc-heading">
+  <code class="br-api-name">PredictionReconstructionPairExportResult</code>
+
+    <span class="br-api-badge br-api-badge--dataclass">dataclass</span>
+
+<a href="#benchrep.records.prediction_exports.PredictionReconstructionPairExportResult" class="headerlink" title="Permanent link">&para;</a></h3>
+  <div class="br-api-location">
+    <span>Defined in <code>benchrep.records.prediction_exports</code></span>
+      <a class="br-api-source" href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/records/prediction_exports.py#L83">Source</a>
+  </div>
+  <div class="doc-signature highlight"><pre><span></span><code><span class="nf">PredictionReconstructionPairExportResult</span><span class="p">(</span>
+    <span class="n">pair</span><span class="p">:</span> <span class="n"><span title="benchrep.assembly.resolvers.prediction_config_resolver.PredictionReconstructionPairSpec">PredictionReconstructionPairSpec</span></span><span class="p">,</span>
+    <span class="n">paths</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-internal" title="PredictionReconstructionBundlePaths
+
+    dataclass (benchrep.records.prediction_exports.PredictionReconstructionBundlePaths)" href="./#benchrep.records.prediction_exports.PredictionReconstructionBundlePaths">PredictionReconstructionBundlePaths</a></span><span class="p">,</span>
+    <span class="n">outcome</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-internal" title="PredictionOutcome
+
+    dataclass (benchrep.runtime.status.PredictionOutcome)" href="./#benchrep.runtime.status.prediction.PredictionOutcome">PredictionOutcome</a></span><span class="p">,</span>
+<span class="p">)</span>
+</code></pre></div>
+
+
+    <div class="doc doc-contents first">
+    
+
+
+
+        <p>Export result for one declared input–reconstruction pair.</p>
+
+
+<p><span class="doc-section-title">Attributes:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+          <b><code><span title="benchrep.records.prediction_exports.PredictionReconstructionPairExportResult.pair">pair</span></code></b>
+              (<code><span title="benchrep.assembly.resolvers.prediction_config_resolver.PredictionReconstructionPairSpec">PredictionReconstructionPairSpec</span></code>)
+          –
+          <div class="doc-md-description">
+            <p>Resolved specification identifying the input and reconstruction being exported.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+          <b><code><span title="benchrep.records.prediction_exports.PredictionReconstructionPairExportResult.paths">paths</span></code></b>
+              (<code><a class="autorefs autorefs-internal" title="PredictionReconstructionBundlePaths
+
+    dataclass (benchrep.records.prediction_exports.PredictionReconstructionBundlePaths)" href="./#benchrep.records.prediction_exports.PredictionReconstructionBundlePaths">PredictionReconstructionBundlePaths</a></code>)
+          –
+          <div class="doc-md-description">
+            <p>Bundle paths and selection counts.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+          <b><code><span title="benchrep.records.prediction_exports.PredictionReconstructionPairExportResult.outcome">outcome</span></code></b>
+              (<code><a class="autorefs autorefs-internal" title="PredictionOutcome
+
+    dataclass (benchrep.runtime.status.PredictionOutcome)" href="./#benchrep.runtime.status.prediction.PredictionOutcome">PredictionOutcome</a></code>)
+          –
+          <div class="doc-md-description">
+            <p>Export outcome for this pair.</p>
+          </div>
+        </li>
+    </ul>
+
+
+
+
+
+
+
+
+
+    
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+
+
+  </div>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h3 id="benchrep.records.prediction_exports.PredictionReconstructionBundlePaths" class="doc doc-heading">
+  <code class="br-api-name">PredictionReconstructionBundlePaths</code>
+
+    <span class="br-api-badge br-api-badge--dataclass">dataclass</span>
+
+<a href="#benchrep.records.prediction_exports.PredictionReconstructionBundlePaths" class="headerlink" title="Permanent link">&para;</a></h3>
+  <div class="br-api-location">
+    <span>Defined in <code>benchrep.records.prediction_exports</code></span>
+      <a class="br-api-source" href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/records/prediction_exports.py#L47">Source</a>
+  </div>
+  <div class="doc-signature highlight"><pre><span></span><code><span class="nf">PredictionReconstructionBundlePaths</span><span class="p">(</span>
+    <span class="n">bundle_dir</span><span class="p">:</span> <span class="n"><span title="pathlib.Path">Path</span></span><span class="p">,</span>
+    <span class="n">input_path</span><span class="p">:</span> <span class="n"><span title="pathlib.Path">Path</span></span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">reconstruction_path</span><span class="p">:</span> <span class="n"><span title="pathlib.Path">Path</span></span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">obs_path</span><span class="p">:</span> <span class="n"><span title="pathlib.Path">Path</span></span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">metadata_path</span><span class="p">:</span> <span class="n"><span title="pathlib.Path">Path</span></span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">n_examples_exported</span><span class="p">:</span> <span class="n"><span title="int">int</span></span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">n_strata</span><span class="p">:</span> <span class="n"><span title="int">int</span></span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">n_represented_strata</span><span class="p">:</span> <span class="n"><span title="int">int</span></span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">n_omitted_strata</span><span class="p">:</span> <span class="n"><span title="int">int</span></span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+<span class="p">)</span>
+</code></pre></div>
+
+
+    <div class="doc doc-contents first">
+    
+
+
+
+        <p>Locations and sampling counts for a reconstruction bundle.</p>
+
+
+<p><span class="doc-section-title">Attributes:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+          <b><code><span title="benchrep.records.prediction_exports.PredictionReconstructionBundlePaths.bundle_dir">bundle_dir</span></code></b>
+              (<code><span title="pathlib.Path">Path</span></code>)
+          –
+          <div class="doc-md-description">
+            <p>Bundle directory; may be a planned location if export failed.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+          <b><code><span title="benchrep.records.prediction_exports.PredictionReconstructionBundlePaths.input_path">input_path</span></code></b>
+              (<code><span title="pathlib.Path">Path</span> | None</code>)
+          –
+          <div class="doc-md-description">
+            <p>Exported input array path, or <code>None</code>.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+          <b><code><span title="benchrep.records.prediction_exports.PredictionReconstructionBundlePaths.reconstruction_path">reconstruction_path</span></code></b>
+              (<code><span title="pathlib.Path">Path</span> | None</code>)
+          –
+          <div class="doc-md-description">
+            <p>Exported reconstruction array path, or <code>None</code>.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+          <b><code><span title="benchrep.records.prediction_exports.PredictionReconstructionBundlePaths.obs_path">obs_path</span></code></b>
+              (<code><span title="pathlib.Path">Path</span> | None</code>)
+          –
+          <div class="doc-md-description">
+            <p>Observation annotations path, or <code>None</code>.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+          <b><code><span title="benchrep.records.prediction_exports.PredictionReconstructionBundlePaths.metadata_path">metadata_path</span></code></b>
+              (<code><span title="pathlib.Path">Path</span> | None</code>)
+          –
+          <div class="doc-md-description">
+            <p>Bundle metadata path, or <code>None</code>.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+          <b><code><span title="benchrep.records.prediction_exports.PredictionReconstructionBundlePaths.n_examples_exported">n_examples_exported</span></code></b>
+              (<code><span title="int">int</span> | None</code>)
+          –
+          <div class="doc-md-description">
+            <p>Number of exported examples when known.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+          <b><code><span title="benchrep.records.prediction_exports.PredictionReconstructionBundlePaths.n_strata">n_strata</span></code></b>
+              (<code><span title="int">int</span> | None</code>)
+          –
+          <div class="doc-md-description">
+            <p>Number of sampling strata when stratified sampling was used.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+          <b><code><span title="benchrep.records.prediction_exports.PredictionReconstructionBundlePaths.n_represented_strata">n_represented_strata</span></code></b>
+              (<code><span title="int">int</span> | None</code>)
+          –
+          <div class="doc-md-description">
+            <p>Number of strata represented in the exported selection, when known.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+          <b><code><span title="benchrep.records.prediction_exports.PredictionReconstructionBundlePaths.n_omitted_strata">n_omitted_strata</span></code></b>
+              (<code><span title="int">int</span> | None</code>)
+          –
+          <div class="doc-md-description">
+            <p>Number of strata omitted from the exported selection, when known.</p>
+          </div>
+        </li>
+    </ul>
+
+
+
+
+
+
+
+
+
+    
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+
+
+  </div>
+
+
+    </div>
+
+</div><h2 id="evaluation-export-paths">Evaluation export paths<a class="headerlink" href="#evaluation-export-paths" title="Permanent link">&para;</a></h2>
+<p>Use <a class="autorefs autorefs-internal" title="EvaluationExportPaths
+
+    dataclass" href="./#benchrep.records.evaluation_exports.EvaluationExportPaths"><code>evaluation_result.export_paths</code></a> for saved artifacts and <a class="autorefs autorefs-internal" title="get_metric
+
+    method" href="./#benchrep.workflows.evaluate.EvaluationWorkflowResult.get_metric"><code>evaluation_result.get_metric(...)</code></a> for in-memory metrics. The latter follows the same nested keys shown in <code>metrics.json</code>.</p>
+
+
+<div class="doc doc-object doc-class">
+
+
+
+<h3 id="benchrep.records.evaluation_exports.EvaluationExportPaths" class="doc doc-heading">
+  <code class="br-api-name">EvaluationExportPaths</code>
+
+    <span class="br-api-badge br-api-badge--dataclass">dataclass</span>
+
+<a href="#benchrep.records.evaluation_exports.EvaluationExportPaths" class="headerlink" title="Permanent link">&para;</a></h3>
+  <div class="br-api-location">
+    <span>Defined in <code>benchrep.records.evaluation_exports</code></span>
+      <a class="br-api-source" href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/records/evaluation_exports.py#L46">Source</a>
+  </div>
+  <div class="doc-signature highlight"><pre><span></span><code><span class="nf">EvaluationExportPaths</span><span class="p">(</span>
+    <span class="n">evaluated_anndata_path</span><span class="p">:</span> <span class="n"><span title="pathlib.Path">Path</span></span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">metrics_json_path</span><span class="p">:</span> <span class="n"><span title="pathlib.Path">Path</span></span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">reduction_plot_paths</span><span class="p">:</span> <span class="n"><span title="dict">dict</span></span><span class="p">[</span><span class="n"><span title="str">str</span></span><span class="p">,</span> <span class="n"><span title="list">list</span></span><span class="p">[</span><span class="n"><span title="pathlib.Path">Path</span></span><span class="p">]]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">cluster_size_plot_paths</span><span class="p">:</span> <span class="n"><span title="dict">dict</span></span><span class="p">[</span><span class="n"><span title="str">str</span></span><span class="p">,</span> <span class="n"><span title="list">list</span></span><span class="p">[</span><span class="n"><span title="pathlib.Path">Path</span></span><span class="p">]]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">reconstruction_tiff_paths</span><span class="p">:</span> <span class="n"><span title="dict">dict</span></span><span class="p">[</span><span class="n"><span title="str">str</span></span><span class="p">,</span> <span class="n"><span title="typing.Any">Any</span></span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">reconstruction_grid_paths</span><span class="p">:</span> <span class="n"><span title="dict">dict</span></span><span class="p">[</span><span class="n"><span title="str">str</span></span><span class="p">,</span> <span class="n"><span title="list">list</span></span><span class="p">[</span><span class="n"><span title="pathlib.Path">Path</span></span><span class="p">]]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+<span class="p">)</span>
+</code></pre></div>
+
+
+    <div class="doc doc-contents first">
+    
+
+
+
+        <p>Locations of evaluation artifacts and figures.</p>
+
+
+<p><span class="doc-section-title">Attributes:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+          <b><code><span title="benchrep.records.evaluation_exports.EvaluationExportPaths.evaluated_anndata_path">evaluated_anndata_path</span></code></b>
+              (<code><span title="pathlib.Path">Path</span> | None</code>)
+          –
+          <div class="doc-md-description">
+            <p>Written evaluated AnnData file, or <code>None</code>.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+          <b><code><span title="benchrep.records.evaluation_exports.EvaluationExportPaths.metrics_json_path">metrics_json_path</span></code></b>
+              (<code><span title="pathlib.Path">Path</span> | None</code>)
+          –
+          <div class="doc-md-description">
+            <p>Written consolidated metrics JSON, or <code>None</code>.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+          <b><code><span title="benchrep.records.evaluation_exports.EvaluationExportPaths.reduction_plot_paths">reduction_plot_paths</span></code></b>
+              (<code><span title="dict">dict</span>[<span title="str">str</span>, <span title="list">list</span>[<span title="pathlib.Path">Path</span>]] | None</code>)
+          –
+          <div class="doc-md-description">
+            <p>Reduction identifiers mapped to exported figure paths, when available.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+          <b><code><span title="benchrep.records.evaluation_exports.EvaluationExportPaths.cluster_size_plot_paths">cluster_size_plot_paths</span></code></b>
+              (<code><span title="dict">dict</span>[<span title="str">str</span>, <span title="list">list</span>[<span title="pathlib.Path">Path</span>]] | None</code>)
+          –
+          <div class="doc-md-description">
+            <p>Clustering identifiers mapped to exported cluster-size figure paths, when available.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+          <b><code><span title="benchrep.records.evaluation_exports.EvaluationExportPaths.reconstruction_tiff_paths">reconstruction_tiff_paths</span></code></b>
+              (<code><span title="dict">dict</span>[<span title="str">str</span>, <span title="typing.Any">Any</span>] | None</code>)
+          –
+          <div class="doc-md-description">
+            <p>Exported reconstruction TIFF paths, grouped by pair when applicable, or <code>None</code>.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+          <b><code><span title="benchrep.records.evaluation_exports.EvaluationExportPaths.reconstruction_grid_paths">reconstruction_grid_paths</span></code></b>
+              (<code><span title="dict">dict</span>[<span title="str">str</span>, <span title="list">list</span>[<span title="pathlib.Path">Path</span>]] | None</code>)
+          –
+          <div class="doc-md-description">
+            <p>Reconstruction grid identifiers mapped to exported figure paths, or <code>None</code>.</p>
+          </div>
+        </li>
+    </ul>
+
+
+
+
+
+
+
+
+
+    
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+
+
+  </div>
+
+
+    </div>
+
+</div><h2 id="status-reports">Status reports<a class="headerlink" href="#status-reports" title="Permanent link">&para;</a></h2>
+<p>Statuses distinguish the whole run from individual operations. <code>disabled</code> means an operation was not requested; <code>skipped</code> means it was not executed. <code>partially_completed</code> reports a mixture of usable results and incomplete work. The associated issues explain the specific outcome.</p>
+<h3 id="training">Training<a class="headerlink" href="#training" title="Permanent link">&para;</a></h3>
+<p>A handled SIGINT or SIGTERM can produce <code>completed_after_interruption</code>; this does not mean the requested training duration was reached. Recorded errors take precedence and produce <code>failed</code>.</p>
+
+
+<div class="doc doc-object doc-class">
+
+
+
+<h4 id="benchrep.runtime.status.training.TrainingStatusReport" class="doc doc-heading">
+  <code class="br-api-name">TrainingStatusReport</code>
+
+    <span class="br-api-badge br-api-badge--dataclass">dataclass</span>
+
+<a href="#benchrep.runtime.status.training.TrainingStatusReport" class="headerlink" title="Permanent link">&para;</a></h4>
+  <div class="br-api-location">
+    <span>Defined in <code>benchrep.runtime.status.training</code></span>
+      <a class="br-api-source" href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/runtime/status/training.py#L30">Source</a>
+  </div>
+  <div class="doc-signature highlight"><pre><span></span><code><span class="nf">TrainingStatusReport</span><span class="p">(</span>
+    <span class="n">status</span><span class="p">:</span> <span class="n"><span title="benchrep.runtime.status.training.TrainingStatus">TrainingStatus</span></span><span class="p">,</span>
+    <span class="n">issues</span><span class="p">:</span> <span class="n"><span title="tuple">tuple</span></span><span class="p">[</span><span class="n"><span title="str">str</span></span><span class="p">,</span> <span class="o">...</span><span class="p">],</span>
+    <span class="n">interruption_signal</span><span class="p">:</span> <span class="n"><span title="benchrep.runtime.status.training.TrainingInterruptionSignal">TrainingInterruptionSignal</span></span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span>
+<span class="p">)</span>
+</code></pre></div>
+
+
+    <div class="doc doc-contents first">
+    
+
+
+
+        <p>Training completion state, issues, and any handled interruption.</p>
+
+
+<p><span class="doc-section-title">Attributes:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+          <b><code><span title="benchrep.runtime.status.training.TrainingStatusReport.status">status</span></code></b>
+              (<code><span title="benchrep.runtime.status.training.TrainingStatus">TrainingStatus</span></code>)
+          –
+          <div class="doc-md-description">
+            <p><code>completed</code>, <code>completed_with_warnings</code>, <code>completed_after_interruption</code>, or <code>failed</code>. Errors take precedence over interruption, then warnings.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+          <b><code><span title="benchrep.runtime.status.training.TrainingStatusReport.issues">issues</span></code></b>
+              (<code><span title="tuple">tuple</span>[<span title="str">str</span>, ...]</code>)
+          –
+          <div class="doc-md-description">
+            <p>Recorded errors and warnings, including their severity prefixes.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+          <b><code><span title="benchrep.runtime.status.training.TrainingStatusReport.interruption_signal">interruption_signal</span></code></b>
+              (<code><span title="benchrep.runtime.status.training.TrainingInterruptionSignal">TrainingInterruptionSignal</span> | None</code>)
+          –
+          <div class="doc-md-description">
+            <p><code>sigint</code> or <code>sigterm</code> when an interruption was handled, otherwise <code>None</code>.</p>
+          </div>
+        </li>
+    </ul>
+
+
+
+
+
+
+
+
+
+    
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+
+
+  </div>
+
+
+    </div>
+
+</div><h3 id="prediction">Prediction<a class="headerlink" href="#prediction" title="Permanent link">&para;</a></h3>
+<p>Inference and the 2 export branches have separate outcomes. Inference failure makes the overall run fail; disabled exports do not count against completion.</p>
+
+
+<div class="doc doc-object doc-class">
+
+
+
+<h4 id="benchrep.runtime.status.prediction.PredictionStatusReport" class="doc doc-heading">
+  <code class="br-api-name">PredictionStatusReport</code>
+
+    <span class="br-api-badge br-api-badge--dataclass">dataclass</span>
+
+<a href="#benchrep.runtime.status.prediction.PredictionStatusReport" class="headerlink" title="Permanent link">&para;</a></h4>
+  <div class="br-api-location">
+    <span>Defined in <code>benchrep.runtime.status.prediction</code></span>
+      <a class="br-api-source" href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/runtime/status/prediction.py#L50">Source</a>
+  </div>
+  <div class="doc-signature highlight"><pre><span></span><code><span class="nf">PredictionStatusReport</span><span class="p">(</span>
+    <span class="n">inference</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-internal" title="PredictionOutcome
+
+    dataclass (benchrep.runtime.status.prediction.PredictionOutcome)" href="./#benchrep.runtime.status.prediction.PredictionOutcome">PredictionOutcome</a></span><span class="p">,</span>
+    <span class="n">anndata_export</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-internal" title="PredictionOutcome
+
+    dataclass (benchrep.runtime.status.prediction.PredictionOutcome)" href="./#benchrep.runtime.status.prediction.PredictionOutcome">PredictionOutcome</a></span><span class="p">,</span>
+    <span class="n">reconstructions_export</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-internal" title="PredictionOutcome
+
+    dataclass (benchrep.runtime.status.prediction.PredictionOutcome)" href="./#benchrep.runtime.status.prediction.PredictionOutcome">PredictionOutcome</a></span><span class="p">,</span>
+    <span class="n">status</span><span class="p">:</span> <span class="n"><span title="benchrep.runtime.status.prediction.PredictionStatus">PredictionStatus</span></span><span class="p">,</span>
+<span class="p">)</span>
+</code></pre></div>
+
+
+    <div class="doc doc-contents first">
+    
+
+
+
+        <p>Prediction status with separate inference and export outcomes.</p>
+
+
+<p><span class="doc-section-title">Attributes:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+          <b><code><span title="benchrep.runtime.status.prediction.PredictionStatusReport.inference">inference</span></code></b>
+              (<code><a class="autorefs autorefs-internal" title="PredictionOutcome
+
+    dataclass (benchrep.runtime.status.prediction.PredictionOutcome)" href="./#benchrep.runtime.status.prediction.PredictionOutcome">PredictionOutcome</a></code>)
+          –
+          <div class="doc-md-description">
+            <p>Outcome of model inference.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+          <b><code><span title="benchrep.runtime.status.prediction.PredictionStatusReport.anndata_export">anndata_export</span></code></b>
+              (<code><a class="autorefs autorefs-internal" title="PredictionOutcome
+
+    dataclass (benchrep.runtime.status.prediction.PredictionOutcome)" href="./#benchrep.runtime.status.prediction.PredictionOutcome">PredictionOutcome</a></code>)
+          –
+          <div class="doc-md-description">
+            <p>Outcome of AnnData export.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+          <b><code><span title="benchrep.runtime.status.prediction.PredictionStatusReport.reconstructions_export">reconstructions_export</span></code></b>
+              (<code><a class="autorefs autorefs-internal" title="PredictionOutcome
+
+    dataclass (benchrep.runtime.status.prediction.PredictionOutcome)" href="./#benchrep.runtime.status.prediction.PredictionOutcome">PredictionOutcome</a></code>)
+          –
+          <div class="doc-md-description">
+            <p>Aggregate outcome of reconstruction exports.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+          <b><code><span title="benchrep.runtime.status.prediction.PredictionStatusReport.status">status</span></code></b>
+              (<code><span title="benchrep.runtime.status.prediction.PredictionStatus">PredictionStatus</span></code>)
+          –
+          <div class="doc-md-description">
+            <p><code>completed</code>, <code>completed_with_warnings</code>, <code>partially_completed</code>, or <code>failed</code>. Disabled exports are excluded from aggregation.</p>
+          </div>
+        </li>
+    </ul>
+
+
+
+
+
+
+
+
+
+    
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+
+
+  </div>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h4 id="benchrep.runtime.status.prediction.PredictionOutcome" class="doc doc-heading">
+  <code class="br-api-name">PredictionOutcome</code>
+
+    <span class="br-api-badge br-api-badge--dataclass">dataclass</span>
+
+<a href="#benchrep.runtime.status.prediction.PredictionOutcome" class="headerlink" title="Permanent link">&para;</a></h4>
+  <div class="br-api-location">
+    <span>Defined in <code>benchrep.runtime.status.prediction</code></span>
+      <a class="br-api-source" href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/runtime/status/prediction.py#L32">Source</a>
+  </div>
+  <div class="doc-signature highlight"><pre><span></span><code><span class="nf">PredictionOutcome</span><span class="p">(</span>
+    <span class="n">name</span><span class="p">:</span> <span class="n"><span title="str">str</span></span><span class="p">,</span>
+    <span class="n">status</span><span class="p">:</span> <span class="n"><span title="benchrep.runtime.status.prediction.PredictionOutcomeStatus">PredictionOutcomeStatus</span></span><span class="p">,</span>
+    <span class="n">issues</span><span class="p">:</span> <span class="n"><span title="tuple">tuple</span></span><span class="p">[</span><span class="n"><span title="str">str</span></span><span class="p">,</span> <span class="o">...</span><span class="p">]</span> <span class="o">=</span> <span class="p">(),</span>
+<span class="p">)</span>
+</code></pre></div>
+
+
+    <div class="doc doc-contents first">
+    
+
+
+
+        <p>Outcome of inference or a prediction export branch.</p>
+
+
+<p><span class="doc-section-title">Attributes:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+          <b><code><span title="benchrep.runtime.status.prediction.PredictionOutcome.name">name</span></code></b>
+              (<code><span title="str">str</span></code>)
+          –
+          <div class="doc-md-description">
+            <p>Operation identifier.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+          <b><code><span title="benchrep.runtime.status.prediction.PredictionOutcome.status">status</span></code></b>
+              (<code><span title="benchrep.runtime.status.prediction.PredictionOutcomeStatus">PredictionOutcomeStatus</span></code>)
+          –
+          <div class="doc-md-description">
+            <p><code>disabled</code>, <code>completed</code>, <code>completed_with_warnings</code>, <code>partially_completed</code>, <code>skipped</code>, or <code>failed</code>.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+          <b><code><span title="benchrep.runtime.status.prediction.PredictionOutcome.issues">issues</span></code></b>
+              (<code><span title="tuple">tuple</span>[<span title="str">str</span>, ...]</code>)
+          –
+          <div class="doc-md-description">
+            <p>Reasons, warnings, or errors associated with this operation.</p>
+          </div>
+        </li>
+    </ul>
+
+
+
+
+
+
+
+
+
+    
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+
+
+  </div>
+
+
+    </div>
+
+</div><h3 id="evaluation">Evaluation<a class="headerlink" href="#evaluation" title="Permanent link">&para;</a></h3>
+<p>AnnData analyses, reconstruction analyses, and exports each aggregate their own operation outcomes. <code>pending</code> and <code>running</code> are intermediate operation states, not completed reports. A section with no active operations is <code>disabled</code>.</p>
+
+
+<div class="doc doc-object doc-class">
+
+
+
+<h4 id="benchrep.runtime.status.evaluation.EvaluationStatusReport" class="doc doc-heading">
+  <code class="br-api-name">EvaluationStatusReport</code>
+
+    <span class="br-api-badge br-api-badge--dataclass">dataclass</span>
+
+<a href="#benchrep.runtime.status.evaluation.EvaluationStatusReport" class="headerlink" title="Permanent link">&para;</a></h4>
+  <div class="br-api-location">
+    <span>Defined in <code>benchrep.runtime.status.evaluation</code></span>
+      <a class="br-api-source" href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/runtime/status/evaluation.py#L63">Source</a>
+  </div>
+  <div class="doc-signature highlight"><pre><span></span><code><span class="nf">EvaluationStatusReport</span><span class="p">(</span>
+    <span class="n">anndata</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-internal" title="EvaluationSectionStatus
+
+    dataclass (benchrep.runtime.status.evaluation.EvaluationSectionStatus)" href="./#benchrep.runtime.status.evaluation.EvaluationSectionStatus">EvaluationSectionStatus</a></span><span class="p">,</span>
+    <span class="n">reconstructions</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-internal" title="EvaluationSectionStatus
+
+    dataclass (benchrep.runtime.status.evaluation.EvaluationSectionStatus)" href="./#benchrep.runtime.status.evaluation.EvaluationSectionStatus">EvaluationSectionStatus</a></span><span class="p">,</span>
+    <span class="n">exports</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-internal" title="EvaluationSectionStatus
+
+    dataclass (benchrep.runtime.status.evaluation.EvaluationSectionStatus)" href="./#benchrep.runtime.status.evaluation.EvaluationSectionStatus">EvaluationSectionStatus</a></span><span class="p">,</span>
+    <span class="n">status</span><span class="p">:</span> <span class="n"><span title="benchrep.runtime.status.evaluation.EvaluationStatus">EvaluationStatus</span></span><span class="p">,</span>
+    <span class="n">fatal_issue</span><span class="p">:</span> <span class="n"><span title="str">str</span></span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+<span class="p">)</span>
+</code></pre></div>
+
+
+    <div class="doc doc-contents first">
+    
+
+
+
+        <p>Overall evaluation status and its section-level outcomes.</p>
+
+
+<p><span class="doc-section-title">Attributes:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+          <b><code><span title="benchrep.runtime.status.evaluation.EvaluationStatusReport.anndata">anndata</span></code></b>
+              (<code><a class="autorefs autorefs-internal" title="EvaluationSectionStatus
+
+    dataclass (benchrep.runtime.status.evaluation.EvaluationSectionStatus)" href="./#benchrep.runtime.status.evaluation.EvaluationSectionStatus">EvaluationSectionStatus</a></code>)
+          –
+          <div class="doc-md-description">
+            <p>Outcomes of analyses performed on AnnData.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+          <b><code><span title="benchrep.runtime.status.evaluation.EvaluationStatusReport.reconstructions">reconstructions</span></code></b>
+              (<code><a class="autorefs autorefs-internal" title="EvaluationSectionStatus
+
+    dataclass (benchrep.runtime.status.evaluation.EvaluationSectionStatus)" href="./#benchrep.runtime.status.evaluation.EvaluationSectionStatus">EvaluationSectionStatus</a></code>)
+          –
+          <div class="doc-md-description">
+            <p>Outcomes of reconstruction analyses.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+          <b><code><span title="benchrep.runtime.status.evaluation.EvaluationStatusReport.exports">exports</span></code></b>
+              (<code><a class="autorefs autorefs-internal" title="EvaluationSectionStatus
+
+    dataclass (benchrep.runtime.status.evaluation.EvaluationSectionStatus)" href="./#benchrep.runtime.status.evaluation.EvaluationSectionStatus">EvaluationSectionStatus</a></code>)
+          –
+          <div class="doc-md-description">
+            <p>Outcomes of artifact and figure exports.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+          <b><code><span title="benchrep.runtime.status.evaluation.EvaluationStatusReport.status">status</span></code></b>
+              (<code><span title="benchrep.runtime.status.evaluation.EvaluationStatus">EvaluationStatus</span></code>)
+          –
+          <div class="doc-md-description">
+            <p>Overall status. A fatal issue makes the run <code>failed</code>; mixed successful and unsuccessful active sections produce <code>partially_completed</code>.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+          <b><code><span title="benchrep.runtime.status.evaluation.EvaluationStatusReport.fatal_issue">fatal_issue</span></code></b>
+              (<code><span title="str">str</span> | None</code>)
+          –
+          <div class="doc-md-description">
+            <p>Fatal workflow error, otherwise <code>None</code>.</p>
+          </div>
+        </li>
+    </ul>
+
+
+
+
+
+
+
+
+
+    
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+
+
+  </div>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h4 id="benchrep.runtime.status.evaluation.EvaluationSectionStatus" class="doc doc-heading">
+  <code class="br-api-name">EvaluationSectionStatus</code>
+
+    <span class="br-api-badge br-api-badge--dataclass">dataclass</span>
+
+<a href="#benchrep.runtime.status.evaluation.EvaluationSectionStatus" class="headerlink" title="Permanent link">&para;</a></h4>
+  <div class="br-api-location">
+    <span>Defined in <code>benchrep.runtime.status.evaluation</code></span>
+      <a class="br-api-source" href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/runtime/status/evaluation.py#L48">Source</a>
+  </div>
+  <div class="doc-signature highlight"><pre><span></span><code><span class="nf">EvaluationSectionStatus</span><span class="p">(</span>
+    <span class="n">status</span><span class="p">:</span> <span class="n"><span title="benchrep.runtime.status.evaluation.EvaluationStatus">EvaluationStatus</span></span><span class="p">,</span> <span class="n">outcomes</span><span class="p">:</span> <span class="n"><span title="tuple">tuple</span></span><span class="p">[</span><span class="n"><a class="autorefs autorefs-internal" title="EvaluationOutcome
+
+    dataclass (benchrep.runtime.status.evaluation.EvaluationOutcome)" href="./#benchrep.runtime.status.evaluation.EvaluationOutcome">EvaluationOutcome</a></span><span class="p">,</span> <span class="o">...</span><span class="p">]</span>
+<span class="p">)</span>
+</code></pre></div>
+
+
+    <div class="doc doc-contents first">
+    
+
+
+
+        <p>Aggregate status and individual outcomes for one evaluation section.</p>
+
+
+<p><span class="doc-section-title">Attributes:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+          <b><code><span title="benchrep.runtime.status.evaluation.EvaluationSectionStatus.status">status</span></code></b>
+              (<code><span title="benchrep.runtime.status.evaluation.EvaluationStatus">EvaluationStatus</span></code>)
+          –
+          <div class="doc-md-description">
+            <p><code>disabled</code>, <code>completed</code>, <code>completed_with_warnings</code>, <code>partially_completed</code>, or <code>failed</code>.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+          <b><code><span title="benchrep.runtime.status.evaluation.EvaluationSectionStatus.outcomes">outcomes</span></code></b>
+              (<code><span title="tuple">tuple</span>[<a class="autorefs autorefs-internal" title="EvaluationOutcome
+
+    dataclass (benchrep.runtime.status.evaluation.EvaluationOutcome)" href="./#benchrep.runtime.status.evaluation.EvaluationOutcome">EvaluationOutcome</a>, ...]</code>)
+          –
+          <div class="doc-md-description">
+            <p>Individual operation outcomes, including disabled operations.</p>
+          </div>
+        </li>
+    </ul>
+
+
+
+
+
+
+
+
+
+    
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+
+
+  </div>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h4 id="benchrep.runtime.status.evaluation.EvaluationOutcome" class="doc doc-heading">
+  <code class="br-api-name">EvaluationOutcome</code>
+
+    <span class="br-api-badge br-api-badge--dataclass">dataclass</span>
+
+<a href="#benchrep.runtime.status.evaluation.EvaluationOutcome" class="headerlink" title="Permanent link">&para;</a></h4>
+  <div class="br-api-location">
+    <span>Defined in <code>benchrep.runtime.status.evaluation</code></span>
+      <a class="br-api-source" href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/runtime/status/evaluation.py#L27">Source</a>
+  </div>
+  <div class="doc-signature highlight"><pre><span></span><code><span class="nf">EvaluationOutcome</span><span class="p">(</span>
+    <span class="n">name</span><span class="p">:</span> <span class="n"><span title="str">str</span></span><span class="p">,</span>
+    <span class="n">category</span><span class="p">:</span> <span class="n"><span title="str">str</span></span><span class="p">,</span>
+    <span class="n">status</span><span class="p">:</span> <span class="n"><span title="benchrep.runtime.status.evaluation.EvaluationOutcomeStatus">EvaluationOutcomeStatus</span></span><span class="p">,</span>
+    <span class="n">issues</span><span class="p">:</span> <span class="n"><span title="tuple">tuple</span></span><span class="p">[</span><span class="n"><span title="str">str</span></span><span class="p">,</span> <span class="o">...</span><span class="p">]</span> <span class="o">=</span> <span class="p">(),</span>
+<span class="p">)</span>
+</code></pre></div>
+
+
+    <div class="doc doc-contents first">
+    
+
+
+
+        <p>State and issues for an individual evaluation operation.</p>
+
+
+<p><span class="doc-section-title">Attributes:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+          <b><code><span title="benchrep.runtime.status.evaluation.EvaluationOutcome.name">name</span></code></b>
+              (<code><span title="str">str</span></code>)
+          –
+          <div class="doc-md-description">
+            <p>Operation identifier.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+          <b><code><span title="benchrep.runtime.status.evaluation.EvaluationOutcome.category">category</span></code></b>
+              (<code><span title="str">str</span></code>)
+          –
+          <div class="doc-md-description">
+            <p>Category used to group the operation.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+          <b><code><span title="benchrep.runtime.status.evaluation.EvaluationOutcome.status">status</span></code></b>
+              (<code><span title="benchrep.runtime.status.evaluation.EvaluationOutcomeStatus">EvaluationOutcomeStatus</span></code>)
+          –
+          <div class="doc-md-description">
+            <p><code>pending</code>, <code>running</code>, <code>disabled</code>, <code>completed</code>, <code>completed_with_warnings</code>, <code>skipped</code>, or <code>failed</code>. Pending and running states must be finalized before aggregation.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+          <b><code><span title="benchrep.runtime.status.evaluation.EvaluationOutcome.issues">issues</span></code></b>
+              (<code><span title="tuple">tuple</span>[<span title="str">str</span>, ...]</code>)
+          –
+          <div class="doc-md-description">
+            <p>Reasons, warnings, or errors associated with the operation.</p>
+          </div>
+        </li>
+    </ul>
+
+
+
+
+
+
+
+
+
+    
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+
+
+  </div>
+
+
+    </div>
+
+</div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../wizards/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Configuration wizards">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                Configuration wizards
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../registries/" class="md-footer__link md-footer__link--next" aria-label="Next: Registries and discovery">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                Registries and discovery
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://zensical.org/" target="_blank" rel="noopener">
+      Zensical
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog" role="status" aria-atomic="true">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      
+      
+        
+        
+      <script id="__config" type="application/json">{"annotate":null,"base":"../..","features":["navigation.tabs","navigation.indexes","navigation.footer","content.code.copy","content.action.view"],"redirect":null,"search":"../../assets/javascripts/workers/search.719e0d91.min.js","tags":null,"translations":{"clipboard.copied":"Copied to clipboard","clipboard.copy":"Copy to clipboard","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 more on this page","search.result.more.other":"# more on this page","search.result.none":"No matching documents","search.result.one":"1 matching document","search.result.other":"# matching documents","search.result.placeholder":"Type to start searching","search.result.term.missing":"Missing","select.version":"Select version"},"version":{"provider":"mike"}}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.ef37db6d.min.js"></script>
+      
+      
+        <script src="../../javascripts/reference-navigation.js"></script>
+      
+    
+  </body>
+</html>
