@@ -1,27 +1,18 @@
 # Loading models for prediction
 
-Prediction needs a model implementation and the weights to use. Config-built canonical and Composite models are reconstructed from a training manifest and load a selected checkpoint. External canonical models still require that manifest and checkpoint, but you supply the implementation. YOYO always requires a model override and can either load a checkpoint or retain the supplied model's current weights.
+Canonical and Composite prediction require a training manifest and checkpoint. BenchRep reconstructs config-built models from the recorded configuration; external canonical models require a supplied implementation. YOYO always requires a model override and can either load a checkpoint or retain the supplied model's current weights.
 
 ## Select the training run
 
-The prediction entrypoint must match the family recorded by training. For example:
+Select the training run through `source.training_manifest_path` or `PredictionOverrides.training_manifest_path`; the override takes precedence. The prediction entrypoint must match the family recorded in that manifest.
 
-```python
-from benchrep import PredictionOverrides, predict_vae
+The resolver reads the training configuration embedded in `appendix.resolved_config`. The separately saved training YAML is retained as a record but is not used for reconstruction.
 
-prediction_result = predict_vae(
-    config="prediction.yaml",
-    overrides=PredictionOverrides(
-        training_manifest_path=training_result.manifest_path,
-    ),
-)
-```
-
-The manifest path override takes precedence over the config's source path. The resolver reads the resolved training configuration embedded in `appendix.resolved_config`; the separately saved training YAML is retained as a record, rather than reread as the source of construction settings.
-
-For config-built models, the recorded architecture and losses are reconstructed so the new model has the structure needed to load its checkpoint. Loss modules may themselves have parameters, even though prediction does not evaluate the losses. External component registrations must therefore be available in the prediction process as well. See [Registries and discovery](../extensibility/discovery.md).
+For config-built models, BenchRep reconstructs the architecture and loss modules before loading the checkpoint. As loss modules can contain trainable parameters saved as part of the model's state, those modules must exist to restore that state, even though prediction does not evaluate the losses. Any external registrations needed for reconstruction must also be available in the prediction process; see [Registries and discovery](../extensibility/discovery.md).
 
 ## Select a checkpoint
+
+Example source configuration:
 
 ```yaml
 source:
@@ -29,34 +20,33 @@ source:
   checkpoint: best
 ```
 
-The path above is illustrative; use the actual manifest path returned or printed by training.
-
 | `checkpoint` | Selection |
 | --- | --- |
 | `best` | The best checkpoint recorded in the training manifest |
-| `last` | The recorded last checkpoint |
+| `last` | The last checkpoint recorded in the training manifest |
 | A bare filename ending in `.ckpt` | That file within the training run's checkpoint directory |
 | An absolute `.ckpt` path | That explicit checkpoint file |
+| `null` (YOYO only) | Retain the supplied model's current weights; a linked manifest can still supply inherited settings |
 
-The selected file must exist. Canonical and Composite prediction default to `best` and require a linked manifest, even with an absolute checkpoint path.
+When `checkpoint` is omitted:
 
-For YOYO, an **omitted** checkpoint selects the recorded best checkpoint if present, otherwise last, when a manifest is linked. Without a manifest, omission uses current model weights. Explicit `best` never falls back to last, and a recorded best path pointing to a missing file is an error.
+- **Canonical and Composite:** select `best`.
+- **YOYO with a manifest:** select the recorded best checkpoint, otherwise the recorded last checkpoint.
+- **YOYO without a manifest:** retain the supplied model's current weights.
+
+`best`, `last`, and bare filenames require a linked manifest. Every selected file must exist: a missing recorded best file does not trigger fallback. Explicit `best` never falls back to `last`.
 
 ## Standalone YOYO prediction
 
-Supply a model class or instance through [`PredictionOverrides`][benchrep.PredictionOverrides], with either an explicit dataset configuration or a datamodule override. No training manifest is needed. An instance can already hold pretrained weights; a class must initialize the desired model through its constructor and configured parameters.
+To run inference on a model without a linked BenchRep training run, supply its class or instance through [`PredictionOverrides`][benchrep.PredictionOverrides] and provide either a dataset configuration or a datamodule override. The weights can already be loaded into the supplied instance, be loaded by the supplied class during construction, or come from an absolute `.ckpt` path specified in `source.checkpoint`. See [Select a checkpoint](#select-a-checkpoint) for weight-selection rules.
 
-- Omit `source.checkpoint`, or set it to `null`, to use current weights without a manifest.
-- Set an absolute `.ckpt` path to load a checkpoint containing a compatible `state_dict`.
-- With a linked YOYO manifest, explicit `checkpoint: null` still retains current weights; the manifest can supply inherited settings without supplying weights.
-
-Relative checkpoint selections need a linked run. A linked manifest must belong to the YOYO family. See [Bring your own model or datamodule](../../guides/bring-your-own-model-or-datamodule.md#predict-with-a-pretrained-model) for a pretrained example, and [export selection](exports.md#yoyo-output-selection) for the required output configuration.
+See [Bring your own model or datamodule](../../guides/bring-your-own-model-or-datamodule.md#predict-with-a-pretrained-model) for a pretrained example, and [export selection](exports.md#yoyo-output-selection) for the required output configuration.
 
 ## Supply runtime implementations
 
 Training with an external model requires a compatible model override for prediction. BenchRep cannot recreate its Python implementation from a class name recorded in YAML. Supply its class or instance; constructor parameters belong under the config's `overrides.model.params`. Omitted parameters can inherit from training, but an already constructed instance requires an empty parameter mapping. See [Classes and instances](../extensibility/runtime-implementations.md#classes-and-instances).
 
-<strong class="highlight">Selecting a checkpoint replaces the supplied instance’s weights too.</strong> Its state structure must be compatible with that checkpoint. Canonical and YOYO families accept whole-model overrides; all four families accept datamodule overrides. Their [runtime contracts](../extensibility/runtime-implementations.md#compatibility-checks-and-runtime-checks) differ.
+<strong class="highlight">Selecting a checkpoint replaces the supplied instance’s weights too.</strong> Its state structure must be compatible with that checkpoint. Canonical and YOYO families accept whole-model overrides; all 4 families accept datamodule overrides. Their [runtime contracts](../extensibility/runtime-implementations.md#compatibility-checks-and-runtime-checks) differ.
 
 An external training datamodule does not necessarily require an external prediction datamodule: explicit prediction dataset settings can provide a config-built data path instead. A prediction datamodule override bypasses dataset construction, transforms, and ordinary loader settings, while inference/export settings and `data.max_batches` still apply. See [Overrides](../workflows/overrides.md#supply-an-implementation).
 
