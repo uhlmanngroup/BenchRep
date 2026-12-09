@@ -1,6 +1,6 @@
 # Callbacks and checkpoints
 
-Callbacks run at points in Lightning's training lifecycle, such as after validation or before an optimizer update. BenchRep uses them for checkpointing, early stopping, and diagnostics, and lets you add registered callbacks or live Python instances.
+Callbacks run at specific hooks in Lightning's training lifecycle, such as after validation or before an optimizer update. BenchRep uses them for checkpointing, early stopping, and diagnostics, and lets you add registered callbacks or live Python instances.
 
 ## Choose what to save
 
@@ -22,11 +22,19 @@ checkpointing:
   save_last: true
 ```
 
-With no monitor, BenchRep resolves `save_top_k` to `0`. More generally, `save_top_k: 0` disables ranked saving, positive values retain that many ranked checkpoints, and `-1` retains all checkpoints produced by that policy. At least ranked saving or `save_last` must remain enabled.
+`save_top_k` controls checkpoint retention:
 
-The manifest records the checkpoint directory and the actual best and last paths. [Prediction](../prediction/loading-models.md#select-a-checkpoint) uses these records; `best` is not an alias for `last`, and canonical/Composite prediction of a last-only run needs `checkpoint: last`. YOYO prediction can infer last when its linked manifest has no recorded best checkpoint and `checkpoint` was omitted.
+- `0`: disables ranked saving.
+- Positive integer: retains that many best checkpoints.
+- `-1`: retains all checkpoints produced by the saving policy.
+
+With no monitor, BenchRep resolves `save_top_k` to `0`. At least ranked saving or `save_last` must remain enabled.
+
+The manifest records the checkpoint directory and the actual best and last paths. [Prediction](../prediction/loading-models.md#select-a-checkpoint) uses these records; `best` is not an alias for `last`, and canonical/Composite prediction of a last-only run needs `checkpoint: last`. YOYO prediction can infer last when its linked manifest has no recorded best checkpoint and `checkpoint` was omitted. Explicit `checkpoint: null` keeps the supplied YOYO model’s current weights; see [checkpoint selection](../prediction/loading-models.md#select-a-checkpoint).
 
 For YOYO, an omitted `checkpointing.monitor` resolves to last-only saving because BenchRep cannot assume which metrics your model logs. Set a monitor explicitly to rank checkpoints, as in the [classifier example](../../guides/bring-your-own-model-or-datamodule.md#train-with-your-own-model-behavior).
+
+For the underlying saving behavior, see Lightning’s [`ModelCheckpoint`](https://lightning.ai/docs/pytorch/stable/api/lightning.pytorch.callbacks.ModelCheckpoint.html).
 
 ## Stop when progress stalls
 
@@ -40,17 +48,17 @@ early_stopping:
   min_delta: 0.0001
 ```
 
-Patience counts checks without sufficient improvement, not necessarily epochs. Lightning's validation/check frequency determines when those checks occur. Other supported options, including finite-value checks and stopping thresholds, appear in the [training schema](../../reference/schemas/training.md).
+Patience counts checks without sufficient improvement, not epochs. See Lightning’s [`EarlyStopping`](https://lightning.ai/docs/pytorch/stable/api/lightning.pytorch.callbacks.EarlyStopping.html) for check timing and stopping behavior, and the [training schema](../../reference/schemas/training.md) for supported options.
 
 Early stopping requests an orderly end to fitting. BenchRep records whether it triggered, its reason, and its tracked values. It does not restore the best weights into the returned model; select the desired checkpoint when predicting.
 
 ## Add callbacks
 
-| Route | Use it when |
-| --- | --- |
-| `checkpointing` and `early_stopping` | Configuring BenchRep's managed checkpoint and stopping behavior |
-| `additional_callbacks` | A registered constructor can create the callback from config parameters |
-| Entrypoint `runtime_callbacks` | The callback needs live Python state, such as an Optuna trial |
+| Route                                        | Use it when |
+|----------------------------------------------| --- |
+| Config: `checkpointing` and `early_stopping` | Configuring BenchRep's managed checkpoint and stopping behavior |
+| Config: `additional_callbacks`               | A registered constructor can create the callback from config parameters |
+| Entrypoint: `runtime_callbacks`              | The callback needs live Python state, such as an Optuna trial |
 
 For example, a configured accumulation schedule is instantiated once for the run:
 
