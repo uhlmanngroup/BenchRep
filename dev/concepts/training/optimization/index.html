@@ -27,7 +27,7 @@
       
       
       <link rel="icon" href="../../../assets/images/favicon.png">
-      <meta name="generator" content="zensical-0.1.5">
+      <meta name="generator" content="zensical-0.1.6">
     
     
       
@@ -38,7 +38,7 @@
       
         
       
-      <link rel="stylesheet" href="../../../assets/stylesheets/classic/main.0006804e.min.css">
+      <link rel="stylesheet" href="../../../assets/stylesheets/classic/main.616b03a6.min.css">
       
         
           
@@ -77,7 +77,7 @@
     
       <link rel="stylesheet" href="../../../stylesheets/codebase-map.css">
     
-    <script>__md_scope=new URL("../../..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce(((e,t)=>(e<<5)-e+t.charCodeAt(0)),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
+    <script>__md_scope=new URL("../../..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce((e,t)=>(e<<5)-e+t.charCodeAt(0),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
     
       
 
@@ -3546,7 +3546,7 @@
     function" href="../../../reference/registries/#benchrep.inspect_registry"><code>inspect_registry("optimizer", "adamw")</code></a> exposes that signature; the <a href="../../../reference/components/#catalogue-optimizer">component catalogue</a> lists registered names and aliases.</p>
 <p>The concrete BenchRep models pass <code>self.parameters()</code> to the optimizer. This includes registered architecture modules and any learnable modules inside their loss terms. A whole-model <a href="../../workflows/overrides/#supply-an-implementation">runtime override</a> owns its optimizer setup instead; the ordinary <code>optimizer</code> section is bypassed along with model construction.</p>
 <h2 id="schedule-the-learning-rate">Schedule the learning rate<a class="headerlink" href="#schedule-the-learning-rate" title="Permanent link">&para;</a></h2>
-<p>An optional <code>optimizer.lr_scheduler</code> changes the optimizer's learning rate during training:</p>
+<p>Configure <code>optimizer.lr_scheduler</code> with a registered scheduler and its constructor <code>params</code>. See <a href="https://docs.pytorch.org/docs/stable/optim.html#how-to-adjust-learning-rate">PyTorch’s scheduler documentation</a> for each built-in implementation’s parameters and behavior:</p>
 <div class="highlight"><pre><span></span><code><span class="nt">optimizer</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">adam</span>
 <span class="w">  </span><span class="nt">params</span><span class="p">:</span>
@@ -3558,13 +3558,13 @@
 <span class="w">    </span><span class="nt">interval</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">epoch</span>
 <span class="w">    </span><span class="nt">frequency</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1</span>
 </code></pre></div>
-<p><code>params</code> configures the scheduler itself; <code>interval</code> and <code>frequency</code> control when Lightning advances it. With <code>interval: epoch</code>, <code>frequency: 1</code> advances it after each epoch. With <code>interval: step</code>, it advances after optimizer updates, subject to Lightning's frequency check.</p>
+<p><code>interval</code> and <code>frequency</code> control when Lightning advances the scheduler. The example advances it after every epoch; <code>interval: step</code> schedules updates during the training epoch instead.</p>
 <div class="admonition note">
 <p class="admonition-title">Frequency with gradient accumulation</p>
-<p>For step-based scheduling, Lightning checks <code>frequency</code> against the training batch index and skips updates while accumulating gradients. It is therefore not a counter of completed optimizer steps. Use <code>frequency: 1</code> to advance after each optimizer update; <a href="../../models/loss-weight-schedules/#choose-the-position">loss-weight schedules</a> use <code>global_step</code> directly and have different timing semantics.</p>
+<p>With <code>interval: step</code>, Lightning checks <code>frequency</code> against the training batch index, not completed optimizer steps, and skips scheduler updates while accumulating gradients. Use <code>frequency: 1</code> to advance after each optimizer update.</p>
 </div>
-<p>A metric-driven scheduler such as <code>reduce_on_plateau</code> also requires <code>monitor</code>, for example <code>losses/val/total_weighted_loss</code>. The metric must exist when the scheduler runs; coordinate its frequency with validation. Its monitor is independent of checkpointing and early stopping.</p>
-<p>Learning-rate scheduling and <a href="../../models/loss-weight-schedules/">loss-weight scheduling</a> solve different problems. The former changes parameter-update behavior; the latter changes each objective's contribution to the total loss. See the <a href="../../../reference/schemas/training/">training schema</a> and <a href="../../../reference/components/#catalogue-lr_scheduler">scheduler catalogue</a> for supported settings and implementations.</p>
+<p><code>reduce_on_plateau</code> additionally requires a <code>monitor</code>, such as <code>losses/val/total_weighted_loss</code>, available whenever it runs. Coordinate scheduling with validation frequency. This monitor is independent of checkpointing and early stopping.</p>
+<p>See the <a href="../../../reference/schemas/training/">training schema</a> for configuration fields and the <a href="../../../reference/components/#catalogue-lr_scheduler">scheduler catalogue</a> for registered choices. To schedule objective contributions instead, use <a href="../../models/loss-weight-schedules/">loss-weight schedules</a>.</p>
 <h2 id="configure-the-training-loop">Configure the training loop<a class="headerlink" href="#configure-the-training-loop" title="Permanent link">&para;</a></h2>
 <p>The <code>trainer</code> section forwards declared settings and additional non-null arguments to Lightning's Trainer:</p>
 <div class="highlight"><pre><span></span><code><span class="nt">trainer</span><span class="p">:</span>
@@ -3575,11 +3575,11 @@
 <span class="w">  </span><span class="nt">accumulate_grad_batches</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">2</span>
 <span class="w">  </span><span class="nt">gradient_clip_val</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1.0</span>
 </code></pre></div>
-<p>BenchRep reserves <code>default_root_dir</code>, <code>logger</code>, <code>callbacks</code>, and <code>enable_checkpointing</code>. Configure their supported equivalents through <code>run</code>, <code>logger</code>, <code>checkpointing</code>, <code>early_stopping</code>, and <code>additional_callbacks</code>. These controls let BenchRep keep artifacts and callbacks consistent with the run's records.</p>
+<p>BenchRep reserves <code>default_root_dir</code>, <code>logger</code>, <code>callbacks</code>, and <code>enable_checkpointing</code>. Configure their supported equivalents through the config sections <code>run</code>, <code>logger</code>, <code>checkpointing</code>, <code>early_stopping</code>, and <code>additional_callbacks</code>. These controls let BenchRep keep artifacts and callbacks consistent with the run's records.</p>
 <p>The training workflow calls <code>Trainer.fit()</code>, which performs training and any configured validation. It does not run a separate test loop. For held-out assessment, run <a href="../../prediction/">prediction</a> on the intended dataset and then <a href="../../evaluation/">evaluation</a>.</p>
 <h2 id="implementation-constructing-optimizers-at-the-right-time">Implementation: constructing optimizers at the right time<a class="headerlink" href="#implementation-constructing-optimizers-at-the-right-time" title="Permanent link">&para;</a></h2>
-<p><code>build_optimizer_factory()</code> captures the registered optimizer constructor and its parameters. If configured, <code>build_lr_scheduler_factory()</code> does the same for the scheduler. The model stores these factories and calls them later from <code>configure_optimizers()</code>, when its parameters and then the optimizer are available.</p>
-<p>The scheduler factory validates its constructor arguments, checks that the resulting scheduler belongs to the supplied optimizer, and returns Lightning's scheduler settings. <code>ReduceLROnPlateau</code> additionally requires a monitor. See the <a href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/assembly/builders/optimizer_builder.py">optimizer builder</a> for both factories.</p>
+<p>Unlike the other builders in the assembly layer, <code>build_optimizer_factory()</code> and <code>build_lr_scheduler_factory()</code> capture registered constructors and their parameters and return factories for deferred construction. The model stores these factories and calls them later from <code>configure_optimizers()</code>, when its parameters and then the optimizer are available.</p>
+<p><code>build_lr_scheduler_factory()</code> validates the constructor arguments before returning the factory. When called, the factory constructs the scheduler, checks that it uses the supplied optimizer, and returns Lightning's scheduler settings. <code>ReduceLROnPlateau</code> additionally requires a monitor. See the <a href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/assembly/builders/optimizer_builder.py">optimizer builder</a> for both factories.</p>
 <p><code>build_trainer()</code> combines the loop settings with BenchRep's logger and callbacks, then the workflow calls <code>Trainer.fit()</code>. Lightning handles accumulation, clipping, and optimizer stepping around the model's hooks. See the <a href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/assembly/builders/trainer_builder.py">Trainer builder</a>, and the <a href="../../models/canonical/#implementation">canonical</a> and <a href="../../models/composite/#implementation">composite</a> implementations for the model-side computation.</p>
 
 
@@ -3679,7 +3679,7 @@
       <script id="__config" type="application/json">{"annotate":null,"base":"../../..","features":["navigation.tabs","navigation.indexes","navigation.footer","content.code.copy","content.action.view"],"redirect":null,"search":"../../../assets/javascripts/workers/search.719e0d91.min.js","tags":null,"translations":{"clipboard.copied":"Copied to clipboard","clipboard.copy":"Copy to clipboard","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 more on this page","search.result.more.other":"# more on this page","search.result.none":"No matching documents","search.result.one":"1 matching document","search.result.other":"# matching documents","search.result.placeholder":"Type to start searching","search.result.term.missing":"Missing","select.version":"Select version"},"version":{"provider":"mike"}}</script>
     
     
-      <script src="../../../assets/javascripts/bundle.ef37db6d.min.js"></script>
+      <script src="../../../assets/javascripts/bundle.6e080b7b.min.js"></script>
       
       
         <script src="../../../javascripts/reference-navigation.js"></script>

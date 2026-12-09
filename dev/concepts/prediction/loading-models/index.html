@@ -27,7 +27,7 @@
       
       
       <link rel="icon" href="../../../assets/images/favicon.png">
-      <meta name="generator" content="zensical-0.1.5">
+      <meta name="generator" content="zensical-0.1.6">
     
     
       
@@ -38,7 +38,7 @@
       
         
       
-      <link rel="stylesheet" href="../../../assets/stylesheets/classic/main.0006804e.min.css">
+      <link rel="stylesheet" href="../../../assets/stylesheets/classic/main.616b03a6.min.css">
       
         
           
@@ -77,7 +77,7 @@
     
       <link rel="stylesheet" href="../../../stylesheets/codebase-map.css">
     
-    <script>__md_scope=new URL("../../..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce(((e,t)=>(e<<5)-e+t.charCodeAt(0)),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
+    <script>__md_scope=new URL("../../..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce((e,t)=>(e<<5)-e+t.charCodeAt(0),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
     
       
 
@@ -3576,26 +3576,17 @@
 
 
 <h1 id="loading-models-for-prediction">Loading models for prediction<a class="headerlink" href="#loading-models-for-prediction" title="Permanent link">&para;</a></h1>
-<p>Prediction needs a model implementation and the weights to use. Config-built canonical and Composite models are reconstructed from a training manifest and load a selected checkpoint. External canonical models still require that manifest and checkpoint, but you supply the implementation. YOYO always requires a model override and can either load a checkpoint or retain the supplied model's current weights.</p>
+<p>Canonical and Composite prediction require a training manifest and checkpoint. BenchRep reconstructs config-built models from the recorded configuration; external canonical models require a supplied implementation. YOYO always requires a model override and can either load a checkpoint or retain the supplied model's current weights.</p>
 <h2 id="select-the-training-run">Select the training run<a class="headerlink" href="#select-the-training-run" title="Permanent link">&para;</a></h2>
-<p>The prediction entrypoint must match the family recorded by training. For example:</p>
-<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">benchrep</span><span class="w"> </span><span class="kn">import</span> <span class="n">PredictionOverrides</span><span class="p">,</span> <span class="n">predict_vae</span>
-
-<span class="n">prediction_result</span> <span class="o">=</span> <span class="n">predict_vae</span><span class="p">(</span>
-    <span class="n">config</span><span class="o">=</span><span class="s2">"prediction.yaml"</span><span class="p">,</span>
-    <span class="n">overrides</span><span class="o">=</span><span class="n">PredictionOverrides</span><span class="p">(</span>
-        <span class="n">training_manifest_path</span><span class="o">=</span><span class="n">training_result</span><span class="o">.</span><span class="n">manifest_path</span><span class="p">,</span>
-    <span class="p">),</span>
-<span class="p">)</span>
-</code></pre></div>
-<p>The manifest path override takes precedence over the config's source path. The resolver reads the resolved training configuration embedded in <code>appendix.resolved_config</code>; the separately saved training YAML is retained as a record, rather than reread as the source of construction settings.</p>
-<p>For config-built models, the recorded architecture and losses are reconstructed so the new model has the structure needed to load its checkpoint. Loss modules may themselves have parameters, even though prediction does not evaluate the losses. External component registrations must therefore be available in the prediction process as well. See <a href="../../extensibility/discovery/">Registries and discovery</a>.</p>
+<p>Select the training run through <code>source.training_manifest_path</code> or <code>PredictionOverrides.training_manifest_path</code>; the override takes precedence. The prediction entrypoint must match the family recorded in that manifest.</p>
+<p>The resolver reads the training configuration embedded in <code>appendix.resolved_config</code>. The separately saved training YAML is retained as a record but is not used for reconstruction.</p>
+<p>For config-built models, BenchRep reconstructs the architecture and loss modules before loading the checkpoint. As loss modules can contain trainable parameters saved as part of the model's state, those modules must exist to restore that state, even though prediction does not evaluate the losses. Any external registrations needed for reconstruction must also be available in the prediction process; see <a href="../../extensibility/discovery/">Registries and discovery</a>.</p>
 <h2 id="select-a-checkpoint">Select a checkpoint<a class="headerlink" href="#select-a-checkpoint" title="Permanent link">&para;</a></h2>
+<p>Example source configuration:</p>
 <div class="highlight"><pre><span></span><code><span class="nt">source</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">training_manifest_path</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">outputs/training/my-run/records/metadata/training_manifest.yaml</span>
 <span class="w">  </span><span class="nt">checkpoint</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">best</span>
 </code></pre></div>
-<p>The path above is illustrative; use the actual manifest path returned or printed by training.</p>
 <table>
 <thead>
 <tr>
@@ -3610,7 +3601,7 @@
 </tr>
 <tr>
 <td><code>last</code></td>
-<td>The recorded last checkpoint</td>
+<td>The last checkpoint recorded in the training manifest</td>
 </tr>
 <tr>
 <td>A bare filename ending in <code>.ckpt</code></td>
@@ -3620,23 +3611,27 @@
 <td>An absolute <code>.ckpt</code> path</td>
 <td>That explicit checkpoint file</td>
 </tr>
+<tr>
+<td><code>null</code> (YOYO only)</td>
+<td>Retain the supplied model's current weights; a linked manifest can still supply inherited settings</td>
+</tr>
 </tbody>
 </table>
-<p>The selected file must exist. Canonical and Composite prediction default to <code>best</code> and require a linked manifest, even with an absolute checkpoint path.</p>
-<p>For YOYO, an <strong>omitted</strong> checkpoint selects the recorded best checkpoint if present, otherwise last, when a manifest is linked. Without a manifest, omission uses current model weights. Explicit <code>best</code> never falls back to last, and a recorded best path pointing to a missing file is an error.</p>
-<h2 id="standalone-yoyo-prediction">Standalone YOYO prediction<a class="headerlink" href="#standalone-yoyo-prediction" title="Permanent link">&para;</a></h2>
-<p>Supply a model class or instance through <a class="autorefs autorefs-internal" title="PredictionOverrides
-
-    dataclass" href="../../../reference/configuration/#benchrep.PredictionOverrides"><code>PredictionOverrides</code></a>, with either an explicit dataset configuration or a datamodule override. No training manifest is needed. An instance can already hold pretrained weights; a class must initialize the desired model through its constructor and configured parameters.</p>
+<p>When <code>checkpoint</code> is omitted:</p>
 <ul>
-<li>Omit <code>source.checkpoint</code>, or set it to <code>null</code>, to use current weights without a manifest.</li>
-<li>Set an absolute <code>.ckpt</code> path to load a checkpoint containing a compatible <code>state_dict</code>.</li>
-<li>With a linked YOYO manifest, explicit <code>checkpoint: null</code> still retains current weights; the manifest can supply inherited settings without supplying weights.</li>
+<li><strong>Canonical and Composite:</strong> select <code>best</code>.</li>
+<li><strong>YOYO with a manifest:</strong> select the recorded best checkpoint, otherwise the recorded last checkpoint.</li>
+<li><strong>YOYO without a manifest:</strong> retain the supplied model's current weights.</li>
 </ul>
-<p>Relative checkpoint selections need a linked run. A linked manifest must belong to the YOYO family. See <a href="../../../guides/bring-your-own-model-or-datamodule/#predict-with-a-pretrained-model">Bring your own model or datamodule</a> for a pretrained example, and <a href="../exports/#yoyo-output-selection">export selection</a> for the required output configuration.</p>
+<p><code>best</code>, <code>last</code>, and bare filenames require a linked manifest. Every selected file must exist: a missing recorded best file does not trigger fallback. Explicit <code>best</code> never falls back to <code>last</code>.</p>
+<h2 id="standalone-yoyo-prediction">Standalone YOYO prediction<a class="headerlink" href="#standalone-yoyo-prediction" title="Permanent link">&para;</a></h2>
+<p>To run inference on a model without a linked BenchRep training run, supply its class or instance through <a class="autorefs autorefs-internal" title="PredictionOverrides
+
+    dataclass" href="../../../reference/configuration/#benchrep.PredictionOverrides"><code>PredictionOverrides</code></a> and provide either a dataset configuration or a datamodule override. The weights can already be loaded into the supplied instance, be loaded by the supplied class during construction, or come from an absolute <code>.ckpt</code> path specified in <code>source.checkpoint</code>. See <a href="#select-a-checkpoint">Select a checkpoint</a> for weight-selection rules.</p>
+<p>See <a href="../../../guides/bring-your-own-model-or-datamodule/#predict-with-a-pretrained-model">Bring your own model or datamodule</a> for a pretrained example, and <a href="../exports/#yoyo-output-selection">export selection</a> for the required output configuration.</p>
 <h2 id="supply-runtime-implementations">Supply runtime implementations<a class="headerlink" href="#supply-runtime-implementations" title="Permanent link">&para;</a></h2>
 <p>Training with an external model requires a compatible model override for prediction. BenchRep cannot recreate its Python implementation from a class name recorded in YAML. Supply its class or instance; constructor parameters belong under the config's <code>overrides.model.params</code>. Omitted parameters can inherit from training, but an already constructed instance requires an empty parameter mapping. See <a href="../../extensibility/runtime-implementations/#classes-and-instances">Classes and instances</a>.</p>
-<p><strong class="highlight">Selecting a checkpoint replaces the supplied instance’s weights too.</strong> Its state structure must be compatible with that checkpoint. Canonical and YOYO families accept whole-model overrides; all four families accept datamodule overrides. Their <a href="../../extensibility/runtime-implementations/#compatibility-checks-and-runtime-checks">runtime contracts</a> differ.</p>
+<p><strong class="highlight">Selecting a checkpoint replaces the supplied instance’s weights too.</strong> Its state structure must be compatible with that checkpoint. Canonical and YOYO families accept whole-model overrides; all 4 families accept datamodule overrides. Their <a href="../../extensibility/runtime-implementations/#compatibility-checks-and-runtime-checks">runtime contracts</a> differ.</p>
 <p>An external training datamodule does not necessarily require an external prediction datamodule: explicit prediction dataset settings can provide a config-built data path instead. A prediction datamodule override bypasses dataset construction, transforms, and ordinary loader settings, while inference/export settings and <code>data.max_batches</code> still apply. See <a href="../../workflows/overrides/#supply-an-implementation">Overrides</a>.</p>
 <h2 id="choose-inference-data-and-behavior">Choose inference data and behavior<a class="headerlink" href="#choose-inference-data-and-behavior" title="Permanent link">&para;</a></h2>
 <p>With a linked manifest, prediction inherits applicable settings that have not been replaced. Dataset and preprocessing inheritance requires config-built training data; an external datamodule's internal behavior cannot be recovered from the manifest.</p>
@@ -3785,7 +3780,7 @@
       <script id="__config" type="application/json">{"annotate":null,"base":"../../..","features":["navigation.tabs","navigation.indexes","navigation.footer","content.code.copy","content.action.view"],"redirect":null,"search":"../../../assets/javascripts/workers/search.719e0d91.min.js","tags":null,"translations":{"clipboard.copied":"Copied to clipboard","clipboard.copy":"Copy to clipboard","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 more on this page","search.result.more.other":"# more on this page","search.result.none":"No matching documents","search.result.one":"1 matching document","search.result.other":"# matching documents","search.result.placeholder":"Type to start searching","search.result.term.missing":"Missing","select.version":"Select version"},"version":{"provider":"mike"}}</script>
     
     
-      <script src="../../../assets/javascripts/bundle.ef37db6d.min.js"></script>
+      <script src="../../../assets/javascripts/bundle.6e080b7b.min.js"></script>
       
       
         <script src="../../../javascripts/reference-navigation.js"></script>

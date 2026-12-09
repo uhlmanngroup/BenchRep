@@ -27,7 +27,7 @@
       
       
       <link rel="icon" href="../../../assets/images/favicon.png">
-      <meta name="generator" content="zensical-0.1.5">
+      <meta name="generator" content="zensical-0.1.6">
     
     
       
@@ -38,7 +38,7 @@
       
         
       
-      <link rel="stylesheet" href="../../../assets/stylesheets/classic/main.0006804e.min.css">
+      <link rel="stylesheet" href="../../../assets/stylesheets/classic/main.616b03a6.min.css">
       
         
           
@@ -77,7 +77,7 @@
     
       <link rel="stylesheet" href="../../../stylesheets/codebase-map.css">
     
-    <script>__md_scope=new URL("../../..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce(((e,t)=>(e<<5)-e+t.charCodeAt(0)),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
+    <script>__md_scope=new URL("../../..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce((e,t)=>(e<<5)-e+t.charCodeAt(0),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
     
       
 
@@ -3532,9 +3532,9 @@
 
 
 <h1 id="monitoring-and-inspection">Monitoring and inspection<a class="headerlink" href="#monitoring-and-inspection" title="Permanent link">&para;</a></h1>
-<p>Workflow logs record BenchRep's execution, experiment loggers retain metric histories, and optional inspection measures gradients or visualizes model structure. These facilities are configured separately, so disabling experiment tracking does not remove the run's logs and records.</p>
+<p>Workflow logs record BenchRep's execution, experiment loggers (trackers) retain metric histories, and optional inspection measures gradients or visualizes model structure.</p>
 <h2 id="logs-and-experiment-tracking">Logs and experiment tracking<a class="headerlink" href="#logs-and-experiment-tracking" title="Permanent link">&para;</a></h2>
-<p>BenchRep's run log is independent of the optional Lightning experiment logger. Setting <code>logger: null</code> disables experiment tracking but preserves workflow logs, manifests, and status records. <code>capture_stdout=True</code> on a workflow call additionally captures console streams during execution; see <a href="../../results/runs/">Run directories and result objects</a>.</p>
+<p>Setting <code>logger: null</code> disables experiment tracking but preserves workflow logs, manifests, and status records. <code>capture_stdout=True</code> on a workflow call additionally captures standard output, but <a href="../../workflows/workflow-anatomy/#stdout-capture-large-logs">beware of large logs</a>.</p>
 <p>To persist metric histories locally:</p>
 <div class="highlight"><pre><span></span><code><span class="nt">logger</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">csv</span>
@@ -3545,9 +3545,9 @@
 <p>Other registered backends include TensorBoard, Weights &amp; Biases, and MLflow. Their dependencies, authentication, and constructor settings depend on the backend; <a class="autorefs autorefs-internal" title="inspect_registry
 
     function" href="../../../reference/registries/#benchrep.inspect_registry"><code>inspect_registry("logger", "csv")</code></a> exposes the selected constructor. Logger parameters control the backend's output location, independently of BenchRep's workflow-log directory.</p>
-<p>The built-in models log raw losses, weighted losses, effective loss weights, and total loss. An attached callback also logs learning rates as <code>lr/group_0</code>, <code>lr/group_1</code>, and so on before optimizer updates when an experiment logger is present. See <a href="../../models/losses/#identify-and-inspect-contributions">Loss metrics</a> for the loss naming convention.</p>
+<p>The built-in models log raw losses, weighted losses, effective loss weights, and total loss. An attached callback logs the learning rate as <code>lr/group_0</code> with the built-in optimizer setup. Custom optimizer setups with multiple parameter groups produce a separate metric for each group. See <a href="../../models/losses/#identify-and-inspect-contributions">Loss metrics</a> for the loss naming convention.</p>
 <h2 id="inspect-gradient-contributions">Inspect gradient contributions<a class="headerlink" href="#inspect-gradient-contributions" title="Permanent link">&para;</a></h2>
-<p>Loss magnitudes alone do not show how strongly objectives affect shared parameters. Gradient-norm inspection measures either individual loss contributions or the combined gradients used by the optimizer:</p>
+<p>Loss magnitudes alone do not show how strongly objectives affect shared parameters. Gradient-norm inspection measures either individual loss contributions or the combined gradients used by the optimizer and is configured as a list of independent requests:</p>
 <div class="highlight"><pre><span></span><code><span class="nt">inspection</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">gradient_norms</span><span class="p">:</span>
 <span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">per_loss</span>
@@ -3560,7 +3560,7 @@
 <span class="w">      </span><span class="nt">norm_type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">l2</span>
 <span class="w">      </span><span class="nt">every_n_optimizer_steps</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">10</span>
 </code></pre></div>
-<p>This example assumes a canonical VAE with the named loss terms. Loss references use their resolved identities: aliases normalize to canonical names, and a term with <code>id: view_a</code> and <code>name: mse</code> is referenced as <code>reconstruction.view_a_mse</code>.</p>
+<p>This example assumes a canonical VAE with the named loss terms. Loss references use their <strong><a href="../../models/losses/#identify-and-inspect-contributions">resolved identities</a></strong>: e.g. a reconstruction loss term with <code>id: view_a</code> and <code>name: l1</code> is referenced as <code>reconstruction.view_a_mae</code>.</p>
 <table>
 <thead>
 <tr>
@@ -3587,18 +3587,18 @@
 <details class="note">
 <summary>Reading gradient measurements</summary>
 <p>Per-loss norms describe magnitudes, not agreement between objectives. Two large gradients can reinforce or oppose each other; their norms alone do not reveal the direction. A connected zero gradient is reported as zero. If no usable measurement exists, BenchRep warns and skips it, retrying at later sampling positions.</p>
-<p>Per-loss measurements add autograd work and can increase memory use. Their frequency and optimizer-gradient frequency control sampling; persistence also follows Lightning's logging cadence. Configure a logger to retain the history.</p>
+<p><strong>Per-loss measurements add autograd work</strong> and can increase memory use. Their frequency and optimizer-gradient frequency control sampling; persistence also follows Lightning's logging cadence. Configure a logger to retain the history.</p>
 </details>
 <h2 id="inspect-model-structure">Inspect model structure<a class="headerlink" href="#inspect-model-structure" title="Permanent link">&para;</a></h2>
-<p>Composite training automatically attempts to export the resolved specification graph, showing declared components, connections, and loss wiring. This describes the configuration-derived plan and does not trace tensor operations inside components. It can also be previewed in the <a href="../../workflows/wizards/">configuration wizard</a>.</p>
-<p>Torchview provides a different view: it traces model execution to show internal operations and shapes. Enable it with:</p>
+<p>Composite training automatically attempts to export the resolved specification graph and requires no configuration. It shows declared components, connections, and loss wiring. This describes the configuration-derived plan and does <strong>not</strong> trace tensor operations inside components. It can also be previewed in the <a href="../../workflows/wizards/">configuration wizard</a>.</p>
+<p>Torchview provides a different view and is disabled by default: it traces model execution to show internal operations and shapes. Enable it with:</p>
 <div class="highlight"><pre><span></span><code><span class="nt">inspection</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">torchview</span><span class="p">:</span>
 <span class="w">    </span><span class="nt">enabled</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
 <span class="w">    </span><span class="nt">expand_nested</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
 <span class="w">    </span><span class="nt">depth</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">10</span>
 </code></pre></div>
-<p>These exports use the optional <code>model_graph</code> dependencies and a Graphviz executable. They are diagnostic artifacts; they do not determine model execution. Torchview export happens during post-training finalization. A failed optional graph export is recorded without discarding an otherwise usable training run.</p>
+<p>These exports use the optional <code>model_graph</code> dependencies and a Graphviz executable. They are diagnostic artifacts; they do not determine model execution. Torchview export happens during post-training finalization. A failed graph generation or export is recorded without discarding an otherwise usable training run.</p>
 <p>The input used for tracing depends on how the model was built:</p>
 <table>
 <thead>
@@ -3721,7 +3721,7 @@
       <script id="__config" type="application/json">{"annotate":null,"base":"../../..","features":["navigation.tabs","navigation.indexes","navigation.footer","content.code.copy","content.action.view"],"redirect":null,"search":"../../../assets/javascripts/workers/search.719e0d91.min.js","tags":null,"translations":{"clipboard.copied":"Copied to clipboard","clipboard.copy":"Copy to clipboard","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 more on this page","search.result.more.other":"# more on this page","search.result.none":"No matching documents","search.result.one":"1 matching document","search.result.other":"# matching documents","search.result.placeholder":"Type to start searching","search.result.term.missing":"Missing","select.version":"Select version"},"version":{"provider":"mike"}}</script>
     
     
-      <script src="../../../assets/javascripts/bundle.ef37db6d.min.js"></script>
+      <script src="../../../assets/javascripts/bundle.6e080b7b.min.js"></script>
       
       
         <script src="../../../javascripts/reference-navigation.js"></script>

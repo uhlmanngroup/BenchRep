@@ -27,7 +27,7 @@
       
       
       <link rel="icon" href="../../../assets/images/favicon.png">
-      <meta name="generator" content="zensical-0.1.5">
+      <meta name="generator" content="zensical-0.1.6">
     
     
       
@@ -38,7 +38,7 @@
       
         
       
-      <link rel="stylesheet" href="../../../assets/stylesheets/classic/main.0006804e.min.css">
+      <link rel="stylesheet" href="../../../assets/stylesheets/classic/main.616b03a6.min.css">
       
         
           
@@ -77,7 +77,7 @@
     
       <link rel="stylesheet" href="../../../stylesheets/codebase-map.css">
     
-    <script>__md_scope=new URL("../../..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce(((e,t)=>(e<<5)-e+t.charCodeAt(0)),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
+    <script>__md_scope=new URL("../../..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce((e,t)=>(e<<5)-e+t.charCodeAt(0),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
     
       
 
@@ -3554,7 +3554,7 @@
 
 
 <h1 id="callbacks-and-checkpoints">Callbacks and checkpoints<a class="headerlink" href="#callbacks-and-checkpoints" title="Permanent link">&para;</a></h1>
-<p>Callbacks run at points in Lightning's training lifecycle, such as after validation or before an optimizer update. BenchRep uses them for checkpointing, early stopping, and diagnostics, and lets you add registered callbacks or live Python instances.</p>
+<p>Callbacks run at specific hooks in Lightning's training lifecycle, such as after validation or before an optimizer update. BenchRep uses them for checkpointing, early stopping, and diagnostics, and lets you add registered callbacks or live Python instances.</p>
 <h2 id="choose-what-to-save">Choose what to save<a class="headerlink" href="#choose-what-to-save" title="Permanent link">&para;</a></h2>
 <p>Training always has a BenchRep-managed checkpoint callback. For canonical and Composite families, the default policy monitors <code>losses/val/total_weighted_loss</code>, keeps the best checkpoint, and also saves the last checkpoint:</p>
 <div class="highlight"><pre><span></span><code><span class="nt">checkpointing</span><span class="p">:</span>
@@ -3568,9 +3568,16 @@
 <span class="w">  </span><span class="nt">monitor</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">null</span>
 <span class="w">  </span><span class="nt">save_last</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
 </code></pre></div>
-<p>With no monitor, BenchRep resolves <code>save_top_k</code> to <code>0</code>. More generally, <code>save_top_k: 0</code> disables ranked saving, positive values retain that many ranked checkpoints, and <code>-1</code> retains all checkpoints produced by that policy. At least ranked saving or <code>save_last</code> must remain enabled.</p>
-<p>The manifest records the checkpoint directory and the actual best and last paths. <a href="../../prediction/loading-models/#select-a-checkpoint">Prediction</a> uses these records; <code>best</code> is not an alias for <code>last</code>, and canonical/Composite prediction of a last-only run needs <code>checkpoint: last</code>. YOYO prediction can infer last when its linked manifest has no recorded best checkpoint and <code>checkpoint</code> was omitted.</p>
+<p><code>save_top_k</code> controls checkpoint retention:</p>
+<ul>
+<li><code>0</code>: disables ranked saving.</li>
+<li>Positive integer: retains that many best checkpoints.</li>
+<li><code>-1</code>: retains all checkpoints produced by the saving policy.</li>
+</ul>
+<p>With no monitor, BenchRep resolves <code>save_top_k</code> to <code>0</code>. At least ranked saving or <code>save_last</code> must remain enabled.</p>
+<p>The manifest records the checkpoint directory and the actual best and last paths. <a href="../../prediction/loading-models/#select-a-checkpoint">Prediction</a> uses these records; <code>best</code> is not an alias for <code>last</code>, and canonical/Composite prediction of a last-only run needs <code>checkpoint: last</code>. YOYO prediction can infer last when its linked manifest has no recorded best checkpoint and <code>checkpoint</code> was omitted. Explicit <code>checkpoint: null</code> keeps the supplied YOYO model’s current weights; see <a href="../../prediction/loading-models/#select-a-checkpoint">checkpoint selection</a>.</p>
 <p>For YOYO, an omitted <code>checkpointing.monitor</code> resolves to last-only saving because BenchRep cannot assume which metrics your model logs. Set a monitor explicitly to rank checkpoints, as in the <a href="../../../guides/bring-your-own-model-or-datamodule/#train-with-your-own-model-behavior">classifier example</a>.</p>
+<p>For the underlying saving behavior, see Lightning’s <a href="https://lightning.ai/docs/pytorch/stable/api/lightning.pytorch.callbacks.ModelCheckpoint.html"><code>ModelCheckpoint</code></a>.</p>
 <h2 id="stop-when-progress-stalls">Stop when progress stalls<a class="headerlink" href="#stop-when-progress-stalls" title="Permanent link">&para;</a></h2>
 <p>Early stopping is optional and independent of checkpoint retention:</p>
 <div class="highlight"><pre><span></span><code><span class="nt">early_stopping</span><span class="p">:</span>
@@ -3579,7 +3586,7 @@
 <span class="w">  </span><span class="nt">patience</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">5</span>
 <span class="w">  </span><span class="nt">min_delta</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">0.0001</span>
 </code></pre></div>
-<p>Patience counts checks without sufficient improvement, not necessarily epochs. Lightning's validation/check frequency determines when those checks occur. Other supported options, including finite-value checks and stopping thresholds, appear in the <a href="../../../reference/schemas/training/">training schema</a>.</p>
+<p>Patience counts checks without sufficient improvement, not epochs. See Lightning’s <a href="https://lightning.ai/docs/pytorch/stable/api/lightning.pytorch.callbacks.EarlyStopping.html"><code>EarlyStopping</code></a> for check timing and stopping behavior, and the <a href="../../../reference/schemas/training/">training schema</a> for supported options.</p>
 <p>Early stopping requests an orderly end to fitting. BenchRep records whether it triggered, its reason, and its tracked values. It does not restore the best weights into the returned model; select the desired checkpoint when predicting.</p>
 <h2 id="add-callbacks">Add callbacks<a class="headerlink" href="#add-callbacks" title="Permanent link">&para;</a></h2>
 <table>
@@ -3591,15 +3598,15 @@
 </thead>
 <tbody>
 <tr>
-<td><code>checkpointing</code> and <code>early_stopping</code></td>
+<td>Config: <code>checkpointing</code> and <code>early_stopping</code></td>
 <td>Configuring BenchRep's managed checkpoint and stopping behavior</td>
 </tr>
 <tr>
-<td><code>additional_callbacks</code></td>
+<td>Config: <code>additional_callbacks</code></td>
 <td>A registered constructor can create the callback from config parameters</td>
 </tr>
 <tr>
-<td>Entrypoint <code>runtime_callbacks</code></td>
+<td>Entrypoint: <code>runtime_callbacks</code></td>
 <td>The callback needs live Python state, such as an Optuna trial</td>
 </tr>
 </tbody>
@@ -3717,7 +3724,7 @@
       <script id="__config" type="application/json">{"annotate":null,"base":"../../..","features":["navigation.tabs","navigation.indexes","navigation.footer","content.code.copy","content.action.view"],"redirect":null,"search":"../../../assets/javascripts/workers/search.719e0d91.min.js","tags":null,"translations":{"clipboard.copied":"Copied to clipboard","clipboard.copy":"Copy to clipboard","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 more on this page","search.result.more.other":"# more on this page","search.result.none":"No matching documents","search.result.one":"1 matching document","search.result.other":"# matching documents","search.result.placeholder":"Type to start searching","search.result.term.missing":"Missing","select.version":"Select version"},"version":{"provider":"mike"}}</script>
     
     
-      <script src="../../../assets/javascripts/bundle.ef37db6d.min.js"></script>
+      <script src="../../../assets/javascripts/bundle.6e080b7b.min.js"></script>
       
       
         <script src="../../../javascripts/reference-navigation.js"></script>
