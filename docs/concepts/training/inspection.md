@@ -1,10 +1,10 @@
 # Monitoring and inspection
 
-Workflow logs record BenchRep's execution, experiment loggers retain metric histories, and optional inspection measures gradients or visualizes model structure. These facilities are configured separately, so disabling experiment tracking does not remove the run's logs and records.
+Workflow logs record BenchRep's execution, experiment loggers (trackers) retain metric histories, and optional inspection measures gradients or visualizes model structure.
 
 ## Logs and experiment tracking
 
-BenchRep's run log is independent of the optional Lightning experiment logger. Setting `logger: null` disables experiment tracking but preserves workflow logs, manifests, and status records. `capture_stdout=True` on a workflow call additionally captures console streams during execution; see [Run directories and result objects](../results/runs.md).
+Setting `logger: null` disables experiment tracking but preserves workflow logs, manifests, and status records. `capture_stdout=True` on a workflow call additionally captures standard output, but [beware of large logs](../workflows/workflow-anatomy.md#stdout-capture-large-logs).
 
 To persist metric histories locally:
 
@@ -18,11 +18,11 @@ logger:
 
 Other registered backends include TensorBoard, Weights & Biases, and MLflow. Their dependencies, authentication, and constructor settings depend on the backend; [`inspect_registry("logger", "csv")`][benchrep.inspect_registry] exposes the selected constructor. Logger parameters control the backend's output location, independently of BenchRep's workflow-log directory.
 
-The built-in models log raw losses, weighted losses, effective loss weights, and total loss. An attached callback also logs learning rates as `lr/group_0`, `lr/group_1`, and so on before optimizer updates when an experiment logger is present. See [Loss metrics](../models/losses.md#identify-and-inspect-contributions) for the loss naming convention.
+The built-in models log raw losses, weighted losses, effective loss weights, and total loss. An attached callback logs the learning rate as `lr/group_0` with the built-in optimizer setup. Custom optimizer setups with multiple parameter groups produce a separate metric for each group. See [Loss metrics](../models/losses.md#identify-and-inspect-contributions) for the loss naming convention.
 
 ## Inspect gradient contributions
 
-Loss magnitudes alone do not show how strongly objectives affect shared parameters. Gradient-norm inspection measures either individual loss contributions or the combined gradients used by the optimizer:
+Loss magnitudes alone do not show how strongly objectives affect shared parameters. Gradient-norm inspection measures either individual loss contributions or the combined gradients used by the optimizer and is configured as a list of independent requests:
 
 ```yaml
 inspection:
@@ -38,7 +38,7 @@ inspection:
       every_n_optimizer_steps: 10
 ```
 
-This example assumes a canonical VAE with the named loss terms. Loss references use their resolved identities: aliases normalize to canonical names, and a term with `id: view_a` and `name: mse` is referenced as `reconstruction.view_a_mse`.
+This example assumes a canonical VAE with the named loss terms. Loss references use their **[resolved identities](../models/losses.md#identify-and-inspect-contributions)**: e.g. a reconstruction loss term with `id: view_a` and `name: l1` is referenced as `reconstruction.view_a_mae`.
 
 | Measurement | What it measures | Timing |
 | --- | --- | --- |
@@ -52,13 +52,13 @@ Measurements require single-process training, automatic optimization, and one op
 ??? note "Reading gradient measurements"
     Per-loss norms describe magnitudes, not agreement between objectives. Two large gradients can reinforce or oppose each other; their norms alone do not reveal the direction. A connected zero gradient is reported as zero. If no usable measurement exists, BenchRep warns and skips it, retrying at later sampling positions.
 
-    Per-loss measurements add autograd work and can increase memory use. Their frequency and optimizer-gradient frequency control sampling; persistence also follows Lightning's logging cadence. Configure a logger to retain the history.
+    **Per-loss measurements add autograd work** and can increase memory use. Their frequency and optimizer-gradient frequency control sampling; persistence also follows Lightning's logging cadence. Configure a logger to retain the history.
 
 ## Inspect model structure
 
-Composite training automatically attempts to export the resolved specification graph, showing declared components, connections, and loss wiring. This describes the configuration-derived plan and does not trace tensor operations inside components. It can also be previewed in the [configuration wizard](../workflows/wizards.md).
+Composite training automatically attempts to export the resolved specification graph and requires no configuration. It shows declared components, connections, and loss wiring. This describes the configuration-derived plan and does **not** trace tensor operations inside components. It can also be previewed in the [configuration wizard](../workflows/wizards.md).
 
-Torchview provides a different view: it traces model execution to show internal operations and shapes. Enable it with:
+Torchview provides a different view and is disabled by default: it traces model execution to show internal operations and shapes. Enable it with:
 
 ```yaml
 inspection:
@@ -68,7 +68,7 @@ inspection:
     depth: 10
 ```
 
-These exports use the optional `model_graph` dependencies and a Graphviz executable. They are diagnostic artifacts; they do not determine model execution. Torchview export happens during post-training finalization. A failed optional graph export is recorded without discarding an otherwise usable training run.
+These exports use the optional `model_graph` dependencies and a Graphviz executable. They are diagnostic artifacts; they do not determine model execution. Torchview export happens during post-training finalization. A failed graph generation or export is recorded without discarding an otherwise usable training run.
 
 The input used for tracing depends on how the model was built:
 

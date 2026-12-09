@@ -99,6 +99,8 @@ Step wrappers also enforce the output contracts and manage recoverable failures.
 
 The execution calls run inside the `capture_console_streams()` context manager, which copies stderr into the run's log files, along with stdout when `capture_stdout=True`, while preserving terminal output. It restores the original streams when the block exits, including when execution raises an exception.
 
+<a id="stdout-capture-large-logs"></a>
+
 !!! warning "Stdout capture can produce very large logs"
     Use `capture_stdout=True` mainly for diagnosing short runs. The saved `stdout.log` retains repeated progress-bar updates that would normally overwrite the same line in the terminal, so it can grow rapidly during training. Stdout capture is disabled by default.
 
