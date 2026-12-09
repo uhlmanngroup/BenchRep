@@ -3611,8 +3611,26 @@
 
 <h1 id="selecting-prediction-exports">Selecting prediction exports<a class="headerlink" href="#selecting-prediction-exports" title="Permanent link">&para;</a></h1>
 <p>Exports collect selected prediction outputs into reusable artifacts: AnnData for representations and annotations, and reconstruction bundles for image pairs and their observations. The two export branches can be enabled independently.</p>
+<figure style="width: 100%; margin-inline: auto;">
+  <a class="br-image-light" href="../../../assets/concepts/prediction/prediction-exports-light.svg">
+    <img src="../../../assets/concepts/prediction/prediction-exports-light.svg"
+         alt="Mapping of prediction outputs to AnnData fields and reconstruction bundle files.">
+  </a>
+  <a class="br-image-dark" href="../../../assets/concepts/prediction/prediction-exports-dark.svg">
+    <img src="../../../assets/concepts/prediction/prediction-exports-dark.svg"
+         alt="Mapping of prediction outputs to AnnData fields and reconstruction bundle files.">
+  </a>
+  <figcaption>
+  AnnData keeps selected representations aligned with their sample annotations;
+  reconstruction bundles keep selected image pairs and their observations together.
+  Each reconstruction pair has its own bundle. Feature names in <code>var_names</code>
+  are stringified column indices (<code>"0"</code>, <code>"1"</code>, …).
+  Faded AnnData fields are not populated by prediction export.
+</figcaption>
+</figure>
+
 <h2 id="select-representations-for-anndata">Select representations for AnnData<a class="headerlink" href="#select-representations-for-anndata" title="Permanent link">&para;</a></h2>
-<p>AnnData export is enabled by default. For a canonical VAE, this fragment saves the posterior mean as the primary representation and also retains sampled latents:</p>
+<p>AnnData export is enabled by default. For a canonical VAE, this config snippet saves the posterior mean as the primary representation and also retains sampled latents:</p>
 <div class="highlight"><pre><span></span><code><span class="nt">exports</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">anndata</span><span class="p">:</span>
 <span class="w">    </span><span class="nt">enabled</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
