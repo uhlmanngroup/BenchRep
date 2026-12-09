@@ -1,5 +1,7 @@
 # Evaluation
 
+This section covers evaluation-specific behavior, building on the shared infrastructure described in [Workflow implementation](../workflows/workflow-anatomy.md).
+
 Evaluation asks what a representation preserves, how observations organize within it, and how well reconstructed images match their inputs. It operates on saved artifacts, so you can compare outputs from BenchRep models and external tools through the same workflow.
 
 The [`evaluate()`][benchrep.evaluate] entrypoint accepts an evaluation config and optionally a prediction manifest through [`EvaluationOverrides`][benchrep.EvaluationOverrides]. It does not load a model or run inference. Its two input branches can run independently or together:

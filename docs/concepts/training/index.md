@@ -1,5 +1,7 @@
 # Training
 
+This section covers training-specific behavior, building on the shared infrastructure described in [Workflow implementation](../workflows/workflow-anatomy.md).
+
 The training workflow brings the model and datamodule into Lightning's training loop. BenchRep constructs or accepts these objects, configures the Trainer and callbacks, and records the run and its checkpoints. The model owns the batch computation and objective; the workflow coordinates execution around it.
 
 Use [`train_ae()`][benchrep.train_ae], [`train_vae()`][benchrep.train_vae], [`train_composite()`][benchrep.train_composite], or [`train_yoyo()`][benchrep.train_yoyo] for the corresponding [model family](../models/index.md). Each accepts a training config and workflow overrides; YOYO requires a model override. Training also accepts callback instances through `runtime_callbacks`.
@@ -22,4 +24,4 @@ The returned result exposes the model, datamodule, and run records. **The in-mem
 - **[Callbacks and checkpoints](callbacks.md):** callback sources, checkpoint policies, early stopping, and interruption handling.
 - **[Monitoring and inspection](inspection.md):** logs, experiment tracking, gradient measurements, and architecture graphs.
 
-For the shared configuration-to-run lifecycle, see [Workflow implementation](../workflows/workflow-anatomy.md). Model-specific computations and loss aggregation are explained under [Models & objectives](../models/index.md).
+Model-specific computations and loss aggregation are explained under [Models & objectives](../models/index.md).

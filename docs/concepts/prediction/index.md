@@ -1,5 +1,7 @@
 # Prediction
 
+This section covers prediction-specific behavior, building on the shared infrastructure described in [Workflow implementation](../workflows/workflow-anatomy.md).
+
 Prediction applies a trained model to a dataset and exports representations, reconstructions, or both. It is a separate run, with its own configuration, directory, status report, and manifest, linked to a training run when one is supplied. YOYO can also predict from an externally supplied model without prior BenchRep training.
 
 Use [`predict_ae()`][benchrep.predict_ae], [`predict_vae()`][benchrep.predict_vae], [`predict_composite()`][benchrep.predict_composite], or [`predict_yoyo()`][benchrep.predict_yoyo] to match the model family. Supply the training manifest through `source.training_manifest_path` or [`PredictionOverrides`][benchrep.PredictionOverrides], unless using [standalone YOYO prediction](loading-models.md#standalone-yoyo-prediction).
