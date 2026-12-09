@@ -20,7 +20,7 @@ The concrete BenchRep models pass `self.parameters()` to the optimizer. This inc
 
 ## Schedule the learning rate
 
-An optional `optimizer.lr_scheduler` changes the optimizer's learning rate during training:
+Configure `optimizer.lr_scheduler` with a registered scheduler and its constructor `params`. See [PyTorch’s scheduler documentation](https://docs.pytorch.org/docs/stable/optim.html#how-to-adjust-learning-rate) for each built-in implementation’s parameters and behavior:
 
 ```yaml
 optimizer:
@@ -35,14 +35,14 @@ optimizer:
     frequency: 1
 ```
 
-`params` configures the scheduler itself; `interval` and `frequency` control when Lightning advances it. With `interval: epoch`, `frequency: 1` advances it after each epoch. With `interval: step`, it advances after optimizer updates, subject to Lightning's frequency check.
+`interval` and `frequency` control when Lightning advances the scheduler. The example advances it after every epoch; `interval: step` schedules updates during the training epoch instead.
 
 !!! note "Frequency with gradient accumulation"
-    For step-based scheduling, Lightning checks `frequency` against the training batch index and skips updates while accumulating gradients. It is therefore not a counter of completed optimizer steps. Use `frequency: 1` to advance after each optimizer update; [loss-weight schedules](../models/loss-weight-schedules.md#choose-the-position) use `global_step` directly and have different timing semantics.
+    With `interval: step`, Lightning checks `frequency` against the training batch index, not completed optimizer steps, and skips scheduler updates while accumulating gradients. Use `frequency: 1` to advance after each optimizer update.
 
-A metric-driven scheduler such as `reduce_on_plateau` also requires `monitor`, for example `losses/val/total_weighted_loss`. The metric must exist when the scheduler runs; coordinate its frequency with validation. Its monitor is independent of checkpointing and early stopping.
+`reduce_on_plateau` additionally requires a `monitor`, such as `losses/val/total_weighted_loss`, available whenever it runs. Coordinate scheduling with validation frequency. This monitor is independent of checkpointing and early stopping.
 
-Learning-rate scheduling and [loss-weight scheduling](../models/loss-weight-schedules.md) solve different problems. The former changes parameter-update behavior; the latter changes each objective's contribution to the total loss. See the [training schema](../../reference/schemas/training.md) and [scheduler catalogue](../../reference/components.md#catalogue-lr_scheduler) for supported settings and implementations.
+See the [training schema](../../reference/schemas/training.md) for configuration fields and the [scheduler catalogue](../../reference/components.md#catalogue-lr_scheduler) for registered choices. To schedule objective contributions instead, use [loss-weight schedules](../models/loss-weight-schedules.md).
 
 ## Configure the training loop
 
@@ -58,14 +58,14 @@ trainer:
   gradient_clip_val: 1.0
 ```
 
-BenchRep reserves `default_root_dir`, `logger`, `callbacks`, and `enable_checkpointing`. Configure their supported equivalents through `run`, `logger`, `checkpointing`, `early_stopping`, and `additional_callbacks`. These controls let BenchRep keep artifacts and callbacks consistent with the run's records.
+BenchRep reserves `default_root_dir`, `logger`, `callbacks`, and `enable_checkpointing`. Configure their supported equivalents through the config sections `run`, `logger`, `checkpointing`, `early_stopping`, and `additional_callbacks`. These controls let BenchRep keep artifacts and callbacks consistent with the run's records.
 
 The training workflow calls `Trainer.fit()`, which performs training and any configured validation. It does not run a separate test loop. For held-out assessment, run [prediction](../prediction/index.md) on the intended dataset and then [evaluation](../evaluation/index.md).
 
 ## Implementation: constructing optimizers at the right time
 
-`build_optimizer_factory()` captures the registered optimizer constructor and its parameters. If configured, `build_lr_scheduler_factory()` does the same for the scheduler. The model stores these factories and calls them later from `configure_optimizers()`, when its parameters and then the optimizer are available.
+Unlike the other builders in the assembly layer, `build_optimizer_factory()` and `build_lr_scheduler_factory()` capture registered constructors and their parameters and return factories for deferred construction. The model stores these factories and calls them later from `configure_optimizers()`, when its parameters and then the optimizer are available.
 
-The scheduler factory validates its constructor arguments, checks that the resulting scheduler belongs to the supplied optimizer, and returns Lightning's scheduler settings. `ReduceLROnPlateau` additionally requires a monitor. See the [optimizer builder](https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/assembly/builders/optimizer_builder.py) for both factories.
+`build_lr_scheduler_factory()` validates the constructor arguments before returning the factory. When called, the factory constructs the scheduler, checks that it uses the supplied optimizer, and returns Lightning's scheduler settings. `ReduceLROnPlateau` additionally requires a monitor. See the [optimizer builder](https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/assembly/builders/optimizer_builder.py) for both factories.
 
 `build_trainer()` combines the loop settings with BenchRep's logger and callbacks, then the workflow calls `Trainer.fit()`. Lightning handles accumulation, clipping, and optimizer stepping around the model's hooks. See the [Trainer builder](https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/assembly/builders/trainer_builder.py), and the [canonical](../models/canonical.md#implementation) and [composite](../models/composite.md#implementation) implementations for the model-side computation.
