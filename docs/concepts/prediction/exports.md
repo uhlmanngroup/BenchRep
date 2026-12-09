@@ -2,9 +2,27 @@
 
 Exports collect selected prediction outputs into reusable artifacts: AnnData for representations and annotations, and reconstruction bundles for image pairs and their observations. The two export branches can be enabled independently.
 
+<figure style="width: 100%; margin-inline: auto;">
+  <a class="br-image-light" href="../../assets/concepts/prediction/prediction-exports-light.svg">
+    <img src="../../assets/concepts/prediction/prediction-exports-light.svg"
+         alt="Mapping of prediction outputs to AnnData fields and reconstruction bundle files.">
+  </a>
+  <a class="br-image-dark" href="../../assets/concepts/prediction/prediction-exports-dark.svg">
+    <img src="../../assets/concepts/prediction/prediction-exports-dark.svg"
+         alt="Mapping of prediction outputs to AnnData fields and reconstruction bundle files.">
+  </a>
+  <figcaption>
+  AnnData keeps selected representations aligned with their sample annotations;
+  reconstruction bundles keep selected image pairs and their observations together.
+  Each reconstruction pair has its own bundle. Feature names in <code>var_names</code>
+  are stringified column indices (<code>"0"</code>, <code>"1"</code>, …).
+  Faded AnnData fields are not populated by prediction export.
+</figcaption>
+</figure>
+
 ## Select representations for AnnData
 
-AnnData export is enabled by default. For a canonical VAE, this fragment saves the posterior mean as the primary representation and also retains sampled latents:
+AnnData export is enabled by default. For a canonical VAE, this config snippet saves the posterior mean as the primary representation and also retains sampled latents:
 
 ```yaml
 exports:
