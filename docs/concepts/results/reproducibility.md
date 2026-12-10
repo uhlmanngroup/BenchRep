@@ -39,7 +39,7 @@ Prediction can inherit the training seed, worker-seeding choice, deterministic s
 
 Random reconstruction-example selection has its own local generator. Its configured seed defaults to the resolved prediction seed, allowing example selection to be controlled separately from inference. Changing the number or order of prediction samples can still change the selected examples.
 
-For internally built VAEs, decoding the posterior mean removes latent sampling from the reconstruction path. It does not guarantee that every other operation is deterministic. External models own their prediction behavior. See [Canonical models](../models/canonical.md) and [Selecting prediction exports](../prediction/exports.md).
+For internally built VAEs, decoding the posterior mean removes latent sampling from the reconstruction path. It does not guarantee that every other operation is deterministic. External models own their prediction behavior. See [canonical models](../models/canonical.md) and [Selecting prediction exports](../prediction/exports.md).
 
 Reusing the training seed also does not select its held-out validation subset automatically. Prediction data selection and transform inheritance are separate decisions; see [Splits and dataloaders](../data/datamodules.md).
 

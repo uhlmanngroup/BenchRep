@@ -64,7 +64,7 @@ With a linked manifest, prediction inherits applicable settings that have not be
 
 Inheriting a dataset config does not recover the exact validation subset. Prediction constructs a dataset independently and reads its selected split. See [Prediction data](../data/datamodules.md#prediction-data) and [Transform inheritance](../data/transforms.md#prediction-inherits-validation-processing).
 
-Internally built VAEs decode the posterior mean by default during prediction; `inference.canonical_vae_reconstruction_latent_source: sample` selects sampled latents instead. Composite models can [reroute selected assembly inputs](../workflows/overrides.md#adjust-composite-wiring-for-prediction), such as a decoder's input from a latent sample to its mean. These are family-specific controls, described in [Canonical models](../models/canonical.md) and [Composite models](../models/composite.md).
+Internally built VAEs decode the posterior mean by default during prediction; `inference.canonical_vae_reconstruction_latent_source: sample` selects sampled latents instead. Composite models can [reroute selected assembly inputs](../workflows/overrides.md#adjust-composite-wiring-for-prediction), such as a decoder's input from a latent sample to its mean. These are family-specific controls, described in [canonical models](../models/canonical.md) and [Composite models](../models/composite.md).
 
 ## Implementation: reconstruct, load, predict
 

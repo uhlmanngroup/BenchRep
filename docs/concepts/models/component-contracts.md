@@ -111,7 +111,7 @@ Canonical models determine how encoders and decoders are called and how their re
 | Encoder | Vector `output_dim` | `input_shape` and intermediate `feature_shape` |
 | Decoder | Latent `input_dim` | Image `output_shape` |
 
-Optional shape properties may return `None`. Canonical construction uses the exposed dimensions to configure compatible decoders and VAE heads, and checks image input/output agreement when both shapes are available. Where supported, an encoder's spatial feature shape can also supply an upsampling decoder's initial shape. See [Canonical construction](canonical.md#construction-and-module-ownership) for the implementation.
+Optional shape properties may return `None`. Canonical construction uses the exposed dimensions to configure compatible decoders and VAE heads, and checks image input/output agreement when both shapes are available. Where supported, an encoder's spatial feature shape can also supply an upsampling decoder's initial shape. See [canonical construction](canonical.md#construction-and-module-ownership) for the implementation.
 
 ### Composite models: configurable connections
 
