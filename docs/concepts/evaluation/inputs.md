@@ -54,7 +54,7 @@ Automatic activation uses the available inputs and enabled analyses; it does not
 
 ## Implementation
 
-`resolve_evaluation_config()` creates an `EvaluationRunSpec` containing the artifact paths, selected analyses, and upstream provenance. `prepare_evaluate_source_inputs()` then loads and validates the artifacts and checks required dependencies. Once the AnnData columns are known, `finalize_evaluation_step_spec()` resolves unspecified external clustering-metric activation from the available annotations. See the [evaluation resolver](https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/assembly/resolvers/evaluation_config_resolver.py) and [source-input validation](https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/runtime/evaluate_run_validation.py).
+`resolve_evaluation_config()` creates an `EvaluationRunSpec` containing artifact paths, upstream provenance, and resolved evaluation settings. Its `step_spec` field holds an `EvaluationStepSpec` describing analysis activation, parameters, and metric selections. `prepare_evaluate_source_inputs()` then loads and validates the artifacts and checks required dependencies. Once the AnnData columns are known, `finalize_evaluation_step_spec()` resolves unspecified external clustering-metric activation from the available annotations. See the [evaluation resolver](https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/assembly/resolvers/evaluation_config_resolver.py) and [source-input validation](https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/runtime/evaluate_run_validation.py).
 
 <figure style="width: 100%; margin-inline: auto;">
   <a class="br-image-light" href="../../assets/concepts/evaluation/evaluation-pipelines-light.svg">
