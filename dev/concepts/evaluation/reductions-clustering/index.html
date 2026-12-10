@@ -3534,13 +3534,13 @@
 <h1 id="reductions-and-clustering">Reductions and clustering<a class="headerlink" href="#reductions-and-clustering" title="Permanent link">&para;</a></h1>
 <p>BenchRep adds reduced coordinates and cluster assignments to the input AnnData while preserving its original feature matrix. The methods can use different representations, so a reduction does not automatically become the input to later clustering or metrics.</p>
 <h2 id="choose-a-representation-deliberately">Choose a representation deliberately<a class="headerlink" href="#choose-a-representation-deliberately" title="Permanent link">&para;</a></h2>
-<p>The methods do not all consume the same input automatically:</p>
+<p>The methods differ in which representation they analyze:</p>
 <table>
 <thead>
 <tr>
 <th>Method</th>
 <th>Implementation</th>
-<th>Input</th>
+<th>Input data</th>
 <th>Default output</th>
 </tr>
 </thead>
@@ -3554,13 +3554,13 @@
 <tr>
 <td>UMAP</td>
 <td>Scanpy</td>
-<td><code>use_rep</code> / Scanpy representation selection</td>
+<td><code>adata.X</code> or a matrix in <code>adata.obsm</code></td>
 <td><code>adata.obsm["X_umap"]</code></td>
 </tr>
 <tr>
 <td>t-SNE</td>
 <td>Scanpy</td>
-<td><code>use_rep</code> / Scanpy representation selection</td>
+<td><code>adata.X</code> or a matrix in <code>adata.obsm</code></td>
 <td><code>adata.obsm["X_tsne"]</code></td>
 </tr>
 <tr>
@@ -3572,7 +3572,7 @@
 <tr>
 <td>Leiden</td>
 <td>Scanpy</td>
-<td>Neighbor graph constructed from <code>use_rep</code> / Scanpy representation selection</td>
+<td>Neighbor graph built from <code>adata.X</code> or a matrix in <code>adata.obsm</code></td>
 <td><code>adata.obs["leiden"]</code></td>
 </tr>
 <tr>
@@ -3583,7 +3583,7 @@
 </tr>
 </tbody>
 </table>
-<p>For UMAP, t-SNE, and Leiden, <code>use_rep: X</code> explicitly selects the original matrix; a named <code>obsm</code> entry selects that representation. When <code>use_rep</code> is omitted, Scanpy chooses a representation according to its own rules, potentially using or computing PCA. <code>n_pcs</code> controls how many principal components are used where applicable.</p>
+<p>For UMAP, t-SNE, and Leiden, <code>use_rep: X</code> explicitly selects the original matrix; a named <code>obsm</code> entry selects that representation. When <code>use_rep</code> is omitted, BenchRep passes <code>None</code> and delegates to Scanpy's default, potentially using or computing PCA. <code>n_pcs</code> controls how many principal components are used where applicable.</p>
 <p><strong class="highlight">Computing PCA or UMAP does not redirect every subsequent analysis to that reduction.</strong> KMeans and HDBSCAN still cluster <code>X</code>, and internal clustering metrics still measure geometry in <code>X</code>, even if Leiden used another representation. To change the common representation for all analyses, supply it in <code>X</code>; see <a href="../inputs/#anndata-as-the-representation-interface">AnnData as the representation interface</a>.</p>
 <h2 id="configure-reductions-and-clusters">Configure reductions and clusters<a class="headerlink" href="#configure-reductions-and-clusters" title="Permanent link">&para;</a></h2>
 <p>For example, this config computes a UMAP directly from the saved embedding and fits ten KMeans clusters to the same embedding:</p>
@@ -3602,8 +3602,14 @@
 <span class="w">      </span><span class="nt">n_clusters</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">10</span>
 </code></pre></div>
 <p>PCA is enabled automatically when AnnData is available; its default number of components is the smaller of 30, the observation count, and the feature count. UMAP, t-SNE, and every clustering method require explicit activation. KMeans additionally requires <code>n_clusters</code>.</p>
-<p>KMeans uses a fixed cluster count; Leiden finds graph communities at a chosen resolution; HDBSCAN identifies density-based groups and can leave observations unassigned as noise. Their partitions can differ from apparent groups in a projection, especially when the clustering and projection use different representations.</p>
+<p><a href="https://scikit-learn.org/stable/modules/generated/sklearn.cluster.KMeans.html">KMeans</a> uses a fixed cluster count; <a href="https://scanpy.scverse.org/en/stable/api/generated/scanpy.tl.leiden.html">Leiden</a> finds graph communities at a chosen resolution; <a href="https://scikit-learn.org/stable/modules/generated/sklearn.cluster.HDBSCAN.html">HDBSCAN</a> identifies density-based groups and can leave observations unassigned as noise.</p>
 <p>Configuration exposes method parameters, output keys, seeds, and overwrite behavior. Full accepted settings are in the <a href="../../../reference/schemas/evaluation/">evaluation schema reference</a>. Preprocessing such as scaling features should be chosen before evaluation; BenchRep does not automatically standardize the matrix for these methods.</p>
+<p>PCA, t-SNE, KMeans, and HDBSCAN forward additional non-null fields in their <code>params</code> mapping as backend keyword arguments. UMAP and Leiden instead accept separate mappings: </p>
+<ul>
+<li><code>params.neighbors_kwargs</code>: passed to <code>scanpy.pp.neighbors()</code> by both methods.</li>
+<li>UMAP's <code>params.umap_kwargs</code>: passed to <code>scanpy.tl.umap()</code>.</li>
+<li>Leiden's <code>params.leiden_kwargs</code>: passed to <code>scanpy.tl.leiden()</code>.</li>
+</ul>
 <details class="warning" open="open">
 <summary>UMAP and Leiden own separate neighbor graphs</summary>
 <p>Both methods construct a graph and default to the neighbor key <code>neighbors</code>. If both are enabled, give them distinct <code>params.neighbors_key</code> values, such as <code>umap_neighbors</code> and <code>leiden_neighbors</code>, to preserve both graphs. Otherwise, the resolver rejects their shared key unless Leiden explicitly permits overwriting it. Matching graph parameters do not make the two steps share a computed graph.</p>
@@ -3614,7 +3620,7 @@
 <p>Existing output keys are preserved unless that step's <code>params.overwrite</code> allows replacement. An output collision is a recoverable step failure; it does not silently rename the result. Choose distinct <code>key_added</code> values when retaining several analyses in the same artifact.</p>
 <h2 id="implementation">Implementation<a class="headerlink" href="#implementation" title="Permanent link">&para;</a></h2>
 <p>The <code>run_pca()</code>, <code>run_umap()</code>, and <code>run_tsne()</code> functions adapt their estimators to AnnData; <code>run_kmeans()</code>, <code>run_leiden()</code>, and <code>run_hdbscan()</code> do the same for clustering. They validate inputs and output keys, run the estimator, and attach results and method metadata. See <a href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/evaluation/embeddings/reductions.py">embeddings/reductions.py</a> and <a href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/evaluation/embeddings/clustering.py">embeddings/clustering.py</a>.</p>
-<p>The <a href="../inputs/#implementation">pipeline</a> runs reductions before clustering and adopts each returned AnnData only on success. A failed clustering skips its dependent metrics without blocking unrelated analyses. Figures read the resulting coordinates and labels afterward; plotting does not determine the clusters.</p>
+<p>The <a href="../inputs/#implementation">pipeline</a> runs reductions before clustering and adopts each returned AnnData only on success. A recoverable clustering failure skips its dependent metrics without blocking unrelated analyses.</p>
 
 
 

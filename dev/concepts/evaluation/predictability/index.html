@@ -3532,10 +3532,9 @@
 
 
 <h1 id="predictability-probes">Predictability probes<a class="headerlink" href="#predictability-probes" title="Permanent link">&para;</a></h1>
-<p>A predictability probe is a supervised estimator trained on a saved representation to predict an observation annotation. It measures whether that information is accessible from the embedding, without retraining the representation model.</p>
-<p>Comparing linear and nonlinear probes shows how readily an annotation can be predicted from the representation. A dummy baseline estimates performance without using the embedding.</p>
+<p>A predictability probe is a supervised estimator trained to predict an observation annotation from a saved representation, assessing how readily that information can be recovered. Built-ins include linear and nonlinear probes, plus a dummy baseline that measures performance without using the embedding.</p>
 <h2 id="define-the-target-and-probes">Define the target and probes<a class="headerlink" href="#define-the-target-and-probes" title="Permanent link">&para;</a></h2>
-<p>Features come from <code>adata.X</code>; each key in <code>metrics.predictability.targets</code> names a column of <code>adata.obs</code>. Targets are evaluated independently and can use different tasks and settings:</p>
+<p>Probes can be configured under <code>metrics</code>. Features come from <code>adata.X</code>; each key in <code>metrics.predictability.targets</code> names a column of <code>adata.obs</code>. Targets are evaluated independently and can use different tasks and settings:</p>
 <div class="highlight"><pre><span></span><code><span class="nt">metrics</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">predictability</span><span class="p">:</span>
 <span class="w">    </span><span class="nt">enabled</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
@@ -3547,7 +3546,8 @@
 <span class="w">        </span><span class="nt">task</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">regression</span>
 <span class="w">        </span><span class="nt">selected</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">dummy</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">linear</span><span class="p p-Indicator">]</span>
 </code></pre></div>
-<p>This fragment requires both observation columns in the AnnData input. Classification predicts categories; regression predicts numeric values. Selecting one task does not infer the other from the column's dtype.</p>
+<p>This config fragment requires both <code>label</code> and <code>measured_value</code> columns to be in the AnnData input. <code>task</code> defaults to <code>classification</code>; set it to <code>regression</code> for regression targets. BenchRep does not infer the task from the target column's dtype.</p>
+<p>All built-in probes use scikit-learn estimators except <code>xgboost</code>, which uses XGBoost.</p>
 <table>
 <thead>
 <tr>
@@ -3590,34 +3590,36 @@
 </tbody>
 </table>
 <p>Omitting <code>selected</code> uses all listed probes except optional XGBoost. <code>selected: all</code> uses every registered probe. Predictability itself remains disabled until explicitly enabled, avoiding an unexpectedly expensive set of fits.</p>
-<p>Probe-specific settings live under the target's <code>params</code>. An explicit <code>linear</code> mapping must identify <code>model: logistic_regression</code> for classification or <code>model: ridge</code> for regression. Full parameters and dependency requirements appear in the <a href="../../../reference/schemas/evaluation/">evaluation schema reference</a> and <a href="../../../reference/components/">component catalogue</a>.</p>
+<p>As with <a href="../metrics/#select-metrics-and-parameters">metric groups</a>, probe settings are supplied by name under <code>params</code>, here within each target's configuration. When configuring <code>params.linear</code>, identify which estimator's parameters you are supplying: <code>model: logistic_regression</code> for classification or <code>model: ridge</code> for regression. Full parameters and dependency requirements appear in the <a href="../../../reference/schemas/evaluation/">evaluation schema reference</a> and <a href="../../../reference/components/">component catalogue</a>.</p>
 <h2 id="estimate-performance-on-held-out-observations">Estimate performance on held-out observations<a class="headerlink" href="#estimate-performance-on-held-out-observations" title="Permanent link">&para;</a></h2>
-<p>Probes are scored on held-out cross-validation folds. Defaults are five outer folds, stratified for classification and ordinary K-fold for regression, with shuffling and seed 137. The default scores are balanced accuracy and R², respectively.</p>
-<p>These folds partition the <strong>evaluation artifact</strong>, independently of the representation model's training/validation split. Probes for a target share its configured splitting strategy. Linear, k-NN, and RBF-SVM probes standardize features by default within each training fold, using a scikit-learn pipeline to keep test observations out of preprocessing fits.</p>
+<p>Probes are scored on held-out cross-validation folds. Defaults are 5 outer folds, stratified for classification and ordinary K-fold for regression, with seeded shuffling. The default scores are balanced accuracy and R², respectively.</p>
+<p>Probes for a target share its configured splitting strategy. Linear, k-NN, and RBF-SVM probes standardize features by default within each training fold, using a scikit-learn pipeline to keep test observations out of preprocessing fits.</p>
 <p>For related observations that should stay together, choose a grouped strategy and provide an observation column identifying the groups:</p>
 <div class="highlight"><pre><span></span><code><span class="nt">metrics</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">predictability</span><span class="p">:</span>
 <span class="w">    </span><span class="nt">enabled</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
 <span class="w">    </span><span class="nt">targets</span><span class="p">:</span>
 <span class="w">      </span><span class="nt">label</span><span class="p">:</span>
+<span class="w">        </span><span class="nt">task</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">classification</span>
 <span class="w">        </span><span class="nt">selected</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">dummy</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">linear</span><span class="p p-Indicator">]</span>
 <span class="w">        </span><span class="nt">cv</span><span class="p">:</span>
 <span class="w">          </span><span class="nt">method</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">stratified_group_kfold</span>
 <span class="w">          </span><span class="nt">group_key</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">subject_id</span>
 <span class="w">          </span><span class="nt">n_splits</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">5</span>
 </code></pre></div>
-<p>The grouped splitter keeps each group entirely within one fold. Ordinary stratification aims to preserve class proportions but does not prevent related observations from entering both training and test partitions. The available observations, classes, and groups must support the requested number of folds.</p>
-<div class="admonition warning">
-<p class="admonition-title">What cross-validation protects</p>
-<p>Probe cross-validation separates the probe's fitting data from its scoring data. It cannot undo information leakage introduced earlier, such as fitting preprocessing on held-out observations or using their labels to choose the representation. Choose the evaluation population and upstream training procedure according to the generalization question you want to answer.</p>
+<p><a href="https://scikit-learn.org/stable/modules/generated/sklearn.model_selection.StratifiedGroupKFold.html"><code>stratified_group_kfold</code></a> keeps each group within one fold while approximating target-class proportions; a fold may contain multiple groups. Ordinary <a href="https://scikit-learn.org/stable/modules/generated/sklearn.model_selection.StratifiedKFold.html"><code>stratified_kfold</code></a> preserves class proportions without enforcing group separation. The available observations, classes, and groups must support the requested number of folds.</p>
+<div class="admonition note">
+<p class="admonition-title">Scope of probe cross-validation</p>
+<p>Probe cross-validation separates probe fitting from scoring. Its scores can still be biased if the held-out observations were used earlier to fit preprocessing or select the representation.</p>
 </div>
 <h2 id="tune-inside-the-training-folds">Tune inside the training folds<a class="headerlink" href="#tune-inside-the-training-folds" title="Permanent link">&para;</a></h2>
-<p>Hyperparameter tuning is disabled by default. Enable it and provide list-valued estimator parameters to search candidate values:</p>
+<p>BenchRep supports hyperparameter tuning through <strong>nested cross-validation</strong>, separating parameter selection from performance estimation. Tuning is disabled by default; enable it and provide lists of candidate values for the estimator parameters you want to tune:</p>
 <div class="highlight"><pre><span></span><code><span class="nt">metrics</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">predictability</span><span class="p">:</span>
 <span class="w">    </span><span class="nt">enabled</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
 <span class="w">    </span><span class="nt">targets</span><span class="p">:</span>
 <span class="w">      </span><span class="nt">label</span><span class="p">:</span>
+<span class="w">        </span><span class="nt">task</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">classification</span>
 <span class="w">        </span><span class="nt">selected</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">linear</span><span class="p p-Indicator">]</span>
 <span class="w">        </span><span class="nt">tuning</span><span class="p">:</span>
 <span class="w">          </span><span class="nt">enabled</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
@@ -3628,13 +3630,16 @@
 <span class="w">            </span><span class="nt">model</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">logistic_regression</span>
 <span class="w">            </span><span class="nt">C</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">0.1</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">1.0</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">10.0</span><span class="p p-Indicator">]</span>
 </code></pre></div>
-<p>For each outer fold, an inner grid search selects parameters using only that outer fold's training observations. The chosen estimator then scores the untouched outer test observations. The inner splitter follows the outer strategy, including group boundaries when applicable, and uses the same scoring rule. This is <strong>nested cross-validation</strong>: parameter selection and final scoring happen on different partitions.</p>
-<p>Scalar parameters stay fixed. List-valued parameters require tuning, and enabling tuning requires a candidate list for at least one selected probe. The cost grows with the number of candidates and inner and outer folds, so start with a small probe set when checking a configuration.</p>
+<p>For each outer fold, an inner grid search selects parameters using only that outer fold's training observations. The chosen estimator then scores the untouched outer test observations. The inner splitter follows the outer strategy, including group boundaries when applicable, and uses the same scoring rule.</p>
+<p>Scalar parameters stay fixed; list-valued parameters define tuning candidates and require tuning to be enabled. Enabling tuning requires a candidate list for at least one selected probe. Note that the number of fits grows with the number of parameter combinations multiplied by the inner and outer fold counts.</p>
 <h2 id="results-and-implementation">Results and implementation<a class="headerlink" href="#results-and-implementation" title="Permanent link">&para;</a></h2>
-<p>In the result mapping, <code>metrics.predictability.&lt;target&gt;</code> records each probe's fold scores, mean, sample standard deviation across folds, and selected parameters per fold when tuned. Negated error scorers follow scikit-learn's higher-is-better convention. The workflow does not export a final fitted probe.</p>
-<p><code>compute_predictability_metrics()</code> coordinates one target's probes. <code>resolve_predictability_inputs()</code> prepares features, encoded classification labels or regression values, and optional groups; <code>build_predictability_cv()</code> constructs the splitters. Registered probe builders return an estimator and optional parameter grid, placing standardization inside the estimator pipeline and mapping tuning keys to its nested estimator.</p>
-<p><code>evaluate_predictability_probe()</code> clones the estimator for each outer fold. With tuning enabled, it runs <code>GridSearchCV</code> on that fold's training observations, passing their group labels when required, then scores the outer test fold. See the <a href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/evaluation/embeddings/predictability.py">predictability runner</a> and <a href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/evaluation/embeddings/predictability_probes.py">probe builders</a>.</p>
-<p>Expected fitting or split failures are reported as recoverable failures. Successful probes can remain available if another fails; if all selected probes fail recoverably, that target's step fails. Other evaluation analyses can still continue under the <a href="../inputs/#implementation">pipeline's failure rules</a>.</p>
+<p>For the target <code>label</code>, <code>evaluation_result.get_metric("predictability", "label")</code> returns its results. The target's <code>probes</code> mapping records each probe's fold scores, mean, sample standard deviation across folds, and selected parameters per fold when tuned. See <a href="../metrics/#read-the-results">Read the results</a> for AnnData storage and JSON export.</p>
+<p>Negated error scorers follow scikit-learn's higher-is-better convention. The workflow does not export a final fitted probe.</p>
+<p>During configuration resolution, each target becomes a <code>PredictabilityTargetSpec</code> containing its task, selected probes, and resolved probe, CV, and tuning settings. These objects are collected in the shared <code>EvaluationStepSpec</code>'s <code>predictability_targets</code> field.</p>
+<p><code>compute_predictability_metrics()</code> runs as a separate AnnData pipeline step for each target. It validates the target data and calls <code>resolve_predictability_inputs()</code>, which returns a <code>PredictabilityInputSpec</code> containing feature, target, and optional group arrays. The coordinator then encodes classification labels. <code>build_predictability_cv()</code> returns a <code>PredictabilityCVSpec</code> containing the outer splitter, optional inner splitter, and whether grouping is required.</p>
+<p>Registered probe builders return a <code>PredictabilityProbeSpec</code> containing an estimator and its parameter grid. When standardization is enabled, the builder wraps the estimator in a scikit-learn pipeline and adjusts tuning parameter names to address the wrapped estimator. See the <a href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/evaluation/embeddings/predictability_probes.py">probe builders</a>.</p>
+<p><code>evaluate_predictability_probe()</code> clones the estimator for each outer fold. Without tuning, it fits on that fold's training observations and scores its test observations. With tuning, <code>GridSearchCV</code> selects parameters through inner CV and refits the best configuration on the full outer training fold before scoring the outer test fold. Grouped tuning receives only the corresponding training-fold group labels. The function returns a <code>PredictabilityProbeResult</code>, which the coordinator stores under the probe's name. See the <a href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/evaluation/embeddings/predictability.py">predictability runner</a>.</p>
+<p>Recoverable split or fitting failures and non-finite scores invalidate the affected probe's entire result, rather than retaining an incomplete set of fold scores. Successful probes are retained when another fails recoverably; if all selected probes fail, the target's step fails. Unexpected exceptions propagate. Other analyses continue after recoverable failures according to the <a href="../inputs/#implementation">pipeline's failure rules</a>.</p>
 
 
 

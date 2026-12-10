@@ -3554,7 +3554,7 @@
 
 
 <h1 id="metrics-and-their-contracts">Metrics and their contracts<a class="headerlink" href="#metrics-and-their-contracts" title="Permanent link">&para;</a></h1>
-<p>Evaluation metrics turn saved representations or reconstruction pairs into measurements. They are separate from training losses: they do not contribute gradients, and their results may be scalars, vectors, or named collections of either.</p>
+<p>Evaluation metrics measure properties of saved representations or reconstruction pairs, returning scalars, vectors, or named collections of either.</p>
 <h2 id="what-each-metric-group-measures">What each metric group measures<a class="headerlink" href="#what-each-metric-group-measures" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -3569,53 +3569,60 @@
 <tr>
 <td>Internal clustering</td>
 <td><code>adata.X</code>, cluster assignments</td>
-<td>How separated and compact are the groups in the embedding space?</td>
+<td>How compact and separated are the clusters?</td>
 <td>Silhouette, Calinski–Harabasz, Davies–Bouldin</td>
 </tr>
 <tr>
 <td>External clustering</td>
 <td>Reference labels, cluster assignments</td>
-<td>How well do groups agree with known labels?</td>
+<td>How well do clusters match reference labels?</td>
 <td>Adjusted mutual information, adjusted Rand index, homogeneity</td>
 </tr>
 <tr>
 <td>Embedding</td>
 <td><code>adata.X</code></td>
-<td>How are values distributed across embedding dimensions?</td>
+<td>How are values distributed per dimension?</td>
 <td>Mean, median, standard deviation, minimum, maximum, quantiles</td>
 </tr>
 <tr>
 <td>Reconstruction</td>
 <td>Input and reconstructed image arrays</td>
-<td>How closely do the saved images match?</td>
+<td>How closely do reconstructions match the inputs?</td>
 <td>MAE, MSE, RMSE, maximum absolute error</td>
 </tr>
 </tbody>
 </table>
-<p>External clustering metrics use <code>metrics.clustering.external.label_key</code>, which defaults to <code>label</code> in <code>adata.obs</code>. Those labels score the resulting clusters; they are not supplied to the clustering algorithm. Internal metrics need suitable cluster assignments and can be undefined, for example when only one cluster remains. HDBSCAN noise handling is described under <a href="../reductions-clustering/#interpret-and-retain-the-outputs">Reductions and clustering</a>.</p>
+<p>External clustering metrics use <code>metrics.clustering.external.label_key</code>, which defaults to <code>label</code> in <code>adata.obs</code>. Internal metrics need suitable cluster assignments and can be undefined, for example when only one cluster remains. HDBSCAN noise handling is described under <a href="../reductions-clustering/#interpret-and-retain-the-outputs">Reductions and clustering</a>.</p>
 <p>The registered <a href="../../../reference/components/#clustering-metric-implementation">Calinski–Harabasz implementation</a> promotes its input to float64 to avoid overflow on low-precision embeddings. Stored representations and other metrics are unchanged.</p>
 <p>Embedding statistics describe the representation's scale and distribution, rather than its task performance. For a supervised question such as whether an embedding preserves a particular annotation, use <a href="../predictability/">Predictability probes</a>.</p>
 <h2 id="select-metrics-and-parameters">Select metrics and parameters<a class="headerlink" href="#select-metrics-and-parameters" title="Permanent link">&para;</a></h2>
 <p>Within a metric group, <code>selected</code> accepts registered names or aliases:</p>
 <div class="highlight"><pre><span></span><code><span class="nt">metrics</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">embedding</span><span class="p">:</span>
-<span class="w">    </span><span class="nt">selected</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">mean</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">standard_deviation</span><span class="p p-Indicator">]</span>
+<span class="w">    </span><span class="nt">selected</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">mean</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">standard_deviation</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">quantiles</span><span class="p p-Indicator">]</span>
+<span class="w">    </span><span class="nt">params</span><span class="p">:</span>
+<span class="w">      </span><span class="nt">standard_deviation</span><span class="p">:</span>
+<span class="w">        </span><span class="nt">ddof</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1</span>
+<span class="w">      </span><span class="nt">quantiles</span><span class="p">:</span>
+<span class="w">        </span><span class="nt">q</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">0.05</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">0.5</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">0.95</span><span class="p p-Indicator">]</span>
+
 <span class="w">  </span><span class="nt">clustering</span><span class="p">:</span>
 <span class="w">    </span><span class="nt">external</span><span class="p">:</span>
 <span class="w">      </span><span class="nt">label_key</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">label</span>
 <span class="w">      </span><span class="nt">selected</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">adjusted_mutual_info</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">adjusted_rand_index</span><span class="p p-Indicator">]</span>
+
 <span class="w">  </span><span class="nt">reconstruction</span><span class="p">:</span>
 <span class="w">    </span><span class="nt">selected</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">mse</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">mae</span><span class="p p-Indicator">]</span>
 <span class="w">    </span><span class="nt">reduction</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">both</span>
 </code></pre></div>
-<p>This is a config fragment; its groups still follow their <a href="../inputs/#select-the-work-to-perform">activation rules</a>. Omitting <code>selected</code>, or setting it to <code>null</code>, uses the curated workflow defaults. An explicit list selects exactly those metrics. <code>selected: all</code> includes every currently registered metric in the group, including external registrations, so its contents can change when the process registers more components.</p>
-<p>Group <code>params</code> maps metric names to keyword arguments for their functions. Use <a class="autorefs autorefs-internal" title="inspect_registry
+<p>Each <a href="../inputs/#select-the-work-to-perform">enabled metric group</a> uses its workflow defaults when <code>selected</code> is omitted or <code>null</code>. An explicit list selects only the named metrics. <code>selected: all</code> includes every metric registered in that group, including external registrations.</p>
+<p>The group's <code>params</code> mapping supplies keyword arguments by metric name or alias. These are used when the metric runs, whether selected explicitly, by default, or through <code>selected: all</code>. Use <a class="autorefs autorefs-internal" title="inspect_registry
 
-    function" href="../../../reference/registries/#benchrep.inspect_registry"><code>inspect_registry()</code></a> to inspect the accepted arguments, for example <code>inspect_registry("internal_clustering_metric", "silhouette")</code>. The <a href="../../../reference/components/">component catalogue</a> lists metric registries and built-ins.</p>
+    function" href="../../../reference/registries/#benchrep.inspect_registry"><code>inspect_registry()</code></a> to inspect the accepted arguments, for example <code>inspect_registry("embedding_metric", "quantiles")</code>. The <a href="../../../reference/components/">component catalogue</a> lists metric registries and built-ins.</p>
 <h2 id="result-contracts">Result contracts<a class="headerlink" href="#result-contracts" title="Permanent link">&para;</a></h2>
-<p>An evaluation registry entry is an <a class="autorefs autorefs-internal" title="EvaluationMetric
+<p>As previously discussed, architecture and loss registries use <a href="../../models/component-contracts/"><code>ArchitectureComponent</code></a> and <a href="../../models/losses/"><code>LossComponent</code></a> entries, respectively. Evaluation metric registries use another entry type, <a class="autorefs autorefs-internal" title="EvaluationMetric
 
-    dataclass" href="../../../reference/interfaces/#benchrep.evaluation.metrics.contracts.EvaluationMetric"><code>EvaluationMetric</code></a> wrapper. It associates a callable with the kind of result it promises:</p>
+    dataclass" href="../../../reference/interfaces/#benchrep.evaluation.metrics.contracts.EvaluationMetric"><code>EvaluationMetric</code></a>, a dataclass pairing a callable with its expected result type:</p>
 <table>
 <thead>
 <tr>
@@ -3642,10 +3649,40 @@
 </tr>
 </tbody>
 </table>
-<p>Vector metrics declare <code>vector_axis</code>. The evaluator supplies the actual axis labels and checks the vector length against them. Embedding evaluation supports <code>embedding_dimension</code>; reconstruction evaluation supports <code>reconstruction_channel</code>. A metric cannot invent an axis that its consuming evaluator does not provide.</p>
-<p>Results are normalized to a common storage format: scalars have <code>kind</code> and <code>value</code>, while vectors retain their values and labeled axis. Mapping results contain named entries in these formats. This lets downstream export and inspection handle built-in and external metrics consistently. See <a href="../../extensibility/registration/">Registering components</a> and the <a href="../../../reference/interfaces/#evaluation-metrics">metric interface</a>.</p>
+<p>The following examples use <code>metric_fn</code> as the metric callable.</p>
+<p><strong><code>scalar</code></strong></p>
+<div class="highlight"><pre><span></span><code><span class="n">EvaluationMetric</span><span class="p">(</span><span class="n">metric_fn</span><span class="p">,</span> <span class="n">result_kind</span><span class="o">=</span><span class="s2">"scalar"</span><span class="p">)</span>
+<span class="c1"># Returns: 0.8</span>
+<span class="c1"># Stored: {"kind": "scalar", "value": 0.8}</span>
+</code></pre></div>
+<p><strong><code>scalar_mapping</code></strong></p>
+<div class="highlight"><pre><span></span><code><span class="n">EvaluationMetric</span><span class="p">(</span><span class="n">metric_fn</span><span class="p">,</span> <span class="n">result_kind</span><span class="o">=</span><span class="s2">"scalar_mapping"</span><span class="p">)</span>
+<span class="c1"># Returns: {"precision": 0.8, "recall": 0.6}</span>
+<span class="c1"># Stored: {"kind": "scalar_mapping",</span>
+<span class="c1">#          "keys": ["precision", "recall"], "values": [0.8, 0.6]}</span>
+</code></pre></div>
+<p><strong><code>vector</code></strong></p>
+<div class="highlight"><pre><span></span><code><span class="n">EvaluationMetric</span><span class="p">(</span>
+    <span class="n">metric_fn</span><span class="p">,</span> <span class="n">result_kind</span><span class="o">=</span><span class="s2">"vector"</span><span class="p">,</span> <span class="n">vector_axis</span><span class="o">=</span><span class="s2">"embedding_dimension"</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="c1"># Returns: [0.2, 0.8]</span>
+<span class="c1"># Stored: {"kind": "vector", "values": [0.2, 0.8],</span>
+<span class="c1">#          "axis": {"name": "embedding_dimension", "labels": ["a", "b"]}}</span>
+</code></pre></div>
+<p>Here, <code>embedding_dimension</code> means one value per feature. The evaluator obtains <code>["a", "b"]</code> from <code>adata.var_names</code> and checks that the returned vector has exactly two entries.</p>
+<p><strong><code>vector_mapping</code></strong></p>
+<div class="highlight"><pre><span></span><code><span class="n">EvaluationMetric</span><span class="p">(</span>
+    <span class="n">metric_fn</span><span class="p">,</span> <span class="n">result_kind</span><span class="o">=</span><span class="s2">"vector_mapping"</span><span class="p">,</span> <span class="n">vector_axis</span><span class="o">=</span><span class="s2">"embedding_dimension"</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="c1"># Returns: {"min": [0.1, 0.3], "max": [0.7, 0.9]}</span>
+<span class="c1"># Stored: {"kind": "vector_mapping", "keys": ["min", "max"],</span>
+<span class="c1">#          "values": [[0.1, 0.3], [0.7, 0.9]],</span>
+<span class="c1">#          "axis": {"name": "embedding_dimension", "labels": ["a", "b"]}}</span>
+</code></pre></div>
+<p>Every vector in the mapping must match the same feature labels. Reconstruction evaluation instead supports <code>vector_axis="reconstruction_channel"</code>, with one value per supplied channel label. These evaluators do not support other vector axes.</p>
+<p>See <a href="../../extensibility/registration/">Registering components</a> and the <a href="../../../reference/interfaces/#evaluation-metrics">metric interface</a> for registration details.</p>
 <h2 id="read-the-results">Read the results<a class="headerlink" href="#read-the-results" title="Permanent link">&para;</a></h2>
-<p>AnnData metrics are stored under <code>adata.uns["benchrep"]["metrics"]</code>. Reconstruction metrics remain in the reconstruction pipeline's output mapping. The exporter combines both into <code>metrics.json</code>, and <a class="autorefs autorefs-internal" title="get_metric
+<p>AnnData metrics are stored under <code>adata.uns["benchrep"]["metrics"]</code>. <strong>Reconstruction metrics remain in the reconstruction pipeline's output mapping.</strong> The exporter combines both into <code>metrics.json</code>, and <a class="autorefs autorefs-internal" title="get_metric
 
     method" href="../../../reference/results/#benchrep.workflows.evaluate.EvaluationWorkflowResult.get_metric"><code>get_metric()</code></a> exposes that same structure from the returned result:</p>
 <div class="highlight"><pre><span></span><code><span class="n">ami</span> <span class="o">=</span> <span class="n">evaluation_result</span><span class="o">.</span><span class="n">get_metric</span><span class="p">(</span>
