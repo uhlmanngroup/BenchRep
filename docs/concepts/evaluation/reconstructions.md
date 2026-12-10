@@ -1,6 +1,6 @@
 # Reconstruction evaluation
 
-Reconstruction evaluation measures errors between saved image pairs and visualizes their spatial differences. It uses the exported tensors directly, without reloading the model or regenerating predictions.
+Reconstruction evaluation loads existing tensors, measures errors between image pairs, and visualizes their spatial differences.
 
 ## Supply aligned images
 
@@ -13,11 +13,11 @@ A reconstruction bundle contains:
 | `obs.pt` | Annotations with one entry per image |
 | `reconstruction_export_metadata.pt` | Optional metadata, including channel names |
 
-Image arrays must have identical, nonempty shapes: `(B, H, W)` or `(B, C, H, W)`. Values must be finite and real. Each input must correspond to the reconstruction at the same position, with matching channel order and pixel coordinates. <strong class="highlight">BenchRep checks shape compatibility, but does not infer or repair image correspondence.</strong>
+Input and reconstruction arrays must be aligned by sample, channel, and pixel, with identical nonempty shapes of `(N, H, W)` or `(N, C, H, W)` and finite real values.
 
-Prediction produces this bundle for each selected input–reconstruction pair. Evaluation selects one pair from its manifest, or accepts an external bundle through `source.reconstructions_path`; see [Choose the source](inputs.md#choose-the-source). Only saved examples are available for analysis. If prediction exported a subset, evaluation cannot score the omitted examples.
+Prediction produces a bundle for each selected input–reconstruction pair. Evaluation selects **one** pair from a prediction manifest or loads a compatible bundle through `source.reconstructions_path`, including bundles created outside BenchRep; see [Choose the source](inputs.md#choose-the-source). Naturally, only the images in the selected bundle are evaluated.
 
-Observation mappings or table-like annotations provide identifiers for filenames, grid labels, and stratified grid selection. They do not realign the image arrays. Channel names from the optional metadata label per-channel metric results; otherwise BenchRep generates names such as `channel_0`.
+Observation mappings or table-like annotations provide identifiers for filenames, grid labels, and stratified grid selection. Channel names from the optional metadata label per-channel metric results; otherwise BenchRep generates names such as `channel_0`.
 
 ## Measure reconstruction error
 
@@ -51,11 +51,15 @@ Error maps preserve the spatial layout of the comparison. Configure their kinds 
 | `signed` | Reconstruction minus input |
 | `absolute` | Absolute difference |
 | `squared` | Squared difference |
-| `relative` | Absolute difference divided by absolute input intensity |
-| `normalized_absolute_global` | Absolute difference divided by one input intensity range |
-| `normalized_absolute_per_channel` | Absolute difference divided by the corresponding channel's input intensity range |
+| `relative` | Absolute difference divided by the absolute input value at that same pixel and channel |
+| `normalized_absolute_global` | Absolute difference divided by one input intensity range across all included samples, channels, and pixels |
+| `normalized_absolute_per_channel` | Absolute difference divided by a separate input intensity range for each channel, across all included samples and pixels |
 
-Relative errors and inferred ranges use `denominator_floor` to avoid division by zero or very small denominators. A global range can be supplied with `data_range`; otherwise it is inferred from the images used for that map computation. Per-channel ranges are inferred separately. Relative error can therefore be large near zero-valued inputs even when the absolute difference is small.
+An intensity range is simply `max(input) - min(input)`. Under `reconstruction.error_maps`, `data_range` can override the global range; per-channel ranges are always inferred.
+
+Comparison grids are intended for qualitative inspection and reporting. Their inferred ranges use the sampled images, while TIFF ranges use the first images up to `reconstruction.n_examples`. To keep `normalized_absolute_global` normalization consistent between exports, set `reconstruction.error_maps.data_range` explicitly.
+
+`denominator_floor` sets the minimum denominator for relative errors and inferred ranges. An explicit `data_range` is used as the denominator without applying `denominator_floor`. Relative errors can still be large near zero-valued inputs.
 
 Error-map settings are shared by TIFF and grid output; setting them alone does not enable an export:
 
@@ -71,8 +75,14 @@ Grid sampling and channel selection are described under [Figures and visualizati
 
 ## Implementation
 
-`load_reconstruction_evaluation_input()` loads tensors on CPU, validates the image arrays, and packages them with observations, metadata, and the TIFF example limit in `ReconstructionEvaluationInput`. See the [reconstruction loader](https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/evaluation/reconstructions/data.py).
+During resolution, `EvaluationReconstructionInputSpec` records the selected bundle's paths and TIFF example limit. `prepare_evaluate_source_inputs()` passes these to `load_reconstruction_evaluation_input()`, which loads artifacts on CPU and packages the validated image arrays, observations, metadata, and example limit in a `ReconstructionEvaluationInput` dataclass. The full image arrays remain available; the TIFF limit does not truncate metric inputs. See the [reconstruction loader](https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/evaluation/reconstructions/data.py).
 
-`compute_reconstruction_metrics()` dispatches registered metrics over the full arrays or individual channels. `compute_error_maps()` produces spatial error arrays separately from file writing. Both retain successful results when another requested metric or map fails recoverably. See the [metric runner](https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/evaluation/reconstructions/reconstruction_metrics.py) and [error-map implementation](https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/evaluation/reconstructions/error_maps.py).
+Using the shared `EvaluationStepSpec`, `create_reconstruction_evaluation_pipeline()` constructs a `ReconstructionEvaluationPipeline` containing metric and error-map steps. Each `ReconstructionEvaluationStep` receives the same input object and returns a mapping. Successful outputs are collected under the step names `reconstruction_metrics` and `error_maps`; see the [shared pipeline implementation](inputs.md#implementation).
 
-The records layer then writes metric JSON, TIFFs, and comparison grids. Keeping computation separate from export means a figure-writing failure need not invalidate an already computed score. The returned reconstruction outputs and export paths show what was computed and what reached disk; the [status report](../results/statuses.md) records the distinction.
+`compute_reconstruction_metrics()` uses `execute_metric_group()` to call selected `EvaluationMetric` entries on the full arrays, individual channels, or both. Results follow the [metric contracts and normalization rules](metrics.md#result-contracts). The returned dictionary groups results by global or per-channel computation and records the parameters, reduction mode, input shape, and image count. See the [metric runner](https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/evaluation/reconstructions/reconstruction_metrics.py).
+
+`compute_error_maps()` returns map arrays and their metadata, grouped by map kind. The pipeline runs this step when TIFF export is enabled, using its example limit. Comparison-grid export calls the same function separately on its sampled images. See the [error-map implementation](https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/evaluation/reconstructions/error_maps.py).
+
+Both computation functions retain successful results after recoverable failures: individual metric/channel results for metrics, or individual kinds for error maps. If none succeed, the corresponding step fails recoverably. Unexpected computation exceptions propagate.
+
+`export_evaluation_outputs()` attempts metric JSON, TIFFs, and comparison grids as separate export groups, recording each outcome. A failed figure export does not discard computed metrics. The returned `evaluation_result.reconstruction_outputs` holds pipeline results, `export_paths` records exported artifacts, and `status_report` reports computation and export outcomes. See the [evaluation exporter](https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/records/evaluation_exports.py) and [Statuses and failures](../results/statuses.md).
