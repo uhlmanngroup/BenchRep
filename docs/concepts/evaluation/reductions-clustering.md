@@ -4,18 +4,18 @@ BenchRep adds reduced coordinates and cluster assignments to the input AnnData w
 
 ## Choose a representation deliberately
 
-The methods do not all consume the same input automatically:
+The methods differ in which representation they analyze:
 
-| Method | Implementation | Input | Default output |
+| Method | Implementation | Input data | Default output |
 | --- | --- | --- | --- |
 | PCA | scikit-learn | `adata.X` | `adata.obsm["X_pca"]` |
-| UMAP | Scanpy | `use_rep` / Scanpy representation selection | `adata.obsm["X_umap"]` |
-| t-SNE | Scanpy | `use_rep` / Scanpy representation selection | `adata.obsm["X_tsne"]` |
+| UMAP | Scanpy | `adata.X` or a matrix in `adata.obsm` | `adata.obsm["X_umap"]` |
+| t-SNE | Scanpy | `adata.X` or a matrix in `adata.obsm` | `adata.obsm["X_tsne"]` |
 | KMeans | scikit-learn | `adata.X` | `adata.obs["kmeans"]` |
-| Leiden | Scanpy | Neighbor graph constructed from `use_rep` / Scanpy representation selection | `adata.obs["leiden"]` |
+| Leiden | Scanpy | Neighbor graph built from `adata.X` or a matrix in `adata.obsm` | `adata.obs["leiden"]` |
 | HDBSCAN | scikit-learn | `adata.X` | `adata.obs["hdbscan"]` |
 
-For UMAP, t-SNE, and Leiden, `use_rep: X` explicitly selects the original matrix; a named `obsm` entry selects that representation. When `use_rep` is omitted, Scanpy chooses a representation according to its own rules, potentially using or computing PCA. `n_pcs` controls how many principal components are used where applicable.
+For UMAP, t-SNE, and Leiden, `use_rep: X` explicitly selects the original matrix; a named `obsm` entry selects that representation. When `use_rep` is omitted, BenchRep passes `None` and delegates to Scanpy's default, potentially using or computing PCA. `n_pcs` controls how many principal components are used where applicable.
 
 <strong class="highlight">Computing PCA or UMAP does not redirect every subsequent analysis to that reduction.</strong> KMeans and HDBSCAN still cluster `X`, and internal clustering metrics still measure geometry in `X`, even if Leiden used another representation. To change the common representation for all analyses, supply it in `X`; see [AnnData as the representation interface](inputs.md#anndata-as-the-representation-interface).
 
@@ -41,9 +41,15 @@ clustering:
 
 PCA is enabled automatically when AnnData is available; its default number of components is the smaller of 30, the observation count, and the feature count. UMAP, t-SNE, and every clustering method require explicit activation. KMeans additionally requires `n_clusters`.
 
-KMeans uses a fixed cluster count; Leiden finds graph communities at a chosen resolution; HDBSCAN identifies density-based groups and can leave observations unassigned as noise. Their partitions can differ from apparent groups in a projection, especially when the clustering and projection use different representations.
+[KMeans](https://scikit-learn.org/stable/modules/generated/sklearn.cluster.KMeans.html) uses a fixed cluster count; [Leiden](https://scanpy.scverse.org/en/stable/api/generated/scanpy.tl.leiden.html) finds graph communities at a chosen resolution; [HDBSCAN](https://scikit-learn.org/stable/modules/generated/sklearn.cluster.HDBSCAN.html) identifies density-based groups and can leave observations unassigned as noise.
 
 Configuration exposes method parameters, output keys, seeds, and overwrite behavior. Full accepted settings are in the [evaluation schema reference](../../reference/schemas/evaluation.md). Preprocessing such as scaling features should be chosen before evaluation; BenchRep does not automatically standardize the matrix for these methods.
+
+PCA, t-SNE, KMeans, and HDBSCAN forward additional non-null fields in their `params` mapping as backend keyword arguments. UMAP and Leiden instead accept separate mappings: 
+
+- `params.neighbors_kwargs`: passed to `scanpy.pp.neighbors()` by both methods.
+- UMAP's `params.umap_kwargs`: passed to `scanpy.tl.umap()`.
+- Leiden's `params.leiden_kwargs`: passed to `scanpy.tl.leiden()`.
 
 ???+ warning "UMAP and Leiden own separate neighbor graphs"
     Both methods construct a graph and default to the neighbor key `neighbors`. If both are enabled, give them distinct `params.neighbors_key` values, such as `umap_neighbors` and `leiden_neighbors`, to preserve both graphs. Otherwise, the resolver rejects their shared key unless Leiden explicitly permits overwriting it. Matching graph parameters do not make the two steps share a computed graph.
@@ -60,4 +66,4 @@ Existing output keys are preserved unless that step's `params.overwrite` allows 
 
 The `run_pca()`, `run_umap()`, and `run_tsne()` functions adapt their estimators to AnnData; `run_kmeans()`, `run_leiden()`, and `run_hdbscan()` do the same for clustering. They validate inputs and output keys, run the estimator, and attach results and method metadata. See [embeddings/reductions.py](https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/evaluation/embeddings/reductions.py) and [embeddings/clustering.py](https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/evaluation/embeddings/clustering.py).
 
-The [pipeline](inputs.md#implementation) runs reductions before clustering and adopts each returned AnnData only on success. A failed clustering skips its dependent metrics without blocking unrelated analyses. Figures read the resulting coordinates and labels afterward; plotting does not determine the clusters.
+The [pipeline](inputs.md#implementation) runs reductions before clustering and adopts each returned AnnData only on success. A recoverable clustering failure skips its dependent metrics without blocking unrelated analyses.
