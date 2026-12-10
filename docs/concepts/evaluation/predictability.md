@@ -1,12 +1,10 @@
 # Predictability probes
 
-A predictability probe is a supervised estimator trained on a saved representation to predict an observation annotation. It measures whether that information is accessible from the embedding, without retraining the representation model.
-
-Comparing linear and nonlinear probes shows how readily an annotation can be predicted from the representation. A dummy baseline estimates performance without using the embedding.
+A predictability probe is a supervised estimator trained to predict an observation annotation from a saved representation, assessing how readily that information can be recovered. Built-ins include linear and nonlinear probes, plus a dummy baseline that measures performance without using the embedding.
 
 ## Define the target and probes
 
-Features come from `adata.X`; each key in `metrics.predictability.targets` names a column of `adata.obs`. Targets are evaluated independently and can use different tasks and settings:
+Probes can be configured under `metrics`. Features come from `adata.X`; each key in `metrics.predictability.targets` names a column of `adata.obs`. Targets are evaluated independently and can use different tasks and settings:
 
 ```yaml
 metrics:
@@ -21,7 +19,9 @@ metrics:
         selected: [dummy, linear]
 ```
 
-This fragment requires both observation columns in the AnnData input. Classification predicts categories; regression predicts numeric values. Selecting one task does not infer the other from the column's dtype.
+This config fragment requires both `label` and `measured_value` columns to be in the AnnData input. `task` defaults to `classification`; set it to `regression` for regression targets. BenchRep does not infer the task from the target column's dtype.
+
+All built-in probes use scikit-learn estimators except `xgboost`, which uses XGBoost.
 
 | Probe | Classification | Regression |
 | --- | --- | --- |
@@ -34,13 +34,13 @@ This fragment requires both observation columns in the AnnData input. Classifica
 
 Omitting `selected` uses all listed probes except optional XGBoost. `selected: all` uses every registered probe. Predictability itself remains disabled until explicitly enabled, avoiding an unexpectedly expensive set of fits.
 
-Probe-specific settings live under the target's `params`. An explicit `linear` mapping must identify `model: logistic_regression` for classification or `model: ridge` for regression. Full parameters and dependency requirements appear in the [evaluation schema reference](../../reference/schemas/evaluation.md) and [component catalogue](../../reference/components.md).
+As with [metric groups](metrics.md#select-metrics-and-parameters), probe settings are supplied by name under `params`, here within each target's configuration. When configuring `params.linear`, identify which estimator's parameters you are supplying: `model: logistic_regression` for classification or `model: ridge` for regression. Full parameters and dependency requirements appear in the [evaluation schema reference](../../reference/schemas/evaluation.md) and [component catalogue](../../reference/components.md).
 
 ## Estimate performance on held-out observations
 
-Probes are scored on held-out cross-validation folds. Defaults are five outer folds, stratified for classification and ordinary K-fold for regression, with shuffling and seed 137. The default scores are balanced accuracy and R², respectively.
+Probes are scored on held-out cross-validation folds. Defaults are 5 outer folds, stratified for classification and ordinary K-fold for regression, with seeded shuffling. The default scores are balanced accuracy and R², respectively.
 
-These folds partition the **evaluation artifact**, independently of the representation model's training/validation split. Probes for a target share its configured splitting strategy. Linear, k-NN, and RBF-SVM probes standardize features by default within each training fold, using a scikit-learn pipeline to keep test observations out of preprocessing fits.
+Probes for a target share its configured splitting strategy. Linear, k-NN, and RBF-SVM probes standardize features by default within each training fold, using a scikit-learn pipeline to keep test observations out of preprocessing fits.
 
 For related observations that should stay together, choose a grouped strategy and provide an observation column identifying the groups:
 
@@ -50,6 +50,7 @@ metrics:
     enabled: true
     targets:
       label:
+        task: classification
         selected: [dummy, linear]
         cv:
           method: stratified_group_kfold
@@ -57,14 +58,14 @@ metrics:
           n_splits: 5
 ```
 
-The grouped splitter keeps each group entirely within one fold. Ordinary stratification aims to preserve class proportions but does not prevent related observations from entering both training and test partitions. The available observations, classes, and groups must support the requested number of folds.
+[`stratified_group_kfold`](https://scikit-learn.org/stable/modules/generated/sklearn.model_selection.StratifiedGroupKFold.html) keeps each group within one fold while approximating target-class proportions; a fold may contain multiple groups. Ordinary [`stratified_kfold`](https://scikit-learn.org/stable/modules/generated/sklearn.model_selection.StratifiedKFold.html) preserves class proportions without enforcing group separation. The available observations, classes, and groups must support the requested number of folds.
 
-!!! warning "What cross-validation protects"
-    Probe cross-validation separates the probe's fitting data from its scoring data. It cannot undo information leakage introduced earlier, such as fitting preprocessing on held-out observations or using their labels to choose the representation. Choose the evaluation population and upstream training procedure according to the generalization question you want to answer.
+!!! note "Scope of probe cross-validation"
+    Probe cross-validation separates probe fitting from scoring. Its scores can still be biased if the held-out observations were used earlier to fit preprocessing or select the representation.
 
 ## Tune inside the training folds
 
-Hyperparameter tuning is disabled by default. Enable it and provide list-valued estimator parameters to search candidate values:
+BenchRep supports hyperparameter tuning through **nested cross-validation**, separating parameter selection from performance estimation. Tuning is disabled by default; enable it and provide lists of candidate values for the estimator parameters you want to tune:
 
 ```yaml
 metrics:
@@ -72,6 +73,7 @@ metrics:
     enabled: true
     targets:
       label:
+        task: classification
         selected: [linear]
         tuning:
           enabled: true
@@ -83,16 +85,22 @@ metrics:
             C: [0.1, 1.0, 10.0]
 ```
 
-For each outer fold, an inner grid search selects parameters using only that outer fold's training observations. The chosen estimator then scores the untouched outer test observations. The inner splitter follows the outer strategy, including group boundaries when applicable, and uses the same scoring rule. This is **nested cross-validation**: parameter selection and final scoring happen on different partitions.
+For each outer fold, an inner grid search selects parameters using only that outer fold's training observations. The chosen estimator then scores the untouched outer test observations. The inner splitter follows the outer strategy, including group boundaries when applicable, and uses the same scoring rule.
 
-Scalar parameters stay fixed. List-valued parameters require tuning, and enabling tuning requires a candidate list for at least one selected probe. The cost grows with the number of candidates and inner and outer folds, so start with a small probe set when checking a configuration.
+Scalar parameters stay fixed; list-valued parameters define tuning candidates and require tuning to be enabled. Enabling tuning requires a candidate list for at least one selected probe. Note that the number of fits grows with the number of parameter combinations multiplied by the inner and outer fold counts.
 
 ## Results and implementation
 
-In the result mapping, `metrics.predictability.<target>` records each probe's fold scores, mean, sample standard deviation across folds, and selected parameters per fold when tuned. Negated error scorers follow scikit-learn's higher-is-better convention. The workflow does not export a final fitted probe.
+For the target `label`, `evaluation_result.get_metric("predictability", "label")` returns its results. The target's `probes` mapping records each probe's fold scores, mean, sample standard deviation across folds, and selected parameters per fold when tuned. See [Read the results](metrics.md#read-the-results) for AnnData storage and JSON export.
 
-`compute_predictability_metrics()` coordinates one target's probes. `resolve_predictability_inputs()` prepares features, encoded classification labels or regression values, and optional groups; `build_predictability_cv()` constructs the splitters. Registered probe builders return an estimator and optional parameter grid, placing standardization inside the estimator pipeline and mapping tuning keys to its nested estimator.
+Negated error scorers follow scikit-learn's higher-is-better convention. The workflow does not export a final fitted probe.
 
-`evaluate_predictability_probe()` clones the estimator for each outer fold. With tuning enabled, it runs `GridSearchCV` on that fold's training observations, passing their group labels when required, then scores the outer test fold. See the [predictability runner](https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/evaluation/embeddings/predictability.py) and [probe builders](https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/evaluation/embeddings/predictability_probes.py).
+During configuration resolution, each target becomes a `PredictabilityTargetSpec` containing its task, selected probes, and resolved probe, CV, and tuning settings. These objects are collected in the shared `EvaluationStepSpec`'s `predictability_targets` field.
 
-Expected fitting or split failures are reported as recoverable failures. Successful probes can remain available if another fails; if all selected probes fail recoverably, that target's step fails. Other evaluation analyses can still continue under the [pipeline's failure rules](inputs.md#implementation).
+`compute_predictability_metrics()` runs as a separate AnnData pipeline step for each target. It validates the target data and calls `resolve_predictability_inputs()`, which returns a `PredictabilityInputSpec` containing feature, target, and optional group arrays. The coordinator then encodes classification labels. `build_predictability_cv()` returns a `PredictabilityCVSpec` containing the outer splitter, optional inner splitter, and whether grouping is required.
+
+Registered probe builders return a `PredictabilityProbeSpec` containing an estimator and its parameter grid. When standardization is enabled, the builder wraps the estimator in a scikit-learn pipeline and adjusts tuning parameter names to address the wrapped estimator. See the [probe builders](https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/evaluation/embeddings/predictability_probes.py).
+
+`evaluate_predictability_probe()` clones the estimator for each outer fold. Without tuning, it fits on that fold's training observations and scores its test observations. With tuning, `GridSearchCV` selects parameters through inner CV and refits the best configuration on the full outer training fold before scoring the outer test fold. Grouped tuning receives only the corresponding training-fold group labels. The function returns a `PredictabilityProbeResult`, which the coordinator stores under the probe's name. See the [predictability runner](https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/evaluation/embeddings/predictability.py).
+
+Recoverable split or fitting failures and non-finite scores invalidate the affected probe's entire result, rather than retaining an incomplete set of fold scores. Successful probes are retained when another fails recoverably; if all selected probes fail, the target's step fails. Unexpected exceptions propagate. Other analyses continue after recoverable failures according to the [pipeline's failure rules](inputs.md#implementation).
