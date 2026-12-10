@@ -57,8 +57,10 @@ Error maps preserve the spatial layout of the comparison. Configure their kinds 
 
 An intensity range is simply `max(input) - min(input)`. Under `reconstruction.error_maps`, `data_range` can override the global range; per-channel ranges are always inferred.
 
-Comparison grids are intended for qualitative inspection and reporting. Their inferred ranges use the sampled images, while TIFF ranges use the first images up to `reconstruction.n_examples`. To keep `normalized_absolute_global` normalization consistent between exports, set `reconstruction.error_maps.data_range` explicitly.
+Comparison grids are intended for qualitative inspection and reporting.
 
+!!! warning "Error-map normalization across exports"
+    For normalized error maps, TIFFs infer ranges from the first images up to `reconstruction.n_examples`; comparison grids use their independently sampled images. The same image can therefore receive different normalized error values in the two exports. Set `reconstruction.error_maps.data_range` explicitly to keep `normalized_absolute_global` normalization consistent. Per-channel ranges remain inferred from each selection.
 `denominator_floor` sets the minimum denominator for relative errors and inferred ranges. An explicit `data_range` is used as the denominator without applying `denominator_floor`. Relative errors can still be large near zero-valued inputs.
 
 Error-map settings are shared by TIFF and grid output; setting them alone does not enable an export:

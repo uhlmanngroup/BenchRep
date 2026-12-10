@@ -1,17 +1,37 @@
 # Figures and visualization
 
-Evaluation exports projections, cluster-size plots, PCA diagnostics, and reconstruction comparison grids. Plotting reads the available analysis results and annotations; it does not change the representation, clusters, or computed scores.
+Evaluation uses Matplotlib to produce representation projections, PCA diagnostics, cluster-size plots, and reconstruction comparison grids.
 
 ## Plot available results
 
-`plots.enabled` defaults to enabled for available data. BenchRep exports plots for enabled reductions and clustering methods whose results are available, alongside applicable PCA diagnostics and reconstruction grids. Enabling plots does not automatically enable UMAP, clustering, or another analysis.
+Figure export is enabled by default, using PNG at 300 DPI. Configure shared file settings under `plots`:
 
 ```yaml
 plots:
   enabled: true
   params:
-    formats: [png, svg]
+    formats: [png, svg, pdf]
     dpi: 300
+```
+
+Set `plots.enabled: false` to disable figure export. TIFF images have separate [reconstruction export settings](reconstructions.md#locate-errors-within-images).
+
+The figures produced depend on the enabled analyses and available results:
+
+- **PCA, UMAP, and t-SNE projections:** enabled reductions are plotted from their coordinate matrices in `adata.obsm`, using the first 2 dimensions. At least 2 coordinates per observation are required.
+- **PCA diagnostics:** scree and cumulative explained-variance plots use the stored PCA metadata and show up to the first 20 computed components.
+- **Cluster-size plots:** when at least one clustering method is enabled, BenchRep plots the clustering results recorded in the AnnData.
+- **Reconstruction grids:** a reconstruction bundle supplies the images and annotations, independently of AnnData.
+
+Missing coordinate matrices or diagnostic metadata are skipped. Analysis activation is configured separately under `reductions` and `clustering`; see [Reductions and clustering](reductions-clustering.md). The [evaluation schema reference](../../reference/schemas/evaluation.md) lists plotting settings and defaults.
+
+## Color by observation annotations
+
+`plots.params.color_by` selects columns of `adata.obs`. Each column produces a separate colored projection, alongside an uncolored version. Listing only a column name lets BenchRep infer whether its values should receive categorical or continuous coloring. To control this explicitly, use a mapping with `key` for the column name, `kind` for the coloring type (`categorical` or `continuous`), and optional `cmap` for the Matplotlib colormap:
+
+```yaml
+plots:
+  params:
     color_by:
       - label
       - key: measured_value
@@ -19,21 +39,15 @@ plots:
         cmap: viridis
 ```
 
-Formats apply to the generated plots; TIFF images use the separate [reconstruction export settings](reconstructions.md#locate-errors-within-images). Set `plots.enabled: false` to run numerical analyses without figure export.
+With `kind: auto`, string, categorical, and boolean columns receive categorical coloring. Numeric columns are categorical when they contain at most one distinct non-missing value, or at most 30 distinct integer-like values; other numeric columns receive continuous coloring. Set `kind: categorical` or `kind: continuous` to override this inference.
 
-Reduction plots read coordinates already present in `adata.obsm` and use their first two dimensions. They require at least two coordinates per observation. Clustering assignments and labels supply colors, rather than determining the plotted coordinates.
+Categorical plots show a legend when there are at most 20 categories. Continuous plots show a colorbar.
 
-## Color by observation annotations
-
-`color_by` names columns of `adata.obs`. A string uses automatic interpretation; an expanded entry can set `kind` and a Matplotlib colormap. Available clustering keys and the reference-label key are added automatically when relevant. Explicit entries take priority, so you can customize a column's appearance without duplicating its plot request.
-
-Automatic coloring treats strings, categorical values, and booleans as categories. Integer-like numeric columns with at most 30 distinct values are also treated as categorical; other numeric columns generally receive continuous coloring. Choose an explicit kind when the numerical encoding does not reflect the annotation's meaning.
-
-Categorical plots use category legends; continuous plots use a color scale. Missing requested columns are skipped. Plot annotations must already exist in the evaluated artifact: adding a field to a training dataset does not by itself carry it into prediction exports. See [Selecting prediction exports](../prediction/exports.md).
+BenchRep adds categorical coloring requests for enabled clustering outputs. It also adds the column named by `metrics.clustering.external.label_key`, unless external clustering metrics are disabled. Explicit `color_by` entries take precedence over these additions. Duplicate column names retain the first entry, and columns absent from `adata.obs` are skipped.
 
 ## Reconstruction grids
 
-Each grid compares input and reconstruction images for one channel, optionally adding configured error maps. By default, BenchRep samples at most 12 examples and displays channel 0, warning if other channels are available.
+Each grid displays one channel, with image pairs arranged in rows and input, reconstruction, and optional error maps in columns. Configure grids under `plots.params.reconstruction_grid`:
 
 ```yaml
 plots:
@@ -45,14 +59,24 @@ plots:
       random_state: 137
 ```
 
-With `stratify_by`, BenchRep samples one example per distinct value of that reconstruction observation field and divides the selection into pages of at most 12 examples. Channels are exported separately. This is useful for inspecting coverage across labels without relying on a purely random selection.
+Here, `stratify_by: label` refers to the `label` annotation in the reconstruction bundle's `obs.pt`. BenchRep randomly selects one example per distinct value, then divides the selection into pages of at most 12 examples. Missing annotation values form one additional group. Without `stratify_by`, it randomly selects at most 12 examples without replacement. `random_state` controls selection and ordering.
 
-The grid uses paired intensity limits for input and reconstruction comparisons and includes identifiers when available. Error-map kinds come from `reconstruction.error_maps`. Grid selection is independent of `reconstruction.n_examples`, which only limits TIFF output; neither setting limits reconstruction metric computation.
+`channel_selection` accepts a zero-based channel index, a list of indices, or `all`. Omission or `null` selects channel 0 and warns when other channels are available. Each selected channel is exported separately, using the same sampled examples.
+
+Within each row, the input and reconstruction share grayscale limits derived from that pair. Each error-map kind uses a common color scale across the rows of that page and channel; signed maps use limits symmetric around zero. Images larger than 512 pixels on either side are subsampled for display.
+
+Error maps are included by default, with their kinds and numerical normalization configured under `reconstruction.error_maps`. This normalization is separate from the display color scales; see [Locate errors within images](reconstructions.md#locate-errors-within-images).
+
+Grid selection is independent of the TIFF limit, `reconstruction.n_examples`. Reconstruction metrics still use every image pair in the bundle.
 
 ## Implementation and export outcomes
 
-`export_evaluation_outputs()` determines which plot groups are applicable, then calls `export_reduction_plots()`, `export_cluster_size_plots()`, and `export_reconstruction_grids()`. These helpers select annotations or examples and write the requested formats. See the [evaluation exporter](https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/records/evaluation_exports.py).
+The evaluation resolver stores plotting activation and parameters in `EvaluationStepSpec`. Its `_resolve_plot_params()` helper adds clustering and reference-label coloring requests, expands string entries, and removes duplicate column names. See the [evaluation resolver](https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/assembly/resolvers/evaluation_config_resolver.py).
 
-The drawing functions live in [embeddings/plotting.py](https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/evaluation/embeddings/plotting.py) and [reconstructions/plotting.py](https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/evaluation/reconstructions/plotting.py). Reconstruction grids calculate error maps for their selected examples, independently of TIFF export.
+`export_evaluation_outputs()` uses that specification and the available data to select export groups. `export_reduction_plots()` reads reduction coordinates and PCA metadata; `export_cluster_size_plots()` reads cluster assignments identified by BenchRep's clustering metadata. They construct output paths and call the Matplotlib drawing functions in [embeddings/plotting.py](https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/evaluation/embeddings/plotting.py).
 
-`_run_recoverable_export()` records a plotting or file-writing failure and allows the remaining optional export groups to run. A failed analysis may instead leave no result to plot. Use [`evaluation_result.export_paths`][benchrep.records.evaluation_exports.EvaluationExportPaths] to locate saved figures and the [status report](../results/statuses.md) to distinguish disabled, unavailable, and failed outputs.
+`export_reconstruction_grids()` selects sample indices, divides them into pages, and resolves the requested channels. When error maps are included, the grid exporter calls `compute_error_maps()` on its complete sampled selection. TIFF error maps are not reused, so maps for images selected by both exports are computed twice. It then passes each page and channel to `plot_reconstruction_grid_page()`, which applies display limits and writes the figure. See [reconstructions/plotting.py](https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/evaluation/reconstructions/plotting.py).
+
+The export helpers return dictionaries of file paths. `_run_recoverable_export()` wraps each export group and records an `EvaluationOutcome`, including warnings or failures. An exception stops the affected group, while later groups are still attempted. A failed group may have written some files before the error.
+
+The exporter collects reported paths in `EvaluationExportPaths` and returns them with the outcomes in an `EvaluationExportResult`. The workflow exposes the paths through `evaluation_result.export_paths` and incorporates the outcomes into `evaluation_result.status_report`. See the [evaluation exporter](https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/records/evaluation_exports.py) and [Statuses and failures](../results/statuses.md).
