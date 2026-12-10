@@ -3856,7 +3856,7 @@
 </tr>
 </tbody>
 </table>
-<p>Optional shape properties may return <code>None</code>. Canonical construction uses the exposed dimensions to configure compatible decoders and VAE heads, and checks image input/output agreement when both shapes are available. Where supported, an encoder's spatial feature shape can also supply an upsampling decoder's initial shape. See <a href="../canonical/#construction-and-module-ownership">Canonical construction</a> for the implementation.</p>
+<p>Optional shape properties may return <code>None</code>. Canonical construction uses the exposed dimensions to configure compatible decoders and VAE heads, and checks image input/output agreement when both shapes are available. Where supported, an encoder's spatial feature shape can also supply an upsampling decoder's initial shape. See <a href="../canonical/#construction-and-module-ownership">canonical construction</a> for the implementation.</p>
 <h3 id="composite-models-configurable-connections">Composite models: configurable connections<a class="headerlink" href="#composite-models-configurable-connections" title="Permanent link">&para;</a></h3>
 <p>Composite components can be ordinary <code>torch.nn.Module</code> classes with the registered contract; they need not inherit the canonical encoder or decoder bases. There is no additional mandatory head base class. Composite construction does not infer dimensions between connected components, so those dimensions must be configured consistently.</p>
 <p>A component's <code>kind</code> selects the encoder, decoder, or head registry; its <code>name</code> selects the entry, and <code>params</code> supplies constructor arguments. Assembly then connects tensors to that instance. For the MLP encoder:</p>

@@ -3610,7 +3610,7 @@
 
 
 <h1 id="selecting-prediction-exports">Selecting prediction exports<a class="headerlink" href="#selecting-prediction-exports" title="Permanent link">&para;</a></h1>
-<p>Exports collect selected prediction outputs into reusable artifacts: AnnData for representations and annotations, and reconstruction bundles for image pairs and their observations. The two export branches can be enabled independently.</p>
+<p>Exports collect selected prediction outputs into reusable artifacts: AnnData for representations and annotations, and reconstruction bundles for image pairs and their observations. The two export pipelines have separate configurations and implementations and can be enabled independently.</p>
 <figure style="width: 100%; margin-inline: auto;">
   <a class="br-image-light" href="../../../assets/concepts/prediction/prediction-exports-light.svg">
     <img src="../../../assets/concepts/prediction/prediction-exports-light.svg"
@@ -3630,48 +3630,15 @@
 </figure>
 
 <h2 id="select-representations-for-anndata">Select representations for AnnData<a class="headerlink" href="#select-representations-for-anndata" title="Permanent link">&para;</a></h2>
-<p>AnnData export is enabled by default. For a canonical VAE, this config snippet saves the posterior mean as the primary representation and also retains sampled latents:</p>
-<div class="highlight"><pre><span></span><code><span class="nt">exports</span><span class="p">:</span>
-<span class="w">  </span><span class="nt">anndata</span><span class="p">:</span>
-<span class="w">    </span><span class="nt">enabled</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
-<span class="w">    </span><span class="nt">mode</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">custom</span>
-<span class="w">    </span><span class="nt">keys</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">embedding</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">z_sample</span><span class="p p-Indicator">]</span>
-<span class="w">    </span><span class="nt">primary_key</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">embedding</span>
-</code></pre></div>
-<table>
-<thead>
-<tr>
-<th>Selected value</th>
-<th>AnnData location</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Primary vector-valued output</td>
-<td><code>adata.X</code></td>
-</tr>
-<tr>
-<td>Other selected vector-valued outputs</td>
-<td><code>adata.obsm[output_name]</code></td>
-</tr>
-<tr>
-<td>Selected scalar outputs</td>
-<td>Columns in <code>adata.obs</code></td>
-</tr>
-<tr>
-<td>Contextual annotations</td>
-<td>Observation index or columns in <code>adata.obs</code></td>
-</tr>
-</tbody>
-</table>
-<p>Image outputs are not selected through AnnData export. The primary key must be vector-valued and included in the selected keys; it is not also duplicated in <code>obsm</code>.</p>
+<p>AnnData export is enabled by default and collects selected vector and scalar model outputs. The figure above shows where these outputs and their annotations are stored.</p>
+<p>Under <code>exports.anndata</code>, <code>primary_key</code> defaults to <code>embedding</code> for canonical models; Composite and YOYO require it explicitly. It must identify a selected vector output, included in <code>keys</code> when using <code>mode: custom</code>. That output is stored in <code>X</code> without being duplicated in <code>obsm</code>.</p>
 <h3 id="available-keys-depend-on-the-model">Available keys depend on the model<a class="headerlink" href="#available-keys-depend-on-the-model" title="Permanent link">&para;</a></h3>
 <table>
 <thead>
 <tr>
 <th>Family</th>
-<th>Supported keys</th>
-<th>Default primary key</th>
+<th>Supported <code>keys</code></th>
+<th>Default <code>primary_key</code></th>
 </tr>
 </thead>
 <tbody>
@@ -3697,10 +3664,18 @@
 </tr>
 </tbody>
 </table>
-<p>For canonical and Composite families, <code>mode: all</code> selects supported non-image outputs. For VAE, it omits <code>z_mu</code> because <code>embedding</code> already contains the same posterior mean; custom selection can include <code>z_mu</code> explicitly. Composite keys are bare declaration names, such as <code>z_mu</code>, not <code>produces.z_mu</code>.</p>
-<p>Both <code>embedding_vector</code> and <code>projection_vector</code> outputs can serve as a composite primary key. Roles determine available structures and export behavior; they do not restrict the primary representation to a field literally named <code>embedding</code>. See <a href="../../models/composite/#declared-roles">Declared roles</a>.</p>
+<p>For canonical and Composite families, <code>mode: all</code> is the default and selects supported non-image outputs; <code>keys</code> must be omitted or <code>null</code>. Use <code>mode: custom</code> to select fields explicitly through <code>keys</code>. For VAE, <code>all</code> omits <code>z_mu</code> because <code>embedding</code> already contains the same posterior mean.</p>
+<p>For example, this canonical VAE configuration selects the posterior mean (<code>embedding</code>) as the primary representation <code>X</code> and retains sampled latents (<code>z_sample</code>) in <code>obsm</code>:</p>
+<div class="highlight"><pre><span></span><code><span class="nt">exports</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">anndata</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">enabled</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
+<span class="w">    </span><span class="nt">mode</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">custom</span>
+<span class="w">    </span><span class="nt">keys</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">embedding</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">z_sample</span><span class="p p-Indicator">]</span>
+<span class="w">    </span><span class="nt">primary_key</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">embedding</span>
+</code></pre></div>
+<p>Composite keys must be bare declaration names, such as <code>z_mu</code>, not <code>produces.z_mu</code>, and a Composite <code>primary_key</code> must name a declared vector-valued output. See <a href="../../models/composite/#declared-roles">Declared roles</a> for how roles determine tensor structures and export behavior.</p>
 <h3 id="yoyo-output-selection">YOYO output selection<a class="headerlink" href="#yoyo-output-selection" title="Permanent link">&para;</a></h3>
-<p>YOYO has no declared output roles. For enabled AnnData export, set <code>mode: custom</code>, list <code>keys</code>, and specify a <code>primary_key</code> included in that list:</p>
+<p>YOYO has no declared output roles, so enabled AnnData export requires <code>mode: custom</code>, an explicit <code>keys</code> list, and a <code>primary_key</code>:</p>
 <div class="highlight"><pre><span></span><code><span class="nt">exports</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">anndata</span><span class="p">:</span>
 <span class="w">    </span><span class="nt">enabled</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
@@ -3712,45 +3687,61 @@
 </code></pre></div>
 <p>The model's <code>predict_step()</code> returns these fields as mapping keys or attributes. Selected values must be tensors: <code>(B, D)</code> is treated as a vector output and <code>(B,)</code> as a scalar output, where <code>B</code> is the batch size and <code>D</code> the feature count. This makes <code>(B, 1)</code> a one-feature vector for YOYO; Composite instead uses the declared role to distinguish scalar and vector outputs. The primary output must be two-dimensional.</p>
 <p>Selected fields must agree on each batch's sample count and concatenate consistently across batches. These values are checked during export, since YOYO has no declared output contract to validate them beforehand.</p>
-<p>For reconstruction export, YOYO likewise requires <code>mode: custom</code> and explicit <code>pairs</code>. Both field names refer to model prediction outputs, so return the input image as well if it is needed. There is no automatic pairing or lookup in the datamodule batch.</p>
 <h3 id="observation-annotations">Observation annotations<a class="headerlink" href="#observation-annotations" title="Permanent link">&para;</a></h3>
-<p>Output selection does not determine which contextual annotations are retained:</p>
+<p>AnnData stores sample identifiers in its <code>obs_names</code> index and other per-sample annotations as columns in <code>obs</code>. BenchRep obtains these from the model's prediction outputs:</p>
 <ul>
-<li>Canonical and YOYO prediction outputs provide optional <code>sample_id</code>, <code>label</code>, and a <code>metadata</code> mapping. Sample IDs become the observation index; labels and metadata become columns.</li>
-<li>Composite outputs provide declared scalar inputs and <code>batch_metadata</code>. Scalar inputs and group metadata become columns; an optional metadata field with role <code>index</code> supplies the observation index. Selected scalar model outputs also become columns.</li>
+<li><strong>Canonical and YOYO:</strong> the optional prediction output field <code>sample_id</code> supplies the observation index. The optional output field <code>label</code> becomes the <code>label</code> column in <code>obs</code>; entries in the optional output field <code>metadata</code>, a mapping of annotation names to per-sample values, become additional columns.</li>
+<li><strong>Composite:</strong> a field declared with role <code>index</code> under the config section <code>composite_model_declarations.batch_metadata</code> supplies the observation index; at most one is allowed. Fields declared with role <code>group</code>, declared scalar model inputs, and selected scalar model outputs become observation columns. Names must not collide across these sources, and declared fields must exist in the returned predictions.</li>
 </ul>
-<p>Annotations must align with the exported samples. Composite names that would collide across these sources are rejected. A field merely existing in the original dataset does not make it exportable: it must be included in the model's supported prediction output. See <a href="../../data/datasets/">Datasets and sample structure</a>.</p>
-<p>For YOYO, names selected as tensors by any enabled export take precedence over the optional annotation names <code>sample_id</code>, <code>label</code>, and <code>metadata</code>. This includes names selected only in a reconstruction pair. Keep annotation fields out of tensor selections unless that interpretation is intended; other arbitrary fields are not automatically exported.</p>
+<p><strong>Without supplied identifiers, BenchRep generates <code>sample_0</code>, <code>sample_1</code>, … in export order.</strong> This happens when canonical or YOYO predictions omit the output field <code>sample_id</code> or return <code>None</code> throughout, or when Composite declares no metadata field with role <code>index</code>. Supplied identifiers are converted to strings and must be unique across the export.</p>
+<p>Provided annotations must cover every sample across all batches, with consistent keys in any canonical or YOYO <code>metadata</code> output mapping.</p>
+<p>Built-in models carry supported batch fields into their prediction outputs. A supplied model's <code>predict_step()</code> method must return them explicitly; the exporter does not retrieve annotations from the dataset.</p>
+<div class="admonition note">
+<p class="admonition-title">YOYO: annotation fields versus selected tensor outputs</p>
+<p>YOYO allows arbitrary prediction output names, including <code>sample_id</code>, <code>label</code>, and <code>metadata</code>. If one of these fields is selected through the export config field <code>exports.anndata.keys</code>, BenchRep treats it as a tensor output rather than an annotation source.</p>
+<p>For example, selecting a <code>(B,)</code> output tensor named <code>sample_id</code> stores it as an <code>obs</code> column and uses generated identifiers for <code>obs_names</code>. To use that field as the observation index, return it from <code>predict_step()</code> without listing it in <code>exports.anndata.keys</code>. Selecting a field for tensor export through a reconstruction pair also removes its annotation interpretation, even when it is absent from the AnnData selection.</p>
+</div>
 <h2 id="select-reconstruction-pairs">Select reconstruction pairs<a class="headerlink" href="#select-reconstruction-pairs" title="Permanent link">&para;</a></h2>
-<p>Reconstruction export is disabled by default. Enabling it with <code>mode: all</code> uses the canonical <code>input</code>/<code>reconstruction</code> pair, or infers composite pairs from reconstruction-loss wiring.</p>
-<p>Use explicit pairs when a composite model has several image paths, no ordinary reconstruction loss, or ambiguous loss wiring:</p>
+<p>Reconstruction export is disabled by default. Enable it under <code>exports.reconstructions</code>, then choose how pairs are selected through its <code>mode</code> field.</p>
+<p>For canonical and Composite models, <code>mode: all</code> is the default; in this mode, <code>pairs</code> must be omitted or <code>null</code>:</p>
+<ul>
+<li><strong>Canonical models</strong> use the fixed prediction output fields <code>input</code> and <code>reconstruction</code>. Explicit pairs must reference these same fields, so automatic selection is normally sufficient.</li>
+<li><strong>Composite models</strong> infer pairs from the wiring of losses configured under <code>losses.reconstruction</code>. Each loss must reference exactly one distinct image-valued model input and one output with role <code>reconstruction_image</code>. Multiple losses can identify multiple pairs; repeated pairs are exported only once.</li>
+</ul>
+<p>Use <code>mode: custom</code> to specify pairs yourself. Composite requires this when no ordinary reconstruction loss is configured or its wiring cannot identify an unambiguous pair. Explicit selection also lets you export only particular pairs or choose a different valid pairing:</p>
 <div class="highlight"><pre><span></span><code><span class="nt">exports</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">reconstructions</span><span class="p">:</span>
 <span class="w">    </span><span class="nt">enabled</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
 <span class="w">    </span><span class="nt">mode</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">custom</span>
 <span class="w">    </span><span class="nt">pairs</span><span class="p">:</span>
-<span class="w">      </span><span class="nt">clean_reconstruction</span><span class="p">:</span>
+<span class="w">      </span><span class="nt">clean_reconstruction</span><span class="p">:</span><span class="w">  </span><span class="c1"># Pair ID</span>
 <span class="w">        </span><span class="nt">input</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">clean_image</span>
 <span class="w">        </span><span class="nt">reconstruction</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">reconstructed_image</span>
 <span class="w">    </span><span class="nt">n_examples</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">32</span>
 <span class="w">    </span><span class="nt">selection</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">random</span>
 <span class="w">    </span><span class="nt">seed</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">137</span>
 </code></pre></div>
-<p>This assumes <code>clean_image</code> is an image-valued declaration under <code>expects</code>, and <code>reconstructed_image</code> is declared with role <code>reconstruction_image</code> under <code>produces</code>. Use bare names, without namespace prefixes. The pair ID becomes its bundle identifier and directory name. For canonical models, explicit pair fields are always <code>input</code> and <code>reconstruction</code>.</p>
-<p>Composite <code>all</code> mode inspects each configured reconstruction loss for exactly one image input and one reconstruction-image output. It deduplicates identical pairs; it does not form every possible input/output combination. If the wiring cannot establish an unambiguous pair, specify it explicitly.</p>
+<p>In this Composite example, the pair's <code>input</code> setting names an image-valued declaration under <code>composite_model_declarations.expects</code>. Its <code>reconstruction</code> setting names an output declared with role <code>reconstruction_image</code> under <code>composite_model_declarations.produces</code>. Both use bare declaration names, without namespace prefixes.</p>
+<p>The key under <code>exports.reconstructions.pairs</code>, here <code>clean_reconstruction</code>, is the pair ID and names the exported bundle's directory.</p>
+<p><strong>YOYO always requires <code>mode: custom</code> and explicit pairs.</strong> Both pair settings name prediction output fields returned by the model's <code>predict_step()</code>, so return the input image too if it is to be exported. The exporter does not retrieve it from the datamodule batch.</p>
 <h2 id="choose-which-examples-to-retain">Choose which examples to retain<a class="headerlink" href="#choose-which-examples-to-retain" title="Permanent link">&para;</a></h2>
-<p><code>n_examples</code> applies to reconstruction export, not AnnData or inference. An integer selects at most that many predicted samples; <code>all</code> retains every predicted sample in order.</p>
-<p>For a subset, <code>selection: first</code> takes the first examples and <code>random</code> samples without replacement. An optional <code>stratify_by</code> annotation makes random selection approximately balanced across its distinct values, rather than proportional to their original frequencies. If the requested subset is smaller than the number of groups, some groups cannot be represented and BenchRep records a warning.</p>
-<p>The selection seed uses a local generator and defaults to the resolved inference seed for random selection. It does not alter the global prediction seed. With <code>n_examples: all</code>, selection settings do not change the retained examples; a requested stratification field must still exist.</p>
+<p><code>exports.reconstructions.n_examples</code> applies separately to each reconstruction pair, not to AnnData or inference. An integer selects at most that many predicted samples per pair; <code>all</code> retains every predicted sample in order.</p>
+<p>For a subset, <code>selection: first</code> takes the first examples and <code>random</code> samples without replacement. The optional <code>stratify_by</code> config field names an annotation used to make random selection approximately balanced across its distinct values, rather than proportional to their original frequencies. For Composite, this can be a declared scalar input or batch metadata field, but not a model output. If the requested subset is smaller than the number of groups, some groups cannot be represented and BenchRep records a warning.</p>
+<p>The selection seed uses a local generator and defaults to the resolved inference seed for random selection. It does not alter the global prediction seed. With <code>n_examples: all</code>, selection settings have no effect, though a missing requested stratification field still raises an error.</p>
 <p>Each pair has a separate bundle containing <code>input.pt</code>, <code>reconstruction.pt</code>, <code>obs.pt</code>, and <code>reconstruction_export_metadata.pt</code>. <code>include_input</code> and <code>include_reconstruction</code> can omit one tensor artifact, but at least one must remain enabled. <strong class="highlight">Reconstruction evaluation requires both input and reconstruction tensors.</strong> See <a href="../../results/artifacts/">Artifact formats</a> for their contents.</p>
+<div class="admonition tip">
+<p class="admonition-title">Custom exports in Python</p>
+<p>For other outputs or file formats, use <code>prediction_result.predictions</code>, the returned workflow result's list of per-batch outputs from the model's <code>predict_step()</code> method. These retain all predicted samples and returned fields, regardless of export selection.</p>
+<p>You can disable either or both built-in export branches through <code>exports.anndata.enabled</code> and <code>exports.reconstructions.enabled</code>, then process and save the returned predictions yourself. The model family's prediction contract still applies.</p>
+</div>
 <h2 id="implementation-from-prediction-batches-to-artifacts">Implementation: from prediction batches to artifacts<a class="headerlink" href="#implementation-from-prediction-batches-to-artifacts" title="Permanent link">&para;</a></h2>
 <p>Before execution, <code>resolve_prediction_exports()</code> combines the family's contracts or declarations with export settings into a <code>PredictionExportSpec</code>. It records selected keys, tensor structures, observation sources, and reconstruction pairs. For YOYO, it records the selections but leaves tensor structures to runtime checks. See the <a href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/assembly/resolvers/prediction_config_resolver.py">prediction resolver</a>.</p>
 <p>After prediction, <code>validate_prediction_outputs()</code> checks canonical and Composite outputs against their family contracts. YOYO relies on the enabled export branches to validate its selected fields. <code>export_prediction_outputs()</code> dispatches to <code>_export_anndata()</code> and <code>_export_reconstruction_pair()</code>, which detach selected tensors, move them to CPU, and concatenate batches.</p>
 <p>AnnData packaging uses the resolved primary key and observation sources. Reconstruction packaging selects sample indices, applies them to tensors and annotations together, and records the indices and selection settings in the bundle. <code>_get_prediction_field()</code> handles both mapping keys and object attributes. See the <a href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/records/prediction_exports.py">prediction exporter</a>.</p>
 <p>The AnnData branch and each reconstruction pair are exported independently. An error in one branch does not stop the remaining branches; their outcomes are recorded separately. However, a partial or failed prediction run writes its manifest and then raises, rather than returning a successful result object. Canonical or Composite output-contract failures prevent export altogether; YOYO field errors are recorded by the affected export branch. See <a href="../../results/statuses/">Statuses and failures</a> for how to interpret these outcomes.</p>
-<p>All selection fields are documented in the <a href="../../../reference/schemas/prediction/">prediction schema</a>. The returned <a class="autorefs autorefs-internal" title="PredictionExportResult
+<p>All selection fields are documented in the <a href="../../../reference/schemas/prediction/">prediction schema</a>. The workflow result's <code>export_result</code> field contains a <a class="autorefs autorefs-internal" title="PredictionExportResult
 
-    dataclass" href="../../../reference/results/#benchrep.records.prediction_exports.PredictionExportResult"><code>PredictionExportResult</code></a> exposes successful artifact paths and the recorded branch outcomes when the workflow returns normally.</p>
+    dataclass" href="../../../reference/results/#benchrep.records.prediction_exports.PredictionExportResult"><code>PredictionExportResult</code></a> exposing successful artifact paths and recorded export outcomes.</p>
 
 
 

@@ -2158,6 +2158,45 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Implementation">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#construct-the-pipelines" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Construct the pipelines
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#execute-steps-and-track-outcomes" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Execute steps and track outcomes
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#export-results-and-finalize-the-run" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Export results and finalize the run
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
     </ul>
@@ -3498,6 +3537,45 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Implementation">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#construct-the-pipelines" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Construct the pipelines
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#execute-steps-and-track-outcomes" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Execute steps and track outcomes
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#export-results-and-finalize-the-run" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Export results and finalize the run
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
     </ul>
@@ -3532,16 +3610,16 @@
 
 
 <h1 id="inputs-and-evaluation-pipelines">Inputs and evaluation pipelines<a class="headerlink" href="#inputs-and-evaluation-pipelines" title="Permanent link">&para;</a></h1>
-<p>Evaluation starts from artifacts, rather than a dataset or model. This makes it possible to revisit a prediction run with different analyses, or evaluate outputs generated outside BenchRep.</p>
+<p>Evaluation starts from artifacts, rather than a dataset or model. This makes it possible to revisit a prediction run with different analyses, or evaluate outputs generated outside BenchRep. AnnData and reconstruction evaluation use separate pipelines, configured and enabled completely independently.</p>
 <h2 id="choose-the-source">Choose the source<a class="headerlink" href="#choose-the-source" title="Permanent link">&para;</a></h2>
 <p>Supply a prediction manifest to discover its exported artifacts, or give artifact paths directly:</p>
 <div class="highlight"><pre><span></span><code><span class="nt">stage</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">evaluation</span>
 <span class="nt">source</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">anndata_path</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">outputs/external/embeddings.h5ad</span>
 </code></pre></div>
-<p>For a linked workflow, pass <code>overrides=EvaluationOverrides(prediction_manifest_path=prediction_result.manifest_path)</code> to <a class="autorefs autorefs-internal" title="evaluate
+<p>For a linked workflow, you can also pass <code>overrides=EvaluationOverrides(prediction_manifest_path=prediction_result.manifest_path)</code> to <a class="autorefs autorefs-internal" title="evaluate
 
-    function" href="../../../reference/workflows/#benchrep.evaluate"><code>evaluate()</code></a>. This replaces the configured manifest path without editing the base YAML; see <a href="../../workflows/overrides/#connect-runs-without-rewriting-paths">Overrides</a>.</p>
+    function" href="../../../reference/workflows/#benchrep.evaluate"><code>evaluate()</code></a>. This override takes precedence over the config's manifest path. Explicit <code>source.anndata_path</code> and <code>source.reconstructions_path</code> values take precedence over the corresponding manifest entries; see <a href="../../workflows/overrides/#connect-runs-without-rewriting-paths">Overrides</a>.</p>
 <table>
 <thead>
 <tr>
@@ -3568,21 +3646,20 @@
 </tr>
 </tbody>
 </table>
-<p>A direct artifact path takes precedence over the corresponding manifest entry. You can therefore replace the AnnData input while retaining the manifest's reconstruction bundle, or vice versa. The two branches are analyzed separately; evaluation does not join their observations or infer correspondence between them.</p>
 <p>When a manifest contains one usable reconstruction pair, BenchRep selects it automatically. With several pairs, select one using <code>reconstruction_pair_id</code>; a single evaluation run does not iterate over every pair. A direct <code>reconstructions_path</code> already identifies the bundle and cannot be combined with a pair ID.</p>
 <details class="note">
 <summary>Partially available prediction outputs</summary>
-<p>Evaluation accepts a prediction manifest with status <code>completed</code>, <code>completed_with_warnings</code>, or <code>partially_completed</code>. The latter produces a warning and still requires usable artifacts. An incomplete manifest-derived reconstruction bundle is warned about and skipped; an explicitly supplied incomplete bundle raises an error. Explicitly enabling an analysis whose input is unavailable also raises an error.</p>
+<p>Evaluation accepts a prediction manifest with status <code>completed</code>, <code>completed_with_warnings</code>, or <code>partially_completed</code>. The latter produces a warning and still requires usable artifacts. Incomplete recorded bundles are excluded from selection; BenchRep warns if none are usable. Explicitly selecting an incomplete bundle by path or <code>reconstruction_pair_id</code> raises an error. Explicitly enabling an analysis whose input is unavailable also raises an error.</p>
 </details>
 <h2 id="anndata-as-the-representation-interface">AnnData as the representation interface<a class="headerlink" href="#anndata-as-the-representation-interface" title="Permanent link">&para;</a></h2>
-<p><strong class="highlight"><code>adata.X</code> is the primary matrix being evaluated.</strong> Rows represent observations and columns represent embedding dimensions or other features. <code>adata.obs</code> holds aligned annotations such as class labels, regression targets, grouping identifiers, and plot colors. The matrix must be two-dimensional, nonempty, real-valued, and finite.</p>
-<p>Prediction chooses the contents of <code>X</code> through its AnnData <code>primary_key</code>. Other representations may be retained in <code>adata.obsm</code>, but evaluation does not automatically score them all. PCA, KMeans, HDBSCAN, embedding metrics, clustering metrics, and predictability probes use <code>X</code>. UMAP, t-SNE, and Leiden can select a different representation through <code>use_rep</code>; that choice affects only their own computation.</p>
+<p><strong class="highlight"><code>adata.X</code> is the primary matrix being evaluated.</strong> Rows represent observations and columns represent embedding dimensions or other features. <code>adata.obs</code> holds aligned annotations such as class labels, regression targets, grouping identifiers, and plot colors. The matrix must be two-dimensional, nonempty, real-valued, and finite. See <a href="../../prediction/exports/">Prediction exports</a> for the expected structure.</p>
+<p>Most analyses use <code>adata.X</code>; some can instead use a representation from <code>adata.obsm</code>. PCA, KMeans, HDBSCAN, embedding metrics, internal clustering metrics, and predictability probes use <code>X</code>. UMAP, t-SNE, and Leiden can select a different representation through <code>use_rep</code>; that choice affects only their own computation.</p>
 <p>To compare two representations consistently across analyses, provide separate AnnData inputs with each representation in <code>X</code>. <a class="autorefs autorefs-internal" title="package_matrix_as_anndata
 
     function" href="../../../reference/helpers/#benchrep.records.anndata_io.package_matrix_as_anndata"><code>package_matrix_as_anndata()</code></a> and <a class="autorefs autorefs-internal" title="write_h5ad
 
     function" href="../../../reference/helpers/#benchrep.records.anndata_io.write_h5ad"><code>write_h5ad()</code></a> help prepare external matrices and annotations. Neither normalizes the values for you.</p>
-<p>Reconstruction inputs follow a separate <a href="../reconstructions/#supply-aligned-images">artifact contract</a>. Their observation annotations need not come from the AnnData file.</p>
+<p>Reconstruction evaluation reads images and observation annotations from its <a href="../reconstructions/#supply-aligned-images">reconstruction bundle</a>, not from the AnnData file.</p>
 <h2 id="select-the-work-to-perform">Select the work to perform<a class="headerlink" href="#select-the-work-to-perform" title="Permanent link">&para;</a></h2>
 <p>Most analysis groups have an <code>enabled</code> field. <code>true</code> requests the analysis and requires its inputs; <code>false</code> disables it. An omitted or <code>null</code> value follows the group's automatic behavior:</p>
 <table>
@@ -3625,16 +3702,42 @@
 </table>
 <p>Automatic activation uses the available inputs and enabled analyses; it does not enable additional analyses to satisfy dependencies. For example, explicitly requesting clustering metrics without an enabled clustering method is rejected.</p>
 <h2 id="implementation">Implementation<a class="headerlink" href="#implementation" title="Permanent link">&para;</a></h2>
-<p><code>resolve_evaluation_config()</code> creates an <code>EvaluationRunSpec</code> containing the artifact paths, selected analyses, and upstream provenance. <code>prepare_evaluate_source_inputs()</code> then loads and validates the artifacts and checks required dependencies. Once the AnnData columns are known, <code>finalize_evaluation_step_spec()</code> resolves automatic activation of external clustering metrics. See the <a href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/assembly/resolvers/evaluation_config_resolver.py">evaluation resolver</a> and <a href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/runtime/evaluate_run_validation.py">source-input validation</a>.</p>
-<p>The workflow constructs two ordered pipelines:</p>
+<p><code>resolve_evaluation_config()</code> creates an <code>EvaluationRunSpec</code> containing the artifact paths, selected analyses, and upstream provenance. <code>prepare_evaluate_source_inputs()</code> then loads and validates the artifacts and checks required dependencies. Once the AnnData columns are known, <code>finalize_evaluation_step_spec()</code> resolves unspecified external clustering-metric activation from the available annotations. See the <a href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/assembly/resolvers/evaluation_config_resolver.py">evaluation resolver</a> and <a href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/runtime/evaluate_run_validation.py">source-input validation</a>.</p>
+<figure style="width: 100%; margin-inline: auto;">
+  <a class="br-image-light" href="../../../assets/concepts/evaluation/evaluation-pipelines-light.svg">
+    <img src="../../../assets/concepts/evaluation/evaluation-pipelines-light.svg"
+         alt="AnnData and reconstruction evaluation pipelines, their shared step structure, and exported results.">
+  </a>
+  <a class="br-image-dark" href="../../../assets/concepts/evaluation/evaluation-pipelines-dark.svg">
+    <img src="../../../assets/concepts/evaluation/evaluation-pipelines-dark.svg"
+         alt="AnnData and reconstruction evaluation pipelines, their shared step structure, and exported results.">
+  </a>
+  <figcaption>
+  AnnData steps pass updated data forward; reconstruction steps share an input
+  bundle and produce separate results. Both step types inherit the
+  <code>EvaluationStep</code> structure shown centrally. Step colors illustrate
+  possible execution outcomes.
+</figcaption>
+</figure>
+
+<h3 id="construct-the-pipelines">Construct the pipelines<a class="headerlink" href="#construct-the-pipelines" title="Permanent link">&para;</a></h3>
+<p>Each pipeline owns an ordered list of step objects. <code>AnnDataEvaluationStep</code> and <code>ReconstructionEvaluationStep</code> inherit the shared <code>EvaluationStep</code> dataclass, which combines the execution settings of an analysis with its runtime state. A step carries its identity and category, the callable and arguments to execute, whether it is enabled, and references to prerequisite steps. During execution, it records its status and diagnostic messages.</p>
+<p>For each available input, the workflow constructs the corresponding pipeline from the resolved settings:</p>
 <ol>
-<li><code>create_anndata_evaluation_pipeline()</code> assembles reductions, clustering, clustering metrics, embedding metrics, and predictability targets. Each successful step passes its updated AnnData to the next.</li>
-<li><code>create_reconstruction_evaluation_pipeline()</code> assembles reconstruction metrics and, when needed for TIFF export, error-map computation. These steps receive the same aligned images and return separate output mappings.</li>
+<li><code>create_anndata_evaluation_pipeline()</code> creates an <code>AnnDataEvaluationPipeline</code> containing reductions, clustering, clustering metrics, embedding metrics, and a predictability step for each configured target.</li>
+<li><code>create_reconstruction_evaluation_pipeline()</code> creates a <code>ReconstructionEvaluationPipeline</code> containing reconstruction metrics and, when TIFF export is enabled, error-map computation.</li>
 </ol>
-<p><code>AnnDataEvaluationStep.run()</code> works on a copy and adopts it only after success. A recoverable failure therefore leaves the previous AnnData intact. Clustering metrics depend on their clustering step: if clustering fails, those metrics are skipped while unrelated analyses continue. The step classes and pipeline construction are in <a href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/evaluation/pipelines.py">evaluation/pipelines.py</a>.</p>
-<p><strong>Recovery is explicit:</strong> <code>RecoverableEvaluationStepError</code> records an expected analysis failure and lets the pipeline continue. Unexpected exceptions propagate. Within a metric or probe group, successful members can also be retained when another member fails recoverably.</p>
-<p>Export follows computation. An evaluated AnnData file is written when at least one AnnData step succeeds; failure to write that central artifact stops export. Metrics JSON, figures, and reconstruction TIFFs are attempted as separate optional export groups. See <a href="../figures/">Figures and visualization</a> and <a href="../../results/statuses/">Statuses and failures</a> for interpreting incomplete output sets.</p>
-<p>The original inputs are not rewritten. Step-level <code>overwrite</code> settings permit replacing existing results inside the loaded AnnData; output files belong to the new evaluation run. Inspect <a href="../../../reference/results/"><code>evaluation_result.status_report</code></a> alongside its <a href="../../../reference/results/#evaluation-export-paths">export paths</a>.</p>
+<p>Reduction and clustering steps obtain their callables from registries. Metric and predictability steps call group runners, so one step can evaluate several selected metrics or probes. The construction helpers establish execution order and connect dependencies; for example, each clustering-metric step depends on the clustering step that produces its labels.</p>
+<h3 id="execute-steps-and-track-outcomes">Execute steps and track outcomes<a class="headerlink" href="#execute-steps-and-track-outcomes" title="Permanent link">&para;</a></h3>
+<p><code>AnnDataEvaluationPipeline.run()</code> passes the current AnnData through its steps in order. Each <code>AnnDataEvaluationStep.run()</code> calls its analysis on a copy and requires an AnnData return value. Only a successful result becomes the input to the next step, so a recoverable failure leaves the previous AnnData intact.</p>
+<p><code>ReconstructionEvaluationPipeline.run()</code> instead passes the same <code>ReconstructionEvaluationInput</code> object to every step. This object holds the aligned images, observations, and optional bundle metadata. Each <code>ReconstructionEvaluationStep.run()</code> requires a mapping result; the pipeline collects nonempty results in a dictionary keyed by step name.</p>
+<p>Both step types use <code>EvaluationStep._run_with_status()</code> for enablement checks, dependency checks, warning capture, and status tracking. Disabled steps are recorded without executing. If a prerequisite failed, was skipped, or was disabled, its dependent steps are skipped while unrelated steps continue.</p>
+<p><strong>Recovery is explicit:</strong> <code>RecoverableEvaluationStepError</code> marks a step as failed and allows the pipeline to continue; unexpected exceptions propagate. Within a metric or probe group, the callable can retain successful members and report recoverable member failures as warnings. The containing step then completes with warnings.</p>
+<p>Each pipeline exposes its step records as <code>EvaluationOutcome</code> objects through its <code>outcomes</code> property. See <a href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/evaluation/pipelines.py">evaluation/pipelines.py</a> for pipeline construction, step execution, and outcome handling.</p>
+<h3 id="export-results-and-finalize-the-run">Export results and finalize the run<a class="headerlink" href="#export-results-and-finalize-the-run" title="Permanent link">&para;</a></h3>
+<p>After computation, <code>export_evaluation_outputs()</code> packages the results. It writes <code>evaluated_anndata.h5ad</code> when at least one AnnData step succeeds; failure to write this central artifact stops export. Metrics JSON, figures, and reconstruction TIFFs are attempted as separate optional export groups, each with its own outcome. See the <a href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/records/evaluation_exports.py">evaluation exporter</a> and <a href="../figures/">Figures and visualization</a>.</p>
+<p>The workflow combines analysis and export outcomes into its status report and records them in the evaluation manifest. Inspect <a href="../../../reference/results/"><code>evaluation_result.status_report</code></a> alongside its <a href="../../../reference/results/#evaluation-export-paths">export paths</a>; <a href="../../results/statuses/">Statuses and failures</a> explains how incomplete results are reported.</p>
+<p>The original input files are not rewritten. Step-level <code>overwrite</code> settings permit replacing existing results inside the in-memory AnnData; exported files belong to the new evaluation run.</p>
 
 
 

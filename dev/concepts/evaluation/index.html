@@ -3418,7 +3418,7 @@
 <p>The evaluation config selects analyses and their parameters. The workflow resolves and validates the artifacts, runs the selected steps, and exports results into a new run directory. Its returned <a class="autorefs autorefs-internal" title="EvaluationWorkflowResult
 
     dataclass" href="../../reference/results/#benchrep.workflows.evaluate.EvaluationWorkflowResult"><code>EvaluationWorkflowResult</code></a> exposes the results and their status, including successful analyses retained after a recoverable failure elsewhere.</p>
-<p>Clustering agreement, linear predictability, and reconstruction accuracy assess different properties. Choose analyses that match your comparison, keeping observations, preprocessing, and evaluation settings comparable across runs.</p>
+<p>Choose analyses that address your question: clustering agreement with known labels, target predictability, or reconstruction fidelity. Keep observations, preprocessing, and evaluation settings comparable across runs.</p>
 <ul>
 <li><strong><a href="inputs/">Inputs and evaluation pipelines</a>:</strong> artifact selection, automatic step activation, execution order, and recovery from failures.</li>
 <li><strong><a href="reductions-clustering/">Reductions and clustering</a>:</strong> which representation each method uses and where it stores its results.</li>
