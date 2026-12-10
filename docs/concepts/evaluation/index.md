@@ -13,7 +13,7 @@ The [`evaluate()`][benchrep.evaluate] entrypoint accepts an evaluation config an
 
 The evaluation config selects analyses and their parameters. The workflow resolves and validates the artifacts, runs the selected steps, and exports results into a new run directory. Its returned [`EvaluationWorkflowResult`][benchrep.workflows.evaluate.EvaluationWorkflowResult] exposes the results and their status, including successful analyses retained after a recoverable failure elsewhere.
 
-Clustering agreement, linear predictability, and reconstruction accuracy assess different properties. Choose analyses that match your comparison, keeping observations, preprocessing, and evaluation settings comparable across runs.
+Choose analyses that address your question: clustering agreement with known labels, target predictability, or reconstruction fidelity. Keep observations, preprocessing, and evaluation settings comparable across runs.
 
 - **[Inputs and evaluation pipelines](inputs.md):** artifact selection, automatic step activation, execution order, and recovery from failures.
 - **[Reductions and clustering](reductions-clustering.md):** which representation each method uses and where it stores its results.
