@@ -1,17 +1,17 @@
 # Metrics and their contracts
 
-Evaluation metrics turn saved representations or reconstruction pairs into measurements. They are separate from training losses: they do not contribute gradients, and their results may be scalars, vectors, or named collections of either.
+Evaluation metrics measure properties of saved representations or reconstruction pairs, returning scalars, vectors, or named collections of either.
 
 ## What each metric group measures
 
 | Group | Inputs passed to the metric | Question | Workflow defaults |
 | --- | --- | --- | --- |
-| Internal clustering | `adata.X`, cluster assignments | How separated and compact are the groups in the embedding space? | Silhouette, Calinski–Harabasz, Davies–Bouldin |
-| External clustering | Reference labels, cluster assignments | How well do groups agree with known labels? | Adjusted mutual information, adjusted Rand index, homogeneity |
-| Embedding | `adata.X` | How are values distributed across embedding dimensions? | Mean, median, standard deviation, minimum, maximum, quantiles |
-| Reconstruction | Input and reconstructed image arrays | How closely do the saved images match? | MAE, MSE, RMSE, maximum absolute error |
+| Internal clustering | `adata.X`, cluster assignments | How compact and separated are the clusters? | Silhouette, Calinski–Harabasz, Davies–Bouldin |
+| External clustering | Reference labels, cluster assignments | How well do clusters match reference labels? | Adjusted mutual information, adjusted Rand index, homogeneity |
+| Embedding | `adata.X` | How are values distributed per dimension? | Mean, median, standard deviation, minimum, maximum, quantiles |
+| Reconstruction | Input and reconstructed image arrays | How closely do reconstructions match the inputs? | MAE, MSE, RMSE, maximum absolute error |
 
-External clustering metrics use `metrics.clustering.external.label_key`, which defaults to `label` in `adata.obs`. Those labels score the resulting clusters; they are not supplied to the clustering algorithm. Internal metrics need suitable cluster assignments and can be undefined, for example when only one cluster remains. HDBSCAN noise handling is described under [Reductions and clustering](reductions-clustering.md#interpret-and-retain-the-outputs).
+External clustering metrics use `metrics.clustering.external.label_key`, which defaults to `label` in `adata.obs`. Internal metrics need suitable cluster assignments and can be undefined, for example when only one cluster remains. HDBSCAN noise handling is described under [Reductions and clustering](reductions-clustering.md#interpret-and-retain-the-outputs).
 
 The registered [Calinski–Harabasz implementation](../../reference/components.md#clustering-metric-implementation) promotes its input to float64 to avoid overflow on low-precision embeddings. Stored representations and other metrics are unchanged.
 
@@ -24,23 +24,30 @@ Within a metric group, `selected` accepts registered names or aliases:
 ```yaml
 metrics:
   embedding:
-    selected: [mean, standard_deviation]
+    selected: [mean, standard_deviation, quantiles]
+    params:
+      standard_deviation:
+        ddof: 1
+      quantiles:
+        q: [0.05, 0.5, 0.95]
+
   clustering:
     external:
       label_key: label
       selected: [adjusted_mutual_info, adjusted_rand_index]
+
   reconstruction:
     selected: [mse, mae]
     reduction: both
 ```
 
-This is a config fragment; its groups still follow their [activation rules](inputs.md#select-the-work-to-perform). Omitting `selected`, or setting it to `null`, uses the curated workflow defaults. An explicit list selects exactly those metrics. `selected: all` includes every currently registered metric in the group, including external registrations, so its contents can change when the process registers more components.
+Each [enabled metric group](inputs.md#select-the-work-to-perform) uses its workflow defaults when `selected` is omitted or `null`. An explicit list selects only the named metrics. `selected: all` includes every metric registered in that group, including external registrations.
 
-Group `params` maps metric names to keyword arguments for their functions. Use [`inspect_registry()`][benchrep.inspect_registry] to inspect the accepted arguments, for example `inspect_registry("internal_clustering_metric", "silhouette")`. The [component catalogue](../../reference/components.md) lists metric registries and built-ins.
+The group's `params` mapping supplies keyword arguments by metric name or alias. These are used when the metric runs, whether selected explicitly, by default, or through `selected: all`. Use [`inspect_registry()`][benchrep.inspect_registry] to inspect the accepted arguments, for example `inspect_registry("embedding_metric", "quantiles")`. The [component catalogue](../../reference/components.md) lists metric registries and built-ins.
 
 ## Result contracts
 
-An evaluation registry entry is an [`EvaluationMetric`][benchrep.evaluation.metrics.contracts.EvaluationMetric] wrapper. It associates a callable with the kind of result it promises:
+As previously discussed, architecture and loss registries use [`ArchitectureComponent`](../models/component-contracts.md) and [`LossComponent`](../models/losses.md) entries, respectively. Evaluation metric registries use another entry type, [`EvaluationMetric`][benchrep.evaluation.metrics.contracts.EvaluationMetric], a dataclass pairing a callable with its expected result type:
 
 | `result_kind` | Meaning |
 | --- | --- |
@@ -49,13 +56,57 @@ An evaluation registry entry is an [`EvaluationMetric`][benchrep.evaluation.metr
 | `vector` | A one-dimensional vector of finite real values on a declared axis |
 | `vector_mapping` | A nonempty mapping of names to such vectors on that axis |
 
-Vector metrics declare `vector_axis`. The evaluator supplies the actual axis labels and checks the vector length against them. Embedding evaluation supports `embedding_dimension`; reconstruction evaluation supports `reconstruction_channel`. A metric cannot invent an axis that its consuming evaluator does not provide.
+The following examples use `metric_fn` as the metric callable.
 
-Results are normalized to a common storage format: scalars have `kind` and `value`, while vectors retain their values and labeled axis. Mapping results contain named entries in these formats. This lets downstream export and inspection handle built-in and external metrics consistently. See [Registering components](../extensibility/registration.md) and the [metric interface](../../reference/interfaces.md#evaluation-metrics).
+**`scalar`**
+
+```python
+EvaluationMetric(metric_fn, result_kind="scalar")
+# Returns: 0.8
+# Stored: {"kind": "scalar", "value": 0.8}
+```
+
+**`scalar_mapping`**
+
+```python
+EvaluationMetric(metric_fn, result_kind="scalar_mapping")
+# Returns: {"precision": 0.8, "recall": 0.6}
+# Stored: {"kind": "scalar_mapping",
+#          "keys": ["precision", "recall"], "values": [0.8, 0.6]}
+```
+
+**`vector`**
+
+```python
+EvaluationMetric(
+    metric_fn, result_kind="vector", vector_axis="embedding_dimension",
+)
+# Returns: [0.2, 0.8]
+# Stored: {"kind": "vector", "values": [0.2, 0.8],
+#          "axis": {"name": "embedding_dimension", "labels": ["a", "b"]}}
+```
+
+Here, `embedding_dimension` means one value per feature. The evaluator obtains `["a", "b"]` from `adata.var_names` and checks that the returned vector has exactly two entries.
+
+**`vector_mapping`**
+
+```python
+EvaluationMetric(
+    metric_fn, result_kind="vector_mapping", vector_axis="embedding_dimension",
+)
+# Returns: {"min": [0.1, 0.3], "max": [0.7, 0.9]}
+# Stored: {"kind": "vector_mapping", "keys": ["min", "max"],
+#          "values": [[0.1, 0.3], [0.7, 0.9]],
+#          "axis": {"name": "embedding_dimension", "labels": ["a", "b"]}}
+```
+
+Every vector in the mapping must match the same feature labels. Reconstruction evaluation instead supports `vector_axis="reconstruction_channel"`, with one value per supplied channel label. These evaluators do not support other vector axes.
+
+See [Registering components](../extensibility/registration.md) and the [metric interface](../../reference/interfaces.md#evaluation-metrics) for registration details.
 
 ## Read the results
 
-AnnData metrics are stored under `adata.uns["benchrep"]["metrics"]`. Reconstruction metrics remain in the reconstruction pipeline's output mapping. The exporter combines both into `metrics.json`, and [`get_metric()`][benchrep.workflows.evaluate.EvaluationWorkflowResult.get_metric] exposes that same structure from the returned result:
+AnnData metrics are stored under `adata.uns["benchrep"]["metrics"]`. **Reconstruction metrics remain in the reconstruction pipeline's output mapping.** The exporter combines both into `metrics.json`, and [`get_metric()`][benchrep.workflows.evaluate.EvaluationWorkflowResult.get_metric] exposes that same structure from the returned result:
 
 ```python
 ami = evaluation_result.get_metric(
