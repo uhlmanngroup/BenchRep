@@ -3545,7 +3545,7 @@
 </tr>
 <tr>
 <td>Prediction: <code>anndata/</code>, <code>reconstructions/</code>, <code>architecture/</code></td>
-<td>Exported representations, reconstruction bundles, and available model graph</td>
+<td>Exported representations, reconstruction bundles, and available (Composite) model graph</td>
 </tr>
 <tr>
 <td>Evaluation: <code>records/metrics/</code>, <code>artifacts/</code>, <code>figures/</code></td>
@@ -3557,11 +3557,11 @@
 <h2 id="use-the-returned-objects">Use the returned objects<a class="headerlink" href="#use-the-returned-objects" title="Permanent link">&para;</a></h2>
 <p>Every workflow result exposes <code>config</code>, <code>run_spec</code>, <code>run_context</code>, <code>status_report</code>, and <code>manifest_path</code>. These have distinct purposes:</p>
 <ul>
-<li><strong><code>config</code>:</strong> the resolved configuration used by the workflow.</li>
-<li><strong><code>run_spec</code>:</strong> execution instructions derived during resolution, useful when inspecting how settings were interpreted.</li>
-<li><strong><code>run_context</code>:</strong> the run's identity and conventional output paths.</li>
-<li><strong><code>status_report</code>:</strong> completion states and recorded issues.</li>
-<li><strong><code>manifest_path</code>:</strong> the saved record used to inspect or connect the run.</li>
+<li><strong><code>config</code>:</strong> the resolved workflow config object used in the run.</li>
+<li><strong><code>run_spec</code>:</strong> execution instructions object derived during resolution, useful when inspecting how settings were interpreted.</li>
+<li><strong><code>run_context</code>:</strong> the object storing the run's identity and conventional output paths.</li>
+<li><strong><code>status_report</code>:</strong> the object storing completion states and recorded issues.</li>
+<li><strong><code>manifest_path</code>:</strong> the path to the saved manifest used to inspect or connect the run.</li>
 </ul>
 <p>The workflow-specific result adds the objects relevant to its work:</p>
 <table>
@@ -3597,18 +3597,10 @@
 <span class="nb">print</span><span class="p">(</span><span class="n">training_result</span><span class="o">.</span><span class="n">status_report</span><span class="o">.</span><span class="n">status</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="n">training_result</span><span class="o">.</span><span class="n">checkpoint_callback</span><span class="o">.</span><span class="n">best_model_path</span><span class="p">)</span>
 </code></pre></div>
-<p>Pass <code>training_result.manifest_path</code> to prediction to select a saved checkpoint. The returned training model still holds its final fitting weights, which may differ from the best checkpoint. See <a href="../../prediction/loading-models/">Loading models for prediction</a>.</p>
+<p>Pass <code>training_result.manifest_path</code> to prediction to select a saved checkpoint. <strong>The returned training model still holds its final fitting weights</strong>, which may differ from the best checkpoint. See <a href="../../prediction/loading-models/">Loading models for prediction</a>.</p>
 <h2 id="read-a-metric-without-reopening-a-file">Read a metric without reopening a file<a class="headerlink" href="#read-a-metric-without-reopening-a-file" title="Permanent link">&para;</a></h2>
-<p><a class="autorefs autorefs-internal" title="get_metric
-
-    method" href="../../../reference/results/#benchrep.workflows.evaluate.EvaluationWorkflowResult.get_metric"><code>EvaluationWorkflowResult.get_metric()</code></a> follows the same nesting as the exported <code>metrics.json</code>:</p>
-<div class="highlight"><pre><span></span><code><span class="n">ami</span> <span class="o">=</span> <span class="n">evaluation_result</span><span class="o">.</span><span class="n">get_metric</span><span class="p">(</span>
-    <span class="s2">"clustering"</span><span class="p">,</span> <span class="s2">"external"</span><span class="p">,</span> <span class="s2">"kmeans"</span><span class="p">,</span> <span class="s2">"metrics"</span><span class="p">,</span>
-    <span class="s2">"adjusted_mutual_info"</span><span class="p">,</span> <span class="s2">"value"</span><span class="p">,</span>
-<span class="p">)</span>
-</code></pre></div>
-<p>This reads the in-memory evaluation outputs. Calling it without arguments returns the complete metrics mapping. A missing metric raises a lookup error; consult the status report to distinguish a disabled metric from one that failed or was skipped.</p>
-<p>Result objects provide access to the current process's objects. A later process uses the saved configurations, manifests, and artifacts. See <a href="../provenance/">Manifests and provenance</a> for what those records can reconstruct, and <a href="../statuses/">Statuses and failures</a> for cases where a workflow raises instead of returning a result.</p>
+<p>Use <code>evaluation_result.get_metric()</code> to read in-memory evaluation metrics; see <a href="../../evaluation/metrics/#read-the-results">Read the results</a> for examples and lookup behavior.</p>
+<p>Result objects expose the current process's objects. Later processes use saved configurations, manifests, and artifacts; see <a href="../provenance/">Manifests and provenance</a>. <a href="../statuses/">Statuses and failures</a> explains when a workflow raises instead of returning a result.</p>
 
 
 

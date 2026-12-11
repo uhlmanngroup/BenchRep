@@ -3554,76 +3554,69 @@
 
 
 <h1 id="manifests-and-provenance">Manifests and provenance<a class="headerlink" href="#manifests-and-provenance" title="Permanent link">&para;</a></h1>
-<p>A manifest records one workflow's configuration sources, runtime implementations, status, and artifacts. Prediction uses it to recover training settings and checkpoint locations; evaluation uses it to locate prediction exports. This makes the connection between runs explicit across separate processes.</p>
+<p>A manifest records a workflow's configuration sources, runtime implementations, outcomes, and artifact paths. Manifest paths connect runs across processes: prediction reads training records, and evaluation locates prediction exports.</p>
 <h2 id="follow-the-source-of-a-result">Follow the source of a result<a class="headerlink" href="#follow-the-source-of-a-result" title="Permanent link">&para;</a></h2>
-<p>Each stage records its sources and outputs:</p>
+<p>Each run writes its manifest under <code>records/metadata/</code>:</p>
 <table>
 <thead>
 <tr>
 <th>Manifest</th>
-<th>Connection to upstream work</th>
+<th>Records</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>training_manifest.yaml</code></td>
-<td>Model/data construction, configuration, and checkpoints produced by training</td>
+<td>Model and data construction, training settings, and checkpoint paths</td>
 </tr>
 <tr>
 <td><code>prediction_manifest.yaml</code></td>
-<td>Model source (linked training run, explicit checkpoint, or current YOYO weights) and exported artifact paths</td>
+<td>Linked training run, selected checkpoint or current YOYO weights, and exported artifacts</td>
 </tr>
 <tr>
 <td><code>evaluation_manifest.yaml</code></td>
-<td>Prediction manifest or direct artifact paths used for each evaluation input</td>
+<td>Sources of the evaluated artifacts, analysis outcomes, and exported results</td>
 </tr>
 </tbody>
 </table>
-<p>Each lives in its run's <code>records/metadata/</code> directory. A chain can span separate Python processes: the connection is the manifest path. Evaluation can also use a mixture of manifest-linked and directly supplied artifacts, which its source records distinguish.</p>
-<p>For an unexpected evaluation result, start at the evaluation manifest, identify the artifact source, then follow the prediction manifest to the selected training checkpoint. The records describe the actual run rather than assuming that prediction used the last model state or every requested export succeeded.</p>
-<p>Standalone YOYO prediction has no training manifest to embed. Its source record identifies current model weights or an explicit checkpoint instead. For a pretrained instance, keep a record of the upstream model identifier, weight version, and preprocessing in your own code: BenchRep records the runtime class but does not recover that history from its tensors. See <a href="../../../guides/bring-your-own-model-or-datamodule/#predict-with-a-pretrained-model">the pretrained example</a>.</p>
+<p>Linked upstream manifests are also embedded in the manifest's <code>appendix</code> mapping, preserving their recorded provenance. Evaluation distinguishes manifest-linked artifacts from directly supplied files, including runs that combine both sources.</p>
+<p>See <a href="../../prediction/loading-models/">Loading models for prediction</a> and <a href="../../evaluation/inputs/#choose-the-source">Evaluation sources</a> for source selection. For standalone YOYO prediction with already-loaded weights, BenchRep records the supplied model's class but cannot recover its pretraining history; retain the model identifier, weight version, and preprocessing separately.</p>
 <h2 id="original-resolved-and-embedded-configuration">Original, resolved, and embedded configuration<a class="headerlink" href="#original-resolved-and-embedded-configuration" title="Permanent link">&para;</a></h2>
-<p>The original configuration preserves the supplied base YAML or config object. Section replacements, inherited values, runtime override decisions, and resolver-derived settings are reflected in the resolved configuration instead.</p>
-<p>The manifest embeds that resolved mapping under <code>appendix.resolved_config</code> and also points to <code>records/configs/resolved_config.yaml</code>. <strong class="highlight">Prediction reads the training configuration embedded in the training manifest</strong>; the separate resolved YAML path is retained as an informational record.</p>
-<p>Prediction and evaluation also list inherited fields under <code>config_inheritance</code>. This helps answer whether a setting was supplied explicitly or obtained from an upstream run. It is field-specific inheritance, not an automatic merge of every upstream setting. See <a href="../../workflows/configuration/">Configuration semantics</a>.</p>
-<p>The resolved snapshot explains a past run. For a new run, an authored configuration usually better preserves intentions such as “use the best checkpoint” or “inherit these settings,” allowing resolution to happen in the new context. See <a href="../../workflows/wizards/">Configuration wizards</a> for authored versus resolved exports.</p>
+<p>The original configuration preserves the supplied base YAML or config object. The resolved configuration includes applied overrides, inherited values, and resolver-derived settings.</p>
+<p>The manifest embeds the resolved configuration under <code>appendix.resolved_config</code> and links to <code>records/configs/resolved_config.yaml</code>. <strong>Prediction reads the embedded training configuration</strong>, not the separate YAML file. Prediction and evaluation list inherited fields under <code>config_inheritance</code>.</p>
+<p>See <a href="../../workflows/configuration/#defaults-and-inherited-settings">Configuration semantics</a> for inheritance rules and <a href="../../workflows/wizards/#save-and-continue-in-python">Configuration wizards</a> for choosing authored or resolved configurations when starting another run.</p>
 <h2 id="what-can-be-reconstructed-from-configuration">What can be reconstructed from configuration?<a class="headerlink" href="#what-can-be-reconstructed-from-configuration" title="Permanent link">&para;</a></h2>
-<p>The manifest field <code>construction.config.run_reconstructable_from_resolved_config</code> records whether BenchRep's construction path depends on supplied runtime implementations. For training, it is <code>false</code> when the run uses a model override, datamodule override, or <code>runtime_callbacks</code>.</p>
-<p>This is not a promise of complete reproducibility when <code>true</code>. Configurations still depend on registered implementations, installed dependencies, available datasets, and referenced artifacts. A registered component's name does not embed its source code or freeze its version.</p>
+<p>The manifest field <code>construction.config.run_reconstructable_from_resolved_config</code> indicates whether component construction can be repeated without supplying runtime implementations again:</p>
 <table>
 <thead>
 <tr>
-<th>Runtime input used in training</th>
-<th>Consequence for later prediction</th>
+<th>Workflow</th>
+<th>Flag behavior</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Model class or instance</td>
-<td>Supply a compatible model override again so checkpoint weights have an implementation to load into</td>
+<td>Training</td>
+<td><code>false</code> when using a model override, datamodule override, or runtime callbacks</td>
 </tr>
 <tr>
-<td>Datamodule class or instance</td>
-<td>Supply prediction data explicitly or provide a prediction datamodule override; the external training data construction cannot be inherited</td>
+<td>Prediction</td>
+<td><code>false</code> when using a model or datamodule override</td>
 </tr>
 <tr>
-<td>Runtime callback</td>
-<td>The callback is needed to reproduce that training setup, but is not required merely to predict from its checkpoint</td>
+<td>Evaluation</td>
+<td><code>true</code>, because its inputs are artifact paths rather than supplied model or datamodule implementations</td>
 </tr>
 </tbody>
 </table>
-<p>Prediction records constructability for its own model and datamodule inputs. Evaluation records configuration-based construction because it consumes artifact paths rather than live model implementations. In every case, referenced files and required registrations must remain available.</p>
-<details class="note">
-<summary>Recorded Python objects are descriptions, not serialized implementations</summary>
-<p>Manifests record whether model and datamodule construction came from configuration, an external class, or an external instance. Runtime callbacks are recorded by class name. Unsupported Python values encountered while serializing configuration are represented by <code>__benchrep_unserializable__</code> descriptions.</p>
-<p>These records help explain the run, but do not recreate those objects. Import registrations and supply necessary runtime implementations again in another process. See <a href="../../extensibility/runtime-implementations/">External models and datamodules</a>.</p>
-</details>
+<p><strong>A <code>true</code> value does not guarantee reproducibility.</strong> Registered implementations, dependencies, datasets, and referenced artifacts must still be available. See <a href="../reproducibility/">Reproducibility</a> for numerical settings and environment records.</p>
+<p>Runtime implementation records describe construction sources and class names; they do not serialize the Python objects. See <a href="../../extensibility/runtime-implementations/#reconstruct-the-implementation-for-prediction">External models and datamodules</a> for what must be supplied again. Runtime callbacks are needed to reproduce their training behavior, but are not required merely to predict from the resulting checkpoint.</p>
 <h2 id="paths-and-portability">Paths and portability<a class="headerlink" href="#paths-and-portability" title="Permanent link">&para;</a></h2>
-<p>Ordinary configuration paths follow the working-directory rules described in <a href="../../workflows/configuration/#how-paths-are-resolved-and-recorded">Configuration semantics</a>. Relative artifact paths read from a manifest are resolved against that manifest's directory. Many paths written by a completed workflow are absolute.</p>
-<p>Moving a run directory therefore does not automatically make every recorded path valid at the new location. Preserve the linked files and update references deliberately when relocating an experiment. A manifest is a provenance record and input locator, not a self-contained archive of data, software, and weights.</p>
+<p>Workflow-written artifact paths are generally absolute. Relative artifact paths in a manifest resolve against that manifest's directory; paths inside embedded configurations retain the ordinary <a href="../../workflows/configuration/#how-paths-are-resolved-and-recorded">configuration path rules</a>.</p>
+<p>Relocating a run therefore requires preserving its linked files and updating affected references. A manifest records provenance and locations; it does not bundle the data, software, or weights.</p>
 <h2 id="how-manifests-are-assembled">How manifests are assembled<a class="headerlink" href="#how-manifests-are-assembled" title="Permanent link">&para;</a></h2>
-<p><code>write_training_manifest()</code>, <code>write_prediction_manifest()</code>, and <code>write_evaluation_manifest()</code> combine each workflow's resolved specification, runtime class names, outcomes, and artifact paths with the shared configuration, log, and environment records. They serialize the resulting mapping as YAML. See the <a href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/records/manifests.py">manifest module</a>.</p>
-<p>This happens during workflow finalization. Earlier setup or execution failures can leave logs and partial outputs without a final manifest. Conversely, a manifest may describe a failed or partially completed run. Read its status alongside its artifact entries; see <a href="../statuses/">Statuses and failures</a>.</p>
+<p>During finalization, <code>write_training_manifest()</code>, <code>write_prediction_manifest()</code>, and <code>write_evaluation_manifest()</code> combine resolved settings, runtime descriptions, outcomes, artifact paths, and references to configuration, log, and environment records. They write the resulting mapping as YAML; see the <a href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/records/manifests.py">manifest module</a>.</p>
+<p>A manifest can describe a failed or partially completed run, while an earlier failure can prevent manifest creation. See <a href="../statuses/">Statuses and failures</a> for interpreting these outcomes.</p>
 
 
 

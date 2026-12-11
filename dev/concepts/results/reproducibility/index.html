@@ -3532,9 +3532,9 @@
 
 
 <h1 id="reproducibility">Reproducibility<a class="headerlink" href="#reproducibility" title="Permanent link">&para;</a></h1>
-<p>BenchRep controls random seeding and numerical execution and records the software and hardware environment. Reproducing a run also requires the same data and implementations; the records help identify differences when results change.</p>
+<p>BenchRep exposes seeding and numerical execution controls and records the runtime environment. These settings support repeatable runs; matching data, implementations, and execution conditions remains necessary.</p>
 <h2 id="training-randomness-and-numerical-settings">Training randomness and numerical settings<a class="headerlink" href="#training-randomness-and-numerical-settings" title="Permanent link">&para;</a></h2>
-<p>A typical training configuration makes the main choices explicit:</p>
+<p>The main controls span <code>reproducibility</code> and <code>trainer</code>:</p>
 <div class="highlight"><pre><span></span><code><span class="nt">reproducibility</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">seed</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">137</span>
 <span class="w">  </span><span class="nt">seed_workers</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
@@ -3544,58 +3544,55 @@
 <span class="w">  </span><span class="nt">benchmark</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">false</span>
 <span class="w">  </span><span class="nt">precision</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">32-true</span>
 </code></pre></div>
-<p>BenchRep calls Lightning's <code>seed_everything()</code> before constructing config-built data and models, and passes the seed to its datamodule for the training/validation split. <code>seed_workers</code> enables Lightning's worker-seeding support. The split uses a separately seeded PyTorch generator, while model initialization and stochastic operations use the relevant runtime random generators.</p>
-<p>These numerical controls have different purposes:</p>
+<p>BenchRep calls Lightning's <code>seed_everything()</code> before constructing data and models. <code>seed_workers</code> enables Lightning's worker-seeding support. The datamodule also uses the resolved seed for its <a href="../../data/datamodules/#dataset-splits-and-validation-subsets">training/validation split</a>.</p>
 <table>
 <thead>
 <tr>
 <th>Setting</th>
-<th>Purpose</th>
+<th>Controls</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>trainer.deterministic</code></td>
-<td>Controls Lightning/PyTorch deterministic execution behavior</td>
+<td>Lightning/PyTorch deterministic execution</td>
 </tr>
 <tr>
 <td><code>trainer.benchmark</code></td>
-<td>Controls cuDNN's convolution algorithm benchmarking</td>
+<td>cuDNN convolution algorithm benchmarking</td>
 </tr>
 <tr>
 <td><code>trainer.precision</code></td>
-<td>Selects Lightning's numerical precision mode</td>
+<td>Lightning's numerical precision mode</td>
 </tr>
 <tr>
 <td><code>reproducibility.float32_matmul_precision</code></td>
-<td>Controls internal precision for float32 matrix multiplication; it does not change tensor dtypes</td>
+<td>Internal float32 matrix-multiplication precision, without changing tensor dtypes</td>
 </tr>
 </tbody>
 </table>
-<p>Deterministic settings can restrict available operations or reduce performance. They do not guarantee identical results across hardware, dependency versions, or changed execution paths.</p>
+<p>See the <a href="../../../reference/schemas/training/">training schema</a> for accepted values and defaults. These controls do not guarantee identical results across hardware or dependency versions.</p>
 <div class="admonition warning">
-<p class="admonition-title">Instances may already have made random choices</p>
-<p>An override instance is constructed before the workflow receives it. Workflow seeding cannot reproduce earlier choices such as weight initialization or dataset preparation; seed that code before constructing the instance. Class overrides are constructed after workflow seeding, although custom code may manage its own generators.</p>
+<p class="admonition-title">Seed before constructing override instances</p>
+<p>A supplied instance may already have initialized weights or prepared data before workflow seeding occurs. Seed your code before constructing it. Class overrides are constructed after workflow seeding.</p>
 </div>
 <h2 id="prediction-inherits-settings-not-random-generator-state">Prediction inherits settings, not random-generator state<a class="headerlink" href="#prediction-inherits-settings-not-random-generator-state" title="Permanent link">&para;</a></h2>
-<p>Prediction can inherit the training seed, worker-seeding choice, deterministic setting, and float32 matrix-multiplication precision. It seeds its own execution from those resolved values; it does not resume the training process's random-generator state.</p>
-<p>Random reconstruction-example selection has its own local generator. Its configured seed defaults to the resolved prediction seed, allowing example selection to be controlled separately from inference. Changing the number or order of prediction samples can still change the selected examples.</p>
-<p>For internally built VAEs, decoding the posterior mean removes latent sampling from the reconstruction path. It does not guarantee that every other operation is deterministic. External models own their prediction behavior. See <a href="../../models/canonical/">canonical models</a> and <a href="../../prediction/exports/">Selecting prediction exports</a>.</p>
-<p>Reusing the training seed also does not select its held-out validation subset automatically. Prediction data selection and transform inheritance are separate decisions; see <a href="../../data/datamodules/">Splits and dataloaders</a>.</p>
+<p>With a linked training manifest, prediction can inherit the seed, worker-seeding choice, deterministic setting, and float32 matrix-multiplication precision. It seeds its own execution from these values; it does not restore training's random-generator state.</p>
+<p>Reconstruction-example sampling uses a separate local generator whose seed defaults to the resolved prediction seed. See <a href="../../prediction/exports/#choose-which-examples-to-retain">Export sampling</a> for selection controls.</p>
+<p>Data inheritance and model behavior, including VAE latent sampling, are described under <a href="../../prediction/loading-models/#choose-inference-data-and-behavior">Prediction data and inference settings</a>. Prediction does not repeat training's validation split, so inheriting the training seed does not restrict inference to that subset. To predict on the training validation subset, pass <code>training_result.datamodule.val_dataset</code> through a prediction datamodule override, as shown in <a href="../../../guides/optuna/#score-the-validation-embeddings">Tune with Optuna</a>.</p>
 <h2 id="evaluation-has-component-specific-random-settings">Evaluation has component-specific random settings<a class="headerlink" href="#evaluation-has-component-specific-random-settings" title="Permanent link">&para;</a></h2>
-<p>Evaluation does not apply a single global training-style seed. Stochastic analysis components receive their own settings, such as <code>random_state</code> in reduction, clustering, probe, cross-validation, or figure parameters where supported.</p>
-<p>Specify those settings for the analyses you intend to compare. A fixed clustering seed does not also fix a UMAP projection or a probe's data split. See <a href="../../evaluation/reductions-clustering/">Reductions and clustering</a>, <a href="../../evaluation/predictability/">Predictability probes</a>, and the <a href="../../../reference/schemas/evaluation/">evaluation schema reference</a>.</p>
+<p>Evaluation has no single global seed. Stochastic analyses and figure sampling use their own parameters, such as <code>random_state</code>, where supported.</p>
+<p>See <a href="../../evaluation/reductions-clustering/">Reductions and clustering</a>, <a href="../../evaluation/predictability/">Predictability probes</a>, and <a href="../../evaluation/figures/#reconstruction-grids">Reconstruction grids</a> for the relevant controls, and the <a href="../../../reference/schemas/evaluation/">evaluation schema</a> for defaults.</p>
 <h2 id="runtime-environment-records">Runtime-environment records<a class="headerlink" href="#runtime-environment-records" title="Permanent link">&para;</a></h2>
-<p>Each workflow writes <code>records/metadata/&lt;stage&gt;_runtime_environment.yaml</code>. The record combines:</p>
+<p>Each workflow writes <code>records/metadata/&lt;stage&gt;_runtime_environment.yaml</code>, containing:</p>
 <ul>
-<li>Requested and effective execution settings, including applicable seeds and trainer state.</li>
-<li>BenchRep and installed Python package versions, Python and operating-system details.</li>
-<li>Available hardware and accelerator-stack information.</li>
-<li>BenchRep source-repository commit, branch, tag, and dirty state when available.</li>
+<li>Requested and effective execution settings, including applicable seeds and Trainer state.</li>
+<li>BenchRep and installed Python package versions, Python version, and operating-system details.</li>
+<li>Hardware and accelerator-stack information.</li>
+<li>BenchRep repository commit, branch, tag, and dirty state when available.</li>
 </ul>
-<p><code>collect_runtime_environment()</code> gathers this information and combines it with the workflow's execution context; <code>write_runtime_environment()</code> writes the YAML record. Collection warnings identify unavailable information. See the <a href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/records/runtime_environment.py">runtime-environment module</a>.</p>
-<p>The record describes the environment; it does not install dependencies, bundle source code, or restore random-generator states.</p>
-<p>When comparing runs, inspect the resolved configurations and upstream checkpoint/artifact selections first, then use the environment records to identify software or execution differences. Keep the underlying data and custom implementations available alongside those records. <a href="../provenance/">Provenance</a> explains the separate question of whether configuration can reconstruct a run's components.</p>
+<p><code>collect_runtime_environment()</code> combines environment information with the workflow's execution context; <code>write_runtime_environment()</code> writes the record. Collection warnings identify unavailable information. See the <a href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/records/runtime_environment.py">runtime-environment module</a>.</p>
+<p>Use this record alongside resolved configurations and artifact selections to investigate differences between runs. It documents the environment without recreating it. <a href="../provenance/#what-can-be-reconstructed-from-configuration">Manifests and provenance</a> explains what BenchRep can reconstruct from configuration.</p>
 
 
 
