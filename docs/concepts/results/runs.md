@@ -14,14 +14,14 @@ Training and prediction can supply `run.run_name_prefix`; evaluation can supply 
 
 All stages use the same locations for core records, with additional directories for their own outputs:
 
-| Relative location | Contents |
-| --- | --- |
-| `records/configs/` | Original configuration, when supplied, and resolved configuration |
-| `records/logs/` | BenchRep run log and captured console output |
-| `records/metadata/` | Stage manifest and runtime-environment record |
-| Training: `checkpoints/`, `architecture/` | Lightning checkpoints and available model inspection outputs |
-| Prediction: `anndata/`, `reconstructions/`, `architecture/` | Exported representations, reconstruction bundles, and available model graph |
-| Evaluation: `records/metrics/`, `artifacts/`, `figures/` | Metrics, evaluated data, and visualizations |
+| Relative location | Contents                                                                                |
+| --- |-----------------------------------------------------------------------------------------|
+| `records/configs/` | Original configuration, when supplied, and resolved configuration                       |
+| `records/logs/` | BenchRep run log and captured console output                                            |
+| `records/metadata/` | Stage manifest and runtime-environment record                                           |
+| Training: `checkpoints/`, `architecture/` | Lightning checkpoints and available model inspection outputs                            |
+| Prediction: `anndata/`, `reconstructions/`, `architecture/` | Exported representations, reconstruction bundles, and available (Composite) model graph |
+| Evaluation: `records/metrics/`, `artifacts/`, `figures/` | Metrics, evaluated data, and visualizations                                             |
 
 `RunContext.create()` creates these directories and exposes conventional paths; artifact writers populate them later. An existing directory therefore does not establish that its output was written. Check the export result or manifest for actual files. The naming and layout logic is in [run_context.py](https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/runtime/run_context.py).
 
@@ -29,11 +29,11 @@ All stages use the same locations for core records, with additional directories 
 
 Every workflow result exposes `config`, `run_spec`, `run_context`, `status_report`, and `manifest_path`. These have distinct purposes:
 
-- **`config`:** the resolved configuration used by the workflow.
-- **`run_spec`:** execution instructions derived during resolution, useful when inspecting how settings were interpreted.
-- **`run_context`:** the run's identity and conventional output paths.
-- **`status_report`:** completion states and recorded issues.
-- **`manifest_path`:** the saved record used to inspect or connect the run.
+- **`config`:** the resolved workflow config object used in the run.
+- **`run_spec`:** execution instructions object derived during resolution, useful when inspecting how settings were interpreted.
+- **`run_context`:** the object storing the run's identity and conventional output paths.
+- **`status_report`:** the object storing completion states and recorded issues.
+- **`manifest_path`:** the path to the saved manifest used to inspect or connect the run.
 
 The workflow-specific result adds the objects relevant to its work:
 
@@ -51,19 +51,10 @@ print(training_result.status_report.status)
 print(training_result.checkpoint_callback.best_model_path)
 ```
 
-Pass `training_result.manifest_path` to prediction to select a saved checkpoint. The returned training model still holds its final fitting weights, which may differ from the best checkpoint. See [Loading models for prediction](../prediction/loading-models.md).
+Pass `training_result.manifest_path` to prediction to select a saved checkpoint. **The returned training model still holds its final fitting weights**, which may differ from the best checkpoint. See [Loading models for prediction](../prediction/loading-models.md).
 
 ## Read a metric without reopening a file
 
-[`EvaluationWorkflowResult.get_metric()`][benchrep.workflows.evaluate.EvaluationWorkflowResult.get_metric] follows the same nesting as the exported `metrics.json`:
+Use `evaluation_result.get_metric()` to read in-memory evaluation metrics; see [Read the results](../evaluation/metrics.md#read-the-results) for examples and lookup behavior.
 
-```python
-ami = evaluation_result.get_metric(
-    "clustering", "external", "kmeans", "metrics",
-    "adjusted_mutual_info", "value",
-)
-```
-
-This reads the in-memory evaluation outputs. Calling it without arguments returns the complete metrics mapping. A missing metric raises a lookup error; consult the status report to distinguish a disabled metric from one that failed or was skipped.
-
-Result objects provide access to the current process's objects. A later process uses the saved configurations, manifests, and artifacts. See [Manifests and provenance](provenance.md) for what those records can reconstruct, and [Statuses and failures](statuses.md) for cases where a workflow raises instead of returning a result.
+Result objects expose the current process's objects. Later processes use saved configurations, manifests, and artifacts; see [Manifests and provenance](provenance.md). [Statuses and failures](statuses.md) explains when a workflow raises instead of returning a result.

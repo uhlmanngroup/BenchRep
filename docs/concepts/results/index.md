@@ -10,7 +10,7 @@ Each workflow has its own run directory. Its **result object** exposes live Pyth
 | Which settings actually took effect? | `resolved_config.yaml` and manifest inheritance records |
 | Which checkpoint or exported data produced this result? | The manifest's source and artifact records |
 | What completed, failed, or was skipped? | `status_report` and operation issues |
-| Can I reproduce the run elsewhere? | Configurations, upstream artifacts, runtime inputs, and the environment record together |
+| Can I reproduce the run elsewhere? | The manifest's reconstructability flag, configurations, upstream artifacts, runtime inputs, and environment record |
 
 - **[Run directories and result objects](runs.md):** output layout, naming, and working with returned objects.
 - **[Artifact formats](artifacts.md):** checkpoints, AnnData, reconstruction bundles, metrics, and figures.

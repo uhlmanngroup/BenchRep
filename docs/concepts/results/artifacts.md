@@ -1,56 +1,53 @@
 # Artifact formats
 
-BenchRep saves model weights, numerical outputs, annotations, and figures separately. The manifest records their locations; the [run context](runs.md) supplies the directory convention. Which artifacts exist depends on the requested operations and their outcomes.
+BenchRep saves checkpoints, numerical outputs, annotations, figures, and run records. The paths below are relative to the [run directory](runs.md#run-identity-and-layout); the manifest records artifact locations.
 
 ## Training checkpoints
 
-Training writes Lightning `.ckpt` files under `checkpoints/`. Their model state includes registered architecture modules and any trainable loss modules, alongside Lightning's checkpoint information. The manifest records best and last paths and checkpoint selection settings.
+Lightning `.ckpt` files under `checkpoints/` contain model state, including any trainable loss modules, alongside Lightning's checkpoint information. The manifest records the best and last checkpoint paths.
 
-Prediction constructs a compatible model, reads the selected checkpoint's `state_dict`, and loads those weights. This is inference from saved weights, not resumption of the training loop or optimizer state. A checkpoint does not supply arbitrary Python implementations that were passed as runtime overrides. See [Callbacks and checkpoints](../training/callbacks.md) and [Loading models for prediction](../prediction/loading-models.md).
+See [Callbacks and checkpoints](../training/callbacks.md) for saving policies and [Loading models for prediction](../prediction/loading-models.md) for restoring weights and supplying external implementations.
 
 ## AnnData representations
 
-Prediction's `anndata/anndata.h5ad` stores a sample-by-feature matrix with aligned annotations:
+Prediction writes `anndata/anndata.h5ad`, containing the primary representation in `X`, other selected vectors in `obsm`, and aligned annotations and scalar outputs in `obs`. Export metadata is stored under `uns["benchrep"]["prediction_export"]`. See [Selecting prediction exports](../prediction/exports.md) for the field layout, observation identifiers, and family-specific selection rules.
 
-| AnnData location | Contents |
-| --- | --- |
-| `X` | The selected primary vector output |
-| `obsm` | Other selected vector outputs, keyed by output name |
-| `obs` | Sample annotations and applicable scalar outputs |
-| `obs_names` | Supplied sample identifiers, or generated indices when absent |
-| `uns["benchrep"]["prediction_export"]` | Export selection and output interpretation |
+Evaluation writes a separate `artifacts/anndata/evaluated_anndata.h5ad`, retaining the input data and adding computed reductions, cluster assignments, metrics, and analysis metadata. See [Reductions and clustering](../evaluation/reductions-clustering.md#interpret-and-retain-the-outputs) and [Metric results](../evaluation/metrics.md#read-the-results) for their storage locations.
 
-Canonical models normally use `embedding` as the primary key. Composite and YOYO require an explicit primary key; Composite derives annotation behavior from declarations, while YOYO reads its selected fields and supported annotations at runtime. See [Selecting prediction exports](../prediction/exports.md).
-
-Evaluation writes a separate `artifacts/anndata/evaluated_anndata.h5ad` when that export succeeds. It retains the input data and adds analysis results such as reduction coordinates in `obsm`, cluster assignments in `obs`, and metric and analysis metadata under `uns["benchrep"]`. The evaluation manifest identifies where its results were stored.
-
-For external embeddings, [`package_matrix_as_anndata()`][benchrep.records.anndata_io.package_matrix_as_anndata] creates the same basic sample-by-feature representation. [`read_h5ad()`][benchrep.records.anndata_io.read_h5ad] and [`write_h5ad()`][benchrep.records.anndata_io.write_h5ad] read and write these files without running an evaluation workflow.
+For external representations, [`package_matrix_as_anndata()`][benchrep.records.anndata_io.package_matrix_as_anndata] packages a feature matrix and annotations. [`read_h5ad()`][benchrep.records.anndata_io.read_h5ad] and [`write_h5ad()`][benchrep.records.anndata_io.write_h5ad] provide standalone file access.
 
 ## Reconstruction bundles
 
-Prediction exports each selected input–reconstruction pair into its own directory under `reconstructions/`. A bundle consists of:
+Prediction writes each selected image pair to its own directory under `reconstructions/`. Its files are serialized with `torch.save()`:
 
 | File | Contents |
 | --- | --- |
-| `input.pt` | Selected input tensor, if requested |
-| `reconstruction.pt` | Corresponding reconstructed tensor, if requested |
-| `obs.pt` | Dictionary of selected observation values and their `source_index` |
-| `reconstruction_export_metadata.pt` | Pair names, selection settings, and exported sample counts |
+| `input.pt` | Selected input images, if requested |
+| `reconstruction.pt` | Corresponding reconstructed images, if requested |
+| `obs.pt` | Dictionary of aligned observation values and `source_index` |
+| `reconstruction_export_metadata.pt` | Pair identifiers, selection settings, and sample counts |
 
-The `.pt` files are written with `torch.save()`. The exporter chooses sample indices once and applies the same selection to tensors and annotations, preserving their alignment. `source_index` refers to the concatenated prediction output before selection; it is not necessarily a dataset's persistent sample identifier.
+The `source_index` field records positions in the concatenated prediction outputs before selection, rather than persistent dataset identifiers.
 
-Prediction may save only inputs or only reconstructions, but reconstruction evaluation needs a compatible pair of both. For evaluation inputs and external bundles, see [Reconstruction evaluation](../evaluation/reconstructions.md).
+See [Prediction export selection](../prediction/exports.md#choose-which-examples-to-retain) for sampling and optional tensor files. [Reconstruction evaluation](../evaluation/reconstructions.md#supply-aligned-images) describes the required bundle structure, including the requirement for both image tensors.
 
 ## Metrics and figures
 
-Evaluation writes computed metrics and their metadata to `records/metrics/metrics.json`, preserving the nested [result structure](../evaluation/metrics.md#read-the-results). Registered metric results must pass finite-value validation before storage. The JSON serializer also converts any non-finite values elsewhere in the collected data to `null`; this is a serialization rule, not acceptance of an invalid metric result.
+Evaluation exports the following:
 
-Figures live under `figures/anndata/` or `figures/reconstructions/`. Optional reconstruction TIFFs and numerical error maps are stored under `artifacts/reconstructions/`, separately from presentation figures. These exports can succeed or fail independently of the underlying analysis.
+| Location | Contents                                                            |
+| --- |---------------------------------------------------------------------|
+| `records/metrics/metrics.json` | Consolidated computed metrics and their metadata                    |
+| `figures/anndata/` | Representation projections, PCA diagnostics, and cluster-size plots |
+| `figures/reconstructions/` | Reconstruction comparison grids                                     |
+| `artifacts/reconstructions/` | Input, reconstruction, and error-map TIFFs                          |
 
-Use [`EvaluationExportPaths`][benchrep.records.evaluation_exports.EvaluationExportPaths] and [`PredictionExportResult`][benchrep.records.prediction_exports.PredictionExportResult] to find written artifacts programmatically. Paths for unsuccessful or disabled exports may be `None`; the matching outcomes explain why.
+See [Metric results](../evaluation/metrics.md#read-the-results) for the JSON structure, [Figures and visualization](../evaluation/figures.md) for plotting, and [Reconstruction evaluation](../evaluation/reconstructions.md#locate-errors-within-images) for error maps and TIFF export.
+
+In Python, `prediction_result.export_result` and `evaluation_result.export_paths` expose artifact paths. Consult the corresponding [status report](statuses.md) when an expected output is unavailable.
 
 ## Configuration and log records
 
-An original YAML is copied to `records/configs/original_config.yaml`; an original config object is serialized there instead. A run constructed from section overrides without a base config has no original-config record. `resolved_config.yaml` records the interpreted settings in every case.
+Under `records/configs/`, `original_config.yaml` preserves the supplied base YAML or serialized config object, when present. `resolved_config.yaml` records the interpreted settings. See [Original, resolved, and embedded configuration](provenance.md#original-resolved-and-embedded-configuration) for their relationship to the manifest.
 
-`benchrep.run.log` contains BenchRep's workflow messages. Console capture writes `stderr.log` during the wrapped execution calls; pass `capture_stdout=True` to also write `stdout.log`. These files complement the structured status records rather than replacing them.
+Under `records/logs/`, `benchrep.run.log` records workflow messages and `stderr.log` captures standard error during execution. Passing `capture_stdout=True` additionally creates `stdout.log`; see [Console capture](../workflows/workflow-anatomy.md#vi-execute-the-prepared-workflow), including its warning about large logs.
