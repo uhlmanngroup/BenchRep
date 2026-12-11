@@ -87,25 +87,30 @@ from benchrep import (
 )
 from benchrep.examples import example_config_path
 
-example = "01_yaml_pipeline"
+def main():
+    example = "01_yaml_pipeline"
 
-training_result = train_vae(
-    config=example_config_path(example, stage="training"),
-)
+    training_result = train_vae(
+        config=example_config_path(example, stage="training"),
+    )
 
-prediction_result = predict_vae(
-    config=example_config_path(example, stage="prediction"),
-    overrides=PredictionOverrides(
-        training_manifest_path=training_result.manifest_path,
-    ),
-)
+    prediction_result = predict_vae(
+        config=example_config_path(example, stage="prediction"),
+        overrides=PredictionOverrides(
+            training_manifest_path=training_result.manifest_path,
+        ),
+    )
 
-evaluation_result = evaluate(
-    config=example_config_path(example, stage="evaluation"),
-    overrides=EvaluationOverrides(
-        prediction_manifest_path=prediction_result.manifest_path,
-    ),
-)
+    evaluation_result = evaluate(
+        config=example_config_path(example, stage="evaluation"),
+        overrides=EvaluationOverrides(
+            prediction_manifest_path=prediction_result.manifest_path,
+        ),
+    )
+
+
+if __name__ == "__main__":
+    main()
 ```
 
 Each result exposes its `manifest_path` and `run_context.output_dir`. To change the experiment, copy the [example YAMLs](src/benchrep/examples/configs/01_yaml_pipeline/) into your working directory, edit them, and pass their paths as `config`.
