@@ -3610,10 +3610,14 @@
 
 
 <h1 id="registering-components">Registering components<a class="headerlink" href="#registering-components" title="Permanent link">&para;</a></h1>
-<p>Register an implementation when you want to select it by name while retaining BenchRep's existing workflow machinery. The important decisions are <strong>which registry consumes it</strong> and <strong>which entry type that registry requires</strong>. Registration stores the implementation; construction or execution happens later.</p>
+<p>Register a component to select it by name through BenchRep's existing configurations. The target registry determines the required entry type and interface; registration stores the implementation for later construction or execution.</p>
 <p>Import registry objects from <code>benchrep.assembly.registries</code> and call their public <a class="autorefs autorefs-internal" title="register
 
-    method" href="../../../reference/registries/#benchrep.assembly.registries.core.Registry.register"><code>register()</code></a> method with a canonical name, an entry, and optional aliases. <strong>Use <code>register()</code>, not the internal <code>_register_builtin()</code> method:</strong> the public method enforces external-registration policies and checks names against initialized built-ins.</p>
+    method" href="../../../reference/registries/#benchrep.assembly.registries.core.Registry.register"><code>register()</code></a> method with a canonical name, an entry, and optional aliases. <a href="../discovery/#inspect-components-and-configuration-separately">Registry inspection</a> shows each registry's requirements and extension policy.</p>
+<div class="admonition warning">
+<p class="admonition-title">Use the public registration method</p>
+<p>Use <code>register()</code>, not <code>_register_builtin()</code>. The public method enforces external-registration policies and initializes built-ins before checking for name collisions.</p>
+</div>
 <h2 id="four-entry-types">Four entry types<a class="headerlink" href="#four-entry-types" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -3627,33 +3631,33 @@
 <tr>
 <td>Constructor or factory</td>
 <td>Datasets, transforms, optimizers, LR schedulers, loggers, callbacks, loss-weight schedules</td>
-<td>How to create the object the consumer needs</td>
+<td>How to create the required object</td>
 </tr>
 <tr>
 <td><a class="autorefs autorefs-internal" title="ArchitectureComponent
 
     dataclass" href="../../../reference/interfaces/#benchrep.architecture.composite_model_component_contracts.ArchitectureComponent"><code>ArchitectureComponent</code></a></td>
 <td>Encoders, decoders, heads</td>
-<td>A module class plus its forward-input and result contracts</td>
+<td>A module class and its forward-input and result contracts</td>
 </tr>
 <tr>
 <td><a class="autorefs autorefs-internal" title="LossComponent
 
     dataclass" href="../../../reference/interfaces/#benchrep.architecture.losses.composite_model_contracts.LossComponent"><code>LossComponent</code></a></td>
 <td>All loss roles</td>
-<td>A loss module class and, where required, its tensor-input contract</td>
+<td>A loss module class and, where required, its input contract</td>
 </tr>
 <tr>
 <td><a class="autorefs autorefs-internal" title="EvaluationMetric
 
     dataclass" href="../../../reference/interfaces/#benchrep.evaluation.metrics.contracts.EvaluationMetric"><code>EvaluationMetric</code></a></td>
 <td>Evaluation metrics</td>
-<td>The function to execute and the shape of its result</td>
+<td>A metric function and its result contract</td>
 </tr>
 </tbody>
 </table>
 <h3 id="constructors-and-factories">Constructors and factories<a class="headerlink" href="#constructors-and-factories" title="Permanent link">&para;</a></h3>
-<p>A directly registered callable generally creates another object. For example, a transform constructor returns the callable that will process a sample tensor:</p>
+<p>Register the callable that constructs the component. For example, this class creates a transform that multiplies a sample tensor:</p>
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">benchrep.assembly.registries</span><span class="w"> </span><span class="kn">import</span> <span class="n">TRANSFORMS</span>
 
 
@@ -3667,15 +3671,17 @@
 
 <span class="n">TRANSFORMS</span><span class="o">.</span><span class="n">register</span><span class="p">(</span><span class="s2">"multiply_intensity"</span><span class="p">,</span> <span class="n">MultiplyIntensity</span><span class="p">,</span> <span class="s2">"intensity_factor"</span><span class="p">)</span>
 </code></pre></div>
-<p>The corresponding training transform step is:</p>
-<div class="highlight"><pre><span></span><code><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">multiply_intensity</span>
-<span class="nt">params</span><span class="p">:</span>
-<span class="w">  </span><span class="nt">factor</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">0.5</span>
-<span class="nt">apply_to</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">training</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">validation</span><span class="p p-Indicator">]</span>
+<p>A canonical training configuration can select it as a transform step:</p>
+<div class="highlight"><pre><span></span><code><span class="nt">transform_pipelines</span><span class="p">:</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">steps</span><span class="p">:</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">multiply_intensity</span>
+<span class="w">        </span><span class="nt">params</span><span class="p">:</span>
+<span class="w">          </span><span class="nt">factor</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">0.5</span>
+<span class="w">        </span><span class="nt">apply_to</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">training</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">validation</span><span class="p p-Indicator">]</span>
 </code></pre></div>
-<p>The registry stores <code>MultiplyIntensity</code>; construction produces <code>MultiplyIntensity(factor=0.5)</code>; the <a href="../../data/transforms/">transform pipeline</a> later calls that object on a routed tensor. A bare function that directly transforms an image is not the same as a factory returning that function.</p>
+<p>BenchRep constructs <code>MultiplyIntensity(factor=0.5)</code> and later calls that instance on the routed tensor. A function that directly transforms an image needs a factory wrapper, because the registered callable receives constructor parameters. See <a href="../../data/transforms/">Transform pipelines</a> for routing and execution.</p>
 <h3 id="architecture-contracts">Architecture contracts<a class="headerlink" href="#architecture-contracts" title="Permanent link">&para;</a></h3>
-<p>For a module class <code>MyProjectionHead</code> whose <code>forward(x)</code> consumes and returns vectors, registration would take this form:</p>
+<p>For a <code>torch.nn.Module</code> class <code>MyProjectionHead</code> whose <code>forward(x)</code> accepts and returns vectors:</p>
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">benchrep.architecture.composite_model_component_contracts</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
     <span class="n">ArchitectureComponent</span><span class="p">,</span>
     <span class="n">ComponentPort</span><span class="p">,</span>
@@ -3692,17 +3698,23 @@
     <span class="p">),</span>
 <span class="p">)</span>
 </code></pre></div>
-<p>The contract makes its connections checkable before tensors are available. Composite components can be ordinary <code>torch.nn.Module</code> classes. Canonical encoders and decoders additionally implement their respective base interfaces. See <a href="../../models/component-contracts/">Architecture component contracts</a> for shape categories, mapping results, and dimension requirements.</p>
+<p>Composite assembly uses the declared contract to validate connections. Canonical encoders and decoders additionally require their corresponding BenchRep base interfaces. See <a href="../../models/component-contracts/">Architecture component contracts</a> for these requirements and the available input and result declarations.</p>
 <h3 id="loss-contracts">Loss contracts<a class="headerlink" href="#loss-contracts" title="Permanent link">&para;</a></h3>
-<p>An ordinary canonical reconstruction loss can be registered as <code>LossComponent(MyLoss)</code> when <code>MyLoss</code> is a <code>torch.nn.Module</code> class whose <code>forward()</code> accepts <code>reconstruction</code> and <code>target</code>. Composite use additionally requires <a class="autorefs autorefs-internal" title="LossTensorPort
+<p>Canonical reconstruction and VAE regularization losses use fixed, role-specific interfaces. For example, a reconstruction loss class <code>MyLoss</code> must subclass <code>torch.nn.Module</code>, accept <code>reconstruction</code> and <code>target</code> as <code>forward()</code> keyword arguments, and return a scalar tensor:</p>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">benchrep.architecture.losses.composite_model_contracts</span><span class="w"> </span><span class="kn">import</span> <span class="n">LossComponent</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">benchrep.assembly.registries</span><span class="w"> </span><span class="kn">import</span> <span class="n">RECONSTRUCTION_LOSSES</span>
 
-    dataclass" href="../../../reference/interfaces/#benchrep.architecture.losses.composite_model_contracts.LossTensorPort"><code>LossTensorPort</code></a> declarations, with configuration wiring each argument to a declared input or output.</p>
-<p>The <code>custom_objective</code> role requires a <a class="autorefs autorefs-internal" title="BaseCustomObjectiveLoss
+<span class="n">RECONSTRUCTION_LOSSES</span><span class="o">.</span><span class="n">register</span><span class="p">(</span><span class="s2">"my_loss"</span><span class="p">,</span> <span class="n">LossComponent</span><span class="p">(</span><span class="n">MyLoss</span><span class="p">))</span>
+</code></pre></div>
+<p>Ordinary Composite losses additionally require explicit <code>runtime_inputs</code> containing <a class="autorefs autorefs-internal" title="LossTensorPort
 
-    class" href="../../../reference/interfaces/#benchrep.architecture.losses.custom_objective.BaseCustomObjectiveLoss"><code>BaseCustomObjectiveLoss</code></a> subclass. Its <code>forward(*, batch, model_output)</code> receives both mappings automatically. Register it as <code>LossComponent(MyObjective)</code> in <code>CUSTOM_OBJECTIVE_LOSSES</code>, omitting <code>runtime_inputs</code> from the entry and <code>composite_wiring</code> from config. Config-built Autoencoder, VAE, and Composite models support this role; it has no built-in entries.</p>
-<p>The <a href="../../models/losses/">loss system</a> explains these calling conventions; <a href="../../../guides/register-components/">Register external components</a> demonstrates both extending reconstruction losses and registering a full-context objective.</p>
+    dataclass" href="../../../reference/interfaces/#benchrep.architecture.losses.composite_model_contracts.LossTensorPort"><code>LossTensorPort</code></a> declarations. See <a href="../../models/losses/#how-losses-receive-their-inputs">How losses receive their inputs</a> for the canonical calling conventions and Composite wiring.</p>
+<p>Custom objectives use <code>CUSTOM_OBJECTIVE_LOSSES</code> and require a <a class="autorefs autorefs-internal" title="BaseCustomObjectiveLoss
+
+    class" href="../../../reference/interfaces/#benchrep.architecture.losses.custom_objective.BaseCustomObjectiveLoss"><code>BaseCustomObjectiveLoss</code></a> subclass, registered without <code>runtime_inputs</code>. Their complete batch/output interface is described under <a href="../../models/losses/#custom-objectives">Custom objectives</a>.</p>
+<p><a href="../../../guides/register-components/#add-custom-losses">Register external components</a> demonstrates both loss interfaces.</p>
 <h3 id="evaluation-functions">Evaluation functions<a class="headerlink" href="#evaluation-functions" title="Permanent link">&para;</a></h3>
-<p>Evaluation metrics register the function that computes the result, rather than a constructor. For example:</p>
+<p>Evaluation metrics register the computation function inside an <code>EvaluationMetric</code> wrapper:</p>
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">benchrep.assembly.registries</span><span class="w"> </span><span class="kn">import</span> <span class="n">EVAL_EMBEDDING_METRICS</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">benchrep.evaluation.metrics</span><span class="w"> </span><span class="kn">import</span> <span class="n">EvaluationMetric</span>
 
@@ -3716,7 +3728,7 @@
     <span class="n">EvaluationMetric</span><span class="p">(</span><span class="n">mean_feature_variance</span><span class="p">,</span> <span class="n">result_kind</span><span class="o">=</span><span class="s2">"scalar"</span><span class="p">),</span>
 <span class="p">)</span>
 </code></pre></div>
-<p>Select it in an evaluation-config fragment:</p>
+<p>Select it and supply its parameters under the corresponding metric group:</p>
 <div class="highlight"><pre><span></span><code><span class="nt">metrics</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">embedding</span><span class="p">:</span>
 <span class="w">    </span><span class="nt">selected</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">mean_feature_variance</span><span class="p p-Indicator">]</span>
@@ -3724,87 +3736,87 @@
 <span class="w">      </span><span class="nt">mean_feature_variance</span><span class="p">:</span>
 <span class="w">        </span><span class="nt">ddof</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">0</span>
 </code></pre></div>
-<p>The evaluator supplies the embedding matrix, passes <code>ddof</code> to the function, and checks the returned scalar. Other metric registries supply different inputs. Vector and mapping results need the corresponding result declaration; see <a href="../../evaluation/metrics/">Metrics and their contracts</a>.</p>
+<p>The embedding evaluator supplies the matrix from <code>adata.X</code>, passes the configured keyword arguments, and validates the result. Other metric groups supply different inputs. See <a href="../../evaluation/metrics/#what-each-metric-group-measures">Metric inputs</a> and <a href="../../evaluation/metrics/#result-contracts">Result contracts</a> for the supported interfaces.</p>
 <h2 id="where-registered-names-are-consumed">Where registered names are consumed<a class="headerlink" href="#where-registered-names-are-consumed" title="Permanent link">&para;</a></h2>
-<p>Registration makes an implementation available within an existing configuration mechanism. It does not create a new workflow section or loss role.</p>
+<p>Registration adds choices to existing configuration fields; it does not create new workflow sections or loss roles.</p>
 <table>
 <thead>
 <tr>
 <th>Extension</th>
-<th>Configuration and consumer</th>
+<th>Selected through</th>
+<th>Detailed guidance</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>Dataset</td>
-<td><code>dataset.name</code> and <code>params</code>; constructor/factory returns a <a class="autorefs autorefs-internal" title="BaseDataset
-
-    class" href="../../../reference/interfaces/#benchrep.architecture.data.datasets.BaseDataset"><code>BaseDataset</code></a></td>
+<td><code>dataset.name</code> and <code>dataset.params</code></td>
+<td><a href="../../data/datasets/#select-a-dataset">Datasets</a></td>
 </tr>
 <tr>
 <td>Transform</td>
-<td>Each pipeline step's <code>name</code> and <code>params</code>; factory returns a tensor-transform callable</td>
+<td><code>name</code> and <code>params</code> in each <code>transform_pipelines</code> step</td>
+<td><a href="../../data/transforms/">Transform pipelines</a></td>
 </tr>
 <tr>
 <td>Encoder or decoder</td>
 <td>Canonical <code>encoder</code>/<code>decoder</code>, or a Composite component's <code>kind</code>, <code>name</code>, and <code>params</code></td>
+<td><a href="../../models/component-contracts/">Architecture contracts</a></td>
 </tr>
 <tr>
 <td>Head</td>
-<td>A Composite component with <code>kind: head</code>, selected through <code>name</code> and <code>params</code></td>
+<td>A Composite component with <code>kind: head</code></td>
+<td><a href="../../models/composite/">Composite components</a></td>
 </tr>
 <tr>
 <td>Loss</td>
-<td>A named term under <code>losses.&lt;role&gt;</code>; the role selects the registry, and the model supplies or routes its inputs</td>
+<td>Named terms under <code>losses.&lt;role&gt;</code></td>
+<td><a href="../../models/losses/#loss-roles-select-registries">Loss roles and registries</a></td>
 </tr>
 <tr>
 <td>Loss-weight schedule</td>
-<td>A loss term's <code>weight_schedule</code>; constructor returns an object with <a class="autorefs autorefs-internal" title="factor
-
-    method" href="../../../reference/interfaces/#benchrep.architecture.losses.weight_schedules.LossWeightSchedule.factor"><code>factor(position)</code></a></td>
+<td>A loss term's <code>weight_schedule</code></td>
+<td><a href="../../models/loss-weight-schedules/#custom-schedules">Custom schedules</a></td>
 </tr>
 <tr>
 <td>Optimizer</td>
-<td><code>optimizer</code>; factory receives model parameters and configured keyword arguments</td>
+<td><code>optimizer</code></td>
+<td><a href="../../training/optimization/#configure-the-optimizer">Training and optimization</a></td>
 </tr>
 <tr>
 <td>LR scheduler</td>
-<td><code>optimizer.lr_scheduler</code>; factory receives the constructed optimizer and configured parameters</td>
+<td><code>optimizer.lr_scheduler</code></td>
+<td><a href="../../training/optimization/#schedule-the-learning-rate">Learning-rate scheduling</a></td>
 </tr>
 <tr>
 <td>Logger</td>
-<td><code>logger</code>; class follows Lightning's logger interface</td>
+<td><code>logger</code></td>
+<td><a href="../../training/inspection/#logs-and-experiment-tracking">Experiment tracking</a></td>
 </tr>
 <tr>
 <td>Callback</td>
-<td><code>additional_callbacks</code>; constructor/factory returns a Lightning callback</td>
+<td><code>additional_callbacks</code></td>
+<td><a href="../../training/callbacks/#add-callbacks">Adding callbacks</a></td>
 </tr>
 <tr>
 <td>Evaluation metric</td>
-<td>A metric group's <code>selected</code> names and per-name <code>params</code>; the evaluator executes the registered function</td>
+<td>A metric group's <code>selected</code> and per-metric <code>params</code></td>
+<td><a href="../../evaluation/metrics/#select-metrics-and-parameters">Metric selection</a></td>
 </tr>
 </tbody>
 </table>
-<p>Custom datasets use the same <code>name</code>/<code>params</code> shape as built-ins. Their settings are represented by <a class="autorefs autorefs-internal" title="CustomDatasetConfig
-
-    schema" href="../../../reference/schemas/shared/#benchrep.assembly.schemas.training_config_schema.CustomDatasetConfig"><code>CustomDatasetConfig</code></a>; there is no special <code>name: custom</code> requirement. Similarly, the empty custom-objective registry is selected through the existing <code>losses.custom_objective</code> role, not a new top-level configuration key.</p>
-<p>Evaluation has separate extensible registries for internal clustering metrics, external clustering metrics, embedding metrics, and reconstruction metrics. Their function arguments respectively receive embeddings and cluster labels; reference and cluster labels; embeddings; or input and reconstruction arrays. The <a href="../../../reference/registries/">registry reference</a> and runtime <a class="autorefs autorefs-internal" title="inspect_registry
-
-    function" href="../../../reference/registries/#benchrep.inspect_registry"><code>inspect_registry()</code></a> show each full contract.</p>
-<p>Model families, evaluation reductions, clustering methods, and predictability probes are <strong>closed to external registration</strong>. Their entries support selection and discovery, but adding one requires changes to the surrounding implementation. Whole-model customization uses <a href="../runtime-implementations/">runtime overrides</a>.</p>
+<p><strong class="highlight">Model families, evaluation reductions, clustering methods, and predictability probes are closed to external registration.</strong> Their registries support selection and discovery, but extending them requires changes to the surrounding implementation. Whole-model customization uses <a href="../runtime-implementations/">runtime overrides</a>.</p>
 <h2 id="registration-lifetime-and-lookup">Registration lifetime and lookup<a class="headerlink" href="#registration-lifetime-and-lookup" title="Permanent link">&para;</a></h2>
-<p>Registrations belong to the current Python process. Import or execute your registration code before resolving a configuration or launching a wizard that uses it. Another process must import those registrations again; a manifest records names and settings, not the implementation's Python code.</p>
-<p>Names and aliases share a namespace within each registry. They are normalized by trimming whitespace, lowercasing, and replacing hyphens with underscores. Existing names, including built-ins, cannot be overwritten through <code>register()</code>. In a notebook, re-executing a registration cell with the same name therefore raises an error.</p>
-<p>Internally, <a class="autorefs autorefs-internal" title="Registry
+<p>Registrations belong to the current Python process. Import or execute your registration code before resolving a configuration or launching a wizard that uses it. Repeat that import in each process that needs the registrations; manifests do not restore the implementation code.</p>
+<p>Names and aliases follow the <a href="../discovery/#names-aliases-and-availability">normalization rules</a> and share a namespace within each registry. <code>register()</code> rejects existing names, including built-ins. Re-executing a notebook registration cell with the same name therefore raises an error.</p>
+<p>For direct registry access, <a class="autorefs autorefs-internal" title="get
 
-    class" href="../../../reference/registries/#benchrep.assembly.registries.core.Registry"><code>Registry</code></a> stores entries and a mapping from every accepted name to its canonical name. <a class="autorefs autorefs-internal" title="get
+    method" href="../../../reference/registries/#benchrep.assembly.registries.core.Registry.get"><code>get()</code></a> returns the entry, <a class="autorefs autorefs-internal" title="resolve_key
 
-    method" href="../../../reference/registries/#benchrep.assembly.registries.core.Registry.get"><code>get()</code></a> retrieves the entry unchanged; <a class="autorefs autorefs-internal" title="resolve_key
+    method" href="../../../reference/registries/#benchrep.assembly.registries.core.Registry.resolve_key"><code>resolve_key()</code></a> returns its canonical name, and <a class="autorefs autorefs-internal" title="create
 
-    method" href="../../../reference/registries/#benchrep.assembly.registries.core.Registry.resolve_key"><code>resolve_key()</code></a> retrieves its canonical name. <a class="autorefs autorefs-internal" title="create
-
-    method" href="../../../reference/registries/#benchrep.assembly.registries.core.Registry.create"><code>create()</code></a> calls a constructor/factory, unwrapping architecture and loss entries to their component class first. Evaluation metrics are retrieved and executed by evaluators rather than passed to <code>create()</code>.</p>
-<p>Registration validates the entry type and any declared interface; resolution checks its use in an experiment; execution checks actual values. A valid registration alone therefore does not establish compatibility with every configuration or input. See the <a href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/assembly/registries/core.py">registry implementation</a> for lookup, construction, and registration checks.</p>
+    method" href="../../../reference/registries/#benchrep.assembly.registries.core.Registry.create"><code>create()</code></a> constructs the component, unwrapping architecture and loss entries first. Evaluation metric wrappers are retrieved and executed by evaluators.</p>
+<p>Registration checks the entry type and applicable interface declarations. Configuration resolution and execution perform further checks on its use and actual values. See the <a href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/assembly/registries/core.py">registry implementation</a> for these registration and lookup mechanisms.</p>
 
 
 

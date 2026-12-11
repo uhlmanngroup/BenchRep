@@ -3632,112 +3632,110 @@
 
 
 <h1 id="external-models-and-datamodules">External models and datamodules<a class="headerlink" href="#external-models-and-datamodules" title="Permanent link">&para;</a></h1>
-<p>Runtime overrides let you supply a model or datamodule directly, for example to use custom training logic, sampling, or batch formats. Your implementation owns the replaced part; BenchRep retains the surrounding workflow services.</p>
-<p>The override arguments, class/instance distinction, and bypassed configuration sections are summarized in <a href="../../workflows/overrides/#supply-an-implementation">Overrides</a>. This page explains the interfaces and execution behavior behind them.</p>
+<p>Runtime overrides let you supply a model or datamodule directly, without registration. Your implementation owns the replaced part; BenchRep retains the surrounding workflow services.</p>
+<p>See <a href="../../workflows/overrides/#supply-an-implementation">Overrides</a> for the supported arguments and bypassed configuration sections. This page covers implementation contracts and how BenchRep checks them.</p>
 <h2 id="supply-a-model">Supply a model<a class="headerlink" href="#supply-a-model" title="Permanent link">&para;</a></h2>
-<p>Whole-model overrides are optional for the canonical autoencoder and VAE families and required for <a href="../../models/yoyo/">YOYO</a>. Composite models are assembled from configuration and do not accept whole-model overrides.</p>
+<p>Whole-model overrides are optional for <a href="../../models/canonical/">canonical</a> autoencoder and VAE workflows and required for <a href="../../models/yoyo/">YOYO</a>. Composite models do not accept them.</p>
+<p>A supplied model owns its architecture, objectives, training and validation behavior, optimizer setup, and prediction. It must also log any metrics selected by the workflow's checkpointing or early-stopping settings.</p>
 <h3 id="canonical-models">Canonical models<a class="headerlink" href="#canonical-models" title="Permanent link">&para;</a></h3>
 <p>Canonical overrides must inherit <a class="autorefs autorefs-internal" title="BenchRepAutoencoderModel
 
     class" href="../../../reference/interfaces/#benchrep.interfaces.models.BenchRepAutoencoderModel"><code>BenchRepAutoencoderModel</code></a> or <a class="autorefs autorefs-internal" title="BenchRepVAEModel
 
-    class" href="../../../reference/interfaces/#benchrep.interfaces.models.BenchRepVAEModel"><code>BenchRepVAEModel</code></a>, respectively. These Lightning module bases establish the family's integration contract; the concrete <a class="autorefs autorefs-internal" title="Autoencoder
+    class" href="../../../reference/interfaces/#benchrep.interfaces.models.BenchRepVAEModel"><code>BenchRepVAEModel</code></a>, respectively. Subclass the concrete <a class="autorefs autorefs-internal" title="Autoencoder
 
-    class" href="../../../reference/components/models/#benchrep.architecture.models.autoencoder.Autoencoder"><code>Autoencoder</code></a> and <a class="autorefs autorefs-internal" title="VAE
+    class" href="../../../reference/components/models/#benchrep.architecture.models.autoencoder.Autoencoder"><code>Autoencoder</code></a> or <a class="autorefs autorefs-internal" title="VAE
 
-    class" href="../../../reference/components/models/#benchrep.architecture.models.vae.VAE"><code>VAE</code></a> supply its built-in computation.</p>
-<p>Subclass a concrete model to reuse its behavior, or implement the required Lightning hooks yourself. An external model owns training and validation behavior, optimizer setup, and prediction; BenchRep does not attach the configured architecture or objectives to it.</p>
-<p>The model's <code>predict_step()</code> must return the family's prediction output: <a class="autorefs autorefs-internal" title="AutoencoderPredictionOutput
+    class" href="../../../reference/components/models/#benchrep.architecture.models.vae.VAE"><code>VAE</code></a> to reuse built-in computation, or implement the required Lightning hooks through the corresponding base interface.</p>
+<p>The model's <code>predict_step()</code> must return an <a class="autorefs autorefs-internal" title="AutoencoderPredictionOutput
 
     dataclass" href="../../../reference/interfaces/#benchrep.interfaces.contracts.AutoencoderPredictionOutput"><code>AutoencoderPredictionOutput</code></a> or <a class="autorefs autorefs-internal" title="VAEPredictionOutput
 
-    dataclass" href="../../../reference/interfaces/#benchrep.interfaces.contracts.VAEPredictionOutput"><code>VAEPredictionOutput</code></a>, or a structurally compatible dataclass. These carry the representation, input and reconstruction tensors, family-specific latent values, and optional annotations. They are distinct from the dictionary returned by a built-in model's <code>forward()</code>.</p>
-<p>Because workflow exports depend on that output interface, even training with an external model checks the declared return annotation of <code>predict_step()</code>. Matching a family base class alone does not guarantee that the actual outputs are compatible.</p>
+    dataclass" href="../../../reference/interfaces/#benchrep.interfaces.contracts.VAEPredictionOutput"><code>VAEPredictionOutput</code></a>, respectively, or a structurally compatible dataclass. These prediction objects differ from the dictionaries returned by the built-in models' <code>forward()</code> methods. See the <a href="../../../reference/interfaces/#batch-and-output-contracts">batch and output contracts</a> for their fields.</p>
+<p>BenchRep checks the declared <code>predict_step()</code> return annotation during both training and prediction. Actual returned objects are checked after prediction.</p>
 <h3 id="yoyo-models">YOYO models<a class="headerlink" href="#yoyo-models" title="Permanent link">&para;</a></h3>
 <p>Supply a <code>LightningModule</code> class or instance to <a class="autorefs autorefs-internal" title="train_yoyo
 
     function" href="../../../reference/workflows/#benchrep.train_yoyo"><code>train_yoyo()</code></a> or <a class="autorefs autorefs-internal" title="predict_yoyo
 
-    function" href="../../../reference/workflows/#benchrep.predict_yoyo"><code>predict_yoyo()</code></a>. No BenchRep model base, canonical return annotation, or composite declarations are required. Implement the Lightning hooks needed by the requested workflow: training and optimizer setup for fitting, and <code>predict_step()</code> for prediction.</p>
-<p>The model must consume the batches its datamodule actually returns. With config-built data, these are collated sample dictionaries; with an external datamodule, the pair can use its own batch format. YOYO skips canonical annotation checks, not the need for compatible data and model code.</p>
-<p>For exports, <code>predict_step()</code> can return a mapping or an object with named attributes. Selected fields must contain tensors with the shapes and sample alignment required by the export. Optional <code>sample_id</code>, <code>label</code>, and <code>metadata</code> fields provide annotations. See <a href="../../prediction/exports/#yoyo-output-selection">YOYO output selection</a> for these runtime requirements.</p>
+    function" href="../../../reference/workflows/#benchrep.predict_yoyo"><code>predict_yoyo()</code></a>. No BenchRep model base or canonical prediction annotation is required. Implement the Lightning hooks needed for training, optimizer setup, or prediction.</p>
+<p>With config-built data, the model receives collated sample dictionaries. With a supplied datamodule, both implementations can use their own batch format.</p>
+<p>For exports, <code>predict_step()</code> returns a mapping or an object with named attributes. Export configuration selects its tensor fields; optional output fields <code>sample_id</code>, <code>label</code>, and <code>metadata</code> provide annotations. See <a href="../../prediction/exports/#yoyo-output-selection">YOYO AnnData output selection</a>, <a href="../../prediction/exports/#observation-annotations">observation annotations</a>, and <a href="../../prediction/exports/#select-reconstruction-pairs">reconstruction pairs</a> for the required structures.</p>
 <h2 id="supply-a-datamodule">Supply a datamodule<a class="headerlink" href="#supply-a-datamodule" title="Permanent link">&para;</a></h2>
 <p>All four families accept a <code>LightningDataModule</code> subclass or instance. It need not inherit <a class="autorefs autorefs-internal" title="BenchRepDataModule
 
     class" href="../../../reference/interfaces/#benchrep.architecture.data.datamodule.BenchRepDataModule"><code>BenchRepDataModule</code></a>. It owns dataset preparation, splitting, transforms, sampling, collation, and dataloader construction.</p>
-<p>Implement the loaders required by the requested workflow and any <code>prepare_data()</code> or <code>setup()</code> behavior they need. Training needs a training loader; validation is needed when your training setup uses it. Prediction needs a prediction loader. Lightning calls the datamodule hooks during workflow execution.</p>
-<p>If BenchRep constructs the model, the datamodule must supply compatible batches: canonical models expect the <code>x</code> field, while composite models require their declared inputs and metadata. If you supply both a canonical model and datamodule, their internal batch format can be private to your implementation; the prediction output must still satisfy the family's contract.</p>
-<p>See <a href="../../data/datasets/">Datasets and sample structure</a> and <a href="../../data/datamodules/">Splits and dataloaders</a> for the config-built data path and its interfaces.</p>
+<p>Implement <code>train_dataloader()</code> for training, <code>val_dataloader()</code> when validation is used, and <code>predict_dataloader()</code> for prediction, together with any required <code>prepare_data()</code> or <code>setup()</code> behavior. Lightning invokes these hooks during execution.</p>
+<p>Config-built canonical models require batches containing <code>x</code>; Composite models require their declared inputs and metadata. When both the model and datamodule are supplied, they can use a private batch format, but canonical prediction outputs must still satisfy the family's contract.</p>
+<p>See <a href="../../data/datasets/">Datasets and sample structure</a> and <a href="../../data/datamodules/">Splits and dataloaders</a> for the built-in data interfaces.</p>
 <h2 id="classes-and-instances">Classes and instances<a class="headerlink" href="#classes-and-instances" title="Permanent link">&para;</a></h2>
-<p>An override instance has already been constructed. BenchRep uses that object directly, so leave its constructor <code>params</code> empty. A class is instantiated using the matching config section:</p>
+<p>A supplied <strong>class</strong> is constructed using <code>overrides.model.params</code> or <code>overrides.datamodule.params</code> from the config. An <strong>instance</strong> is used directly: omit its corresponding config entry or leave its <code>params</code> empty.</p>
+<p>For example, suppose <code>MyAutoencoder</code> accepts <code>latent_dim</code>, and <code>my_datamodule</code> is an existing datamodule instance. Include the model's constructor arguments in <code>training.yaml</code>:</p>
 <div class="highlight"><pre><span></span><code><span class="nt">overrides</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">model</span><span class="p">:</span>
 <span class="w">    </span><span class="nt">params</span><span class="p">:</span>
 <span class="w">      </span><span class="nt">latent_dim</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">32</span>
 </code></pre></div>
-<p>This fragment assumes the supplied model class accepts <code>latent_dim</code>. The class itself is passed through <a class="autorefs autorefs-internal" title="TrainingOverrides
-
-    dataclass" href="../../../reference/configuration/#benchrep.TrainingOverrides"><code>TrainingOverrides(model=MyModel)</code></a> or <a class="autorefs autorefs-internal" title="PredictionOverrides
-
-    dataclass" href="../../../reference/configuration/#benchrep.PredictionOverrides"><code>PredictionOverrides(model=MyModel)</code></a>; the YAML only supplies constructor arguments. Datamodule classes use <code>overrides.datamodule.params</code> in the same way.</p>
-<p>For an already constructed pair, the call has this form:</p>
+<p>Then supply the implementations in Python:</p>
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">benchrep</span><span class="w"> </span><span class="kn">import</span> <span class="n">TrainingOverrides</span><span class="p">,</span> <span class="n">train_ae</span>
 
 <span class="n">training_result</span> <span class="o">=</span> <span class="n">train_ae</span><span class="p">(</span>
-    <span class="n">config</span><span class="o">=</span><span class="n">training_config</span><span class="p">,</span>
+    <span class="n">config</span><span class="o">=</span><span class="s2">"training.yaml"</span><span class="p">,</span>
     <span class="n">overrides</span><span class="o">=</span><span class="n">TrainingOverrides</span><span class="p">(</span>
-        <span class="n">model</span><span class="o">=</span><span class="n">model</span><span class="p">,</span>
-        <span class="n">datamodule</span><span class="o">=</span><span class="n">datamodule</span><span class="p">,</span>
+        <span class="n">model</span><span class="o">=</span><span class="n">MyAutoencoder</span><span class="p">,</span>
+        <span class="n">datamodule</span><span class="o">=</span><span class="n">my_datamodule</span><span class="p">,</span>
     <span class="p">),</span>
 <span class="p">)</span>
 </code></pre></div>
-<p>Here, <code>model</code>, <code>datamodule</code>, and <code>training_config</code> are prepared by your code. The workflow still uses the applicable trainer, logging, checkpoint, callback, and record settings. An external model must log whichever metrics its checkpointing and early-stopping settings monitor.</p>
+<p>BenchRep constructs <code>MyAutoencoder(latent_dim=32)</code> and uses <code>my_datamodule</code> unchanged. Prediction uses <a class="autorefs autorefs-internal" title="PredictionOverrides
+
+    dataclass" href="../../../reference/configuration/#benchrep.PredictionOverrides"><code>PredictionOverrides</code></a> in the same way. See <a href="../../../guides/bring-your-own-model-or-datamodule/">Bring your own model or datamodule</a> for complete examples.</p>
 <h2 id="compatibility-checks-and-runtime-checks">Compatibility checks and runtime checks<a class="headerlink" href="#compatibility-checks-and-runtime-checks" title="Permanent link">&para;</a></h2>
-<p>Some requirements are checked before execution; others can only be checked against real batches or predictions:</p>
+<p>The applicable checks depend on which implementations you supply:</p>
 <table>
 <thead>
 <tr>
 <th>Situation</th>
-<th>Required interface and where it is checked</th>
+<th>Checks</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>External canonical model</td>
-<td>Correct family base class; compatible <code>predict_step()</code> return annotation</td>
+<td>Any external canonical model</td>
+<td>Required family base class and compatible <code>predict_step()</code> return annotation</td>
 </tr>
 <tr>
 <td>External canonical model with config-built data</td>
-<td>Additionally checks its batch annotations: <code>training_step()</code> and <code>predict_step()</code> for training, or <code>predict_step()</code> for prediction</td>
+<td>Additionally checks batch annotations on <code>training_step()</code> and <code>predict_step()</code> for training, or only <code>predict_step()</code> for prediction</td>
 </tr>
 <tr>
 <td>External canonical model and datamodule together</td>
-<td>Their private batch format is not checked against the canonical batch annotation</td>
+<td>Does not check their private batch format against canonical batch annotations</td>
 </tr>
 <tr>
-<td>External datamodule with an internal canonical model</td>
-<td>Model execution must accept the supplied batches; failures are reported with the expected batch contract</td>
+<td>External datamodule with a config-built canonical model</td>
+<td>Batches are consumed during execution; execution failures include the expected batch contract</td>
 </tr>
 <tr>
-<td>YOYO model, with either data path</td>
-<td>Must be a LightningModule; no canonical annotation checks; enabled exports validate selected fields at runtime</td>
+<td>YOYO model</td>
+<td>Requires a <code>LightningModule</code>; enabled exports validate selected output fields at runtime</td>
 </tr>
 <tr>
 <td>External datamodule with a Composite model</td>
-<td>Batches must satisfy the model's declared inputs and metadata</td>
+<td>Model execution checks batches against declared inputs, metadata, and tensor structures</td>
 </tr>
 </tbody>
 </table>
-<p>The canonical entrypoints accept <code>compatibility_policy="error"</code> by default. Setting it to <code>"warn"</code> lets supported <strong>annotation sanity-check failures</strong> become recorded warnings. It does not waive the required model base class, configuration validation, or checks on actual prediction results.</p>
-<p>Composite models check their declared batch fields and tensor structures during model execution rather than using these canonical annotation checks.</p>
-<p>Canonical annotation checks compare the declared fields and types; they do not execute a representative batch. After canonical prediction, BenchRep checks the returned objects structurally, then export code checks the values it needs. Subclassing the provided prediction dataclasses is convenient, but a separate dataclass with the required compatible fields is also accepted. See the <a href="../../../reference/interfaces/#batch-and-output-contracts">batch and output reference</a>.</p>
+<p>Canonical annotation checks compare declared fields and types without fetching a test batch. Prediction subsequently checks actual output objects, and exporters validate the values they consume.</p>
+<p>Canonical entrypoints default to <code>compatibility_policy="error"</code>. Setting it to <code>"warn"</code> records supported annotation-check failures as warnings. It does not relax model inheritance requirements, configuration validation, or validation of actual prediction outputs.</p>
 <h2 id="reconstruct-the-implementation-for-prediction">Reconstruct the implementation for prediction<a class="headerlink" href="#reconstruct-the-implementation-for-prediction" title="Permanent link">&para;</a></h2>
-<p>An external model is not serialized as executable Python code in a training manifest. Supply a compatible model class or instance again when predicting from that run. For a class, constructor parameters can be inherited from the recorded training override settings when prediction does not supply its own.</p>
-<p>Canonical prediction requires a training manifest and loads the selected checkpoint into the supplied model, including an instance. Its parameter names and shapes must be compatible. YOYO can also do this, but permits standalone prediction and explicit <code>source.checkpoint: null</code> to retain current weights. See <a href="../../prediction/loading-models/#select-a-checkpoint">checkpoint selection</a>; a linked manifest must match the prediction family.</p>
-<p>An external training datamodule is likewise not recreated from its recorded class name. Prediction can use a new datamodule override, or explicit dataset and transform settings that provide compatible data. The same training split is not automatically recovered. See <a href="../../prediction/loading-models/">Loading models for prediction</a> and <a href="../../results/provenance/">Manifests and provenance</a>.</p>
+<p>When predicting from training that used an external model, supply a compatible model class or instance again. The manifest records its identity and settings, not executable Python code. Constructor parameters for a supplied model class can inherit from training when omitted from prediction.</p>
+<p>Canonical prediction requires a training manifest and checkpoint; loading the checkpoint also replaces an existing instance's weights. YOYO additionally supports standalone prediction and retaining current weights. See <a href="../../prediction/loading-models/#select-a-checkpoint">Checkpoint selection</a> for these rules.</p>
+<p>An external training datamodule must likewise be supplied again or replaced with explicit prediction dataset and preprocessing settings. See <a href="../../prediction/loading-models/#supply-runtime-implementations">Supply runtime implementations</a> for prediction configuration and <a href="../../results/provenance/">Manifests and provenance</a> for what the records preserve.</p>
 <h2 id="implementation-boundary">Implementation boundary<a class="headerlink" href="#implementation-boundary" title="Permanent link">&para;</a></h2>
-<p>Composition and resolution record whether each component comes from configuration, a class, or an instance, remove bypassed construction settings, and resolve constructor parameters. <code>build_runtime_component()</code> then instantiates the supplied class or returns the instance unchanged. Ordinary model and data builders run only for components constructed from configuration. See the <a href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/assembly/builders/runtime_component_override_builder.py">runtime override builder</a>.</p>
-<p>Before calling Lightning, the workflow runs <code>validate_train_contract_compatibility()</code> or <code>validate_predict_contract_compatibility()</code>. These check applicable annotations without fetching a test batch. After prediction, <code>validate_prediction_outputs()</code> checks returned objects before export validates selected values. See <a href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/runtime/train_run_validation.py">training validation</a>, <a href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/runtime/predict_run_validation.py">prediction validation</a>, and <a href="../../workflows/workflow-anatomy/">Workflow implementation</a> for their place in the run.</p>
+<p>Composition and resolution identify each component's source, remove bypassed construction settings, and resolve constructor parameters. <code>build_runtime_component()</code> constructs a supplied class or returns an instance unchanged; ordinary builders handle components constructed from configuration. See the <a href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/assembly/builders/runtime_component_override_builder.py">runtime override builder</a>.</p>
+<p>Before Lightning executes, <code>validate_train_contract_compatibility()</code> or <code>validate_predict_contract_compatibility()</code> performs the applicable interface checks. The returned <code>PreconditionResult</code> carries compatibility warnings and information used to report failures involving an external datamodule. After prediction, <code>validate_prediction_outputs()</code> checks returned objects before export-specific validation.</p>
+<p>See <a href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/runtime/train_run_validation.py">training validation</a>, <a href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/runtime/predict_run_validation.py">prediction validation</a>, and <a href="../../workflows/workflow-anatomy/">Workflow implementation</a> for their place in execution.</p>
 
 
 

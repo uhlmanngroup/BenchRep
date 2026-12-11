@@ -3532,7 +3532,7 @@
 
 
 <h1 id="registries-and-discovery">Registries and discovery<a class="headerlink" href="#registries-and-discovery" title="Permanent link">&para;</a></h1>
-<p>A registry associates configuration names with Python implementations. For example, <code>name: mlp</code> selects an entry from the registry used by that config section. Each registry has its own namespace and calling rules: an encoder named <code>mlp</code> and a head named <code>mlp</code> are separate entries.</p>
+<p>A registry maps configuration names to Python implementations, accepting both canonical names and aliases. BenchRep resolves <code>name: mlp</code> through the registry associated with that configuration section. Each registry has its own namespace and calling rules: an encoder named <code>mlp</code> and a head named <code>mlp</code> are separate entries.</p>
 <p>Discovery exposes those choices together with their contracts, so you can inspect what is available before constructing a configuration or implementing an extension.</p>
 <h2 id="inspect-components-and-configuration-separately">Inspect components and configuration separately<a class="headerlink" href="#inspect-components-and-configuration-separately" title="Permanent link">&para;</a></h2>
 <p><a class="autorefs autorefs-internal" title="inspect_registry
@@ -3540,9 +3540,9 @@
     function" href="../../../reference/registries/#benchrep.inspect_registry"><code>inspect_registry()</code></a> answers questions about implementations:</p>
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">benchrep</span><span class="w"> </span><span class="kn">import</span> <span class="n">inspect_registry</span>
 
-<span class="n">inspect_registry</span><span class="p">()</span>
-<span class="n">inspect_registry</span><span class="p">(</span><span class="s2">"encoder"</span><span class="p">)</span>
-<span class="n">inspect_registry</span><span class="p">(</span><span class="s2">"encoder"</span><span class="p">,</span> <span class="s2">"mlp"</span><span class="p">)</span>
+<span class="n">inspect_registry</span><span class="p">()</span>                  <span class="c1"># All registries</span>
+<span class="n">inspect_registry</span><span class="p">(</span><span class="s2">"encoder"</span><span class="p">)</span>         <span class="c1"># All encoders</span>
+<span class="n">inspect_registry</span><span class="p">(</span><span class="s2">"encoder"</span><span class="p">,</span> <span class="s2">"mlp"</span><span class="p">)</span>  <span class="c1"># MLP encoder</span>
 </code></pre></div>
 <p>The first call lists registries and whether they support external registration or runtime overrides. The second lists a registry's entries; the third shows a particular implementation, including its signature and any declared runtime contract. Component aliases can be used in place of canonical names.</p>
 <p><a class="autorefs autorefs-internal" title="inspect_config
@@ -3554,8 +3554,8 @@
 <span class="n">inspect_config</span><span class="p">(</span><span class="n">TrainingConfig</span><span class="p">)</span>
 <span class="n">inspect_config</span><span class="p">(</span><span class="n">TrainingEncoderConfig</span><span class="p">)</span>
 </code></pre></div>
-<p>Pass a schema <strong>class</strong>, not a configuration instance. The output describes fields, types, defaults, constraints, and available field documentation. It does not resolve a particular experiment or test its runtime behavior.</p>
-<p>For example, the encoder schema explains <code>name</code> and <code>params</code>, while inspecting the selected encoder explains which constructor parameters belong inside <code>params</code>. This distinction also applies to custom registrations: adding a constructor to a registry does not add new fields to the workflow schema.</p>
+<p>Pass a schema <strong>class</strong>, not a configuration instance. The output describes fields, types, defaults, constraints, and available field documentation.</p>
+<p>For example, the encoder schema defines <code>name</code> and <code>params</code>, while inspecting the selected encoder exposes its constructor signature. BenchRep supplies some constructor arguments internally, so not every argument belongs in <code>params</code>. Registering a custom component does not add fields to the workflow schema.</p>
 <h2 id="use-discovery-from-python">Use discovery from Python<a class="headerlink" href="#use-discovery-from-python" title="Permanent link">&para;</a></h2>
 <p>The inspection functions print readable descriptions. For values you can process programmatically, use <a class="autorefs autorefs-internal" title="list_registries
 
@@ -3569,15 +3569,19 @@
 <span class="n">encoder_aliases</span> <span class="o">=</span> <span class="n">list_registered_components</span><span class="p">(</span><span class="s2">"encoder"</span><span class="p">,</span> <span class="n">include_aliases</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 </code></pre></div>
 <p>The first result maps discovery names to registry-object paths. Component listing returns sorted canonical names, or a mapping from canonical names to their aliases when <code>include_aliases=True</code>.</p>
-<p><a class="autorefs autorefs-internal" title="registry_documentation
+<p><a class="autorefs autorefs-internal" title="inspect_registry
 
-    function" href="../../../reference/registries/#benchrep.discovery.registry.registry_documentation"><code>registry_documentation()</code></a> provides structured descriptions, signatures, extension policies, and contracts for tools that need more than a list. See the <a href="../../../reference/registries/">discovery reference</a>.</p>
+    function" href="../../../reference/registries/#benchrep.inspect_registry"><code>inspect_registry()</code></a> and the wizard's registry discovery panel use <a class="autorefs autorefs-internal" title="registry_documentation
+
+    function" href="../../../reference/registries/#benchrep.discovery.registry.registry_documentation"><code>registry_documentation()</code></a> internally to retrieve descriptions, signatures, extension policies, and contracts as structured data. You can also call it directly for programmatic access; see the <a href="../../../reference/registries/">discovery reference</a>.</p>
 <h2 id="names-aliases-and-availability">Names, aliases, and availability<a class="headerlink" href="#names-aliases-and-availability" title="Permanent link">&para;</a></h2>
 <p>Registered component names are normalized by trimming whitespace, lowercasing, and replacing hyphens with underscores. Aliases resolve to the same canonical entry. Resolution uses that canonical name in identifiers such as <a href="../../models/losses/#identify-and-inspect-contributions">loss-term identities</a>.</p>
 <p>Discovery reflects the current Python process. Built-ins are initialized when needed, and imported custom registrations appear alongside them. The <a href="../../../reference/components/">component catalogue</a> documents the built-in set; runtime discovery also includes your additions.</p>
 <p>An entry's presence does not establish that every optional dependency or runtime requirement is satisfied. Some implementations load optional dependencies only when constructed or executed. Likewise, a valid signature cannot establish that a particular tensor or dataset will work.</p>
 <h2 id="how-discovery-gets-its-information">How discovery gets its information<a class="headerlink" href="#how-discovery-gets-its-information" title="Permanent link">&para;</a></h2>
-<p>Registries retain callables or contract wrappers and their canonical names and aliases. <code>registry_documentation()</code> combines these with registry-specific metadata describing configuration locations, extension policies, and calling conventions. It reads signatures and docstrings from the implementation and runtime contracts from the wrapper. See the <a href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/discovery/registry.py">discovery implementation</a>.</p>
+<p>Registries retain callables or contract wrappers and their canonical names and aliases. <a class="autorefs autorefs-internal" title="registry_documentation
+
+    function" href="../../../reference/registries/#benchrep.discovery.registry.registry_documentation"><code>registry_documentation()</code></a> combines these with registry-specific metadata describing configuration locations, extension policies, and calling conventions. It reads signatures and docstrings from the implementation and runtime contracts from the wrapper. See the <a href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/discovery/registry.py">discovery implementation</a>.</p>
 <p>This makes registration immediately visible to discovery without constructing the component. The <a href="../../workflows/wizards/">wizard's documentation panel</a> uses this information alongside schema documentation. If you add a component, a useful constructor docstring and accurate contract therefore improve both Python inspection and the graphical editor.</p>
 
 
