@@ -1,6 +1,6 @@
 # Registries and discovery
 
-A registry associates configuration names with Python implementations. For example, `name: mlp` selects an entry from the registry used by that config section. Each registry has its own namespace and calling rules: an encoder named `mlp` and a head named `mlp` are separate entries.
+A registry maps configuration names to Python implementations, accepting both canonical names and aliases. BenchRep resolves `name: mlp` through the registry associated with that configuration section. Each registry has its own namespace and calling rules: an encoder named `mlp` and a head named `mlp` are separate entries.
 
 Discovery exposes those choices together with their contracts, so you can inspect what is available before constructing a configuration or implementing an extension.
 
@@ -11,9 +11,9 @@ Discovery exposes those choices together with their contracts, so you can inspec
 ```python
 from benchrep import inspect_registry
 
-inspect_registry()
-inspect_registry("encoder")
-inspect_registry("encoder", "mlp")
+inspect_registry()                  # All registries
+inspect_registry("encoder")         # All encoders
+inspect_registry("encoder", "mlp")  # MLP encoder
 ```
 
 The first call lists registries and whether they support external registration or runtime overrides. The second lists a registry's entries; the third shows a particular implementation, including its signature and any declared runtime contract. Component aliases can be used in place of canonical names.
@@ -28,10 +28,9 @@ inspect_config(TrainingConfig)
 inspect_config(TrainingEncoderConfig)
 ```
 
-Pass a schema **class**, not a configuration instance. The output describes fields, types, defaults, constraints, and available field documentation. It does not resolve a particular experiment or test its runtime behavior.
+Pass a schema **class**, not a configuration instance. The output describes fields, types, defaults, constraints, and available field documentation.
 
-For example, the encoder schema explains `name` and `params`, while inspecting the selected encoder explains which constructor parameters belong inside `params`. This distinction also applies to custom registrations: adding a constructor to a registry does not add new fields to the workflow schema.
-
+For example, the encoder schema defines `name` and `params`, while inspecting the selected encoder exposes its constructor signature. BenchRep supplies some constructor arguments internally, so not every argument belongs in `params`. Registering a custom component does not add fields to the workflow schema.
 ## Use discovery from Python
 
 The inspection functions print readable descriptions. For values you can process programmatically, use [`list_registries()`][benchrep.list_registries] and [`list_registered_components()`][benchrep.list_registered_components]:
@@ -46,7 +45,7 @@ encoder_aliases = list_registered_components("encoder", include_aliases=True)
 
 The first result maps discovery names to registry-object paths. Component listing returns sorted canonical names, or a mapping from canonical names to their aliases when `include_aliases=True`.
 
-[`registry_documentation()`][benchrep.discovery.registry.registry_documentation] provides structured descriptions, signatures, extension policies, and contracts for tools that need more than a list. See the [discovery reference](../../reference/registries.md).
+[`inspect_registry()`][benchrep.inspect_registry] and the wizard's registry discovery panel use [`registry_documentation()`][benchrep.discovery.registry.registry_documentation] internally to retrieve descriptions, signatures, extension policies, and contracts as structured data. You can also call it directly for programmatic access; see the [discovery reference](../../reference/registries.md).
 
 ## Names, aliases, and availability
 
@@ -58,6 +57,6 @@ An entry's presence does not establish that every optional dependency or runtime
 
 ## How discovery gets its information
 
-Registries retain callables or contract wrappers and their canonical names and aliases. `registry_documentation()` combines these with registry-specific metadata describing configuration locations, extension policies, and calling conventions. It reads signatures and docstrings from the implementation and runtime contracts from the wrapper. See the [discovery implementation](https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/discovery/registry.py).
+Registries retain callables or contract wrappers and their canonical names and aliases. [`registry_documentation()`][benchrep.discovery.registry.registry_documentation] combines these with registry-specific metadata describing configuration locations, extension policies, and calling conventions. It reads signatures and docstrings from the implementation and runtime contracts from the wrapper. See the [discovery implementation](https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/discovery/registry.py).
 
 This makes registration immediately visible to discovery without constructing the component. The [wizard's documentation panel](../workflows/wizards.md) uses this information alongside schema documentation. If you add a component, a useful constructor docstring and accurate contract therefore improve both Python inspection and the graphical editor.
