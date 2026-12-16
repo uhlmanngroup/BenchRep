@@ -54,7 +54,7 @@ Both variants are trained with [`NTXentContrastiveLoss`][benchrep.architecture.l
 | `evaluation.yaml` | Apply the same analyses, probe settings, and cross-validation splits                  |
 | `wandb_logger.yaml` | Optional Weights & Biases configuration                                               |
 
-BenchRep’s [`STL10Dataset`][benchrep.architecture.data.datasets.STL10Dataset] provides access to 96 × 96 RGB images: 100,000 unlabeled images, 5,000 labeled training images, and 8,000 labeled test images. The labeled sets cover 10 classes, though the unlabeled set also includes images from other classes (additional animals and vehicles). Here we learn representations from `unlabeled`, then run cross-validated probes on `train` (`test` split is unused).
+BenchRep’s [`STL10Dataset`][benchrep.architecture.data.builtins.torchvision.STL10Dataset] provides access to 96 × 96 RGB images: 100,000 unlabeled images, 5,000 labeled training images, and 8,000 labeled test images. The labeled sets cover 10 classes, though the unlabeled set also includes images from other classes (additional animals and vehicles). Here we learn representations from `unlabeled`, then run cross-validated probes on `train` (`test` split is unused).
 
 ??? note "What this comparison establishes"
     The comparison uses a fixed contrastive training budget. The [STL-10](https://cs.stanford.edu/~acoates/stl10/) was drawn from ImageNet and the pretrained backbone also received supervised ImageNet training.
@@ -63,7 +63,7 @@ BenchRep’s [`STL10Dataset`][benchrep.architecture.data.datasets.STL10Dataset] 
 
 ## Configure the data pipeline
 
-The built-in [`STL10Dataset`][benchrep.architecture.data.datasets.STL10Dataset] supplies the image as `x`. Under `composite_model_declarations.expects`, `x` has the `sample_image` role and the two augmented views have the `positive_image` role. The transform pipelines read `x` and write `view_a` and `view_b` before the model runs. BenchRep clones the source tensor for each pipeline to preserve `x`.
+The built-in [`STL10Dataset`][benchrep.architecture.data.builtins.torchvision.STL10Dataset] supplies the image as `x`. Under `composite_model_declarations.expects`, `x` has the `sample_image` role and the two augmented views have the `positive_image` role. The transform pipelines read `x` and write `view_a` and `view_b` before the model runs. BenchRep clones the source tensor for each pipeline to preserve `x`.
 
 Each pipeline independently applies random cropping and flipping, color jitter and grayscale, and Gaussian blur. It then converts the image to floating point and normalizes it.
 
