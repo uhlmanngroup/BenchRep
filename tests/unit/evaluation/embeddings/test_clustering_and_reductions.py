@@ -5,7 +5,6 @@ from unittest.mock import Mock
 
 import anndata as ad
 import numpy as np
-import pandas as pd
 import pytest
 
 from benchrep.evaluation.embeddings import clustering, reductions
@@ -20,16 +19,14 @@ def scanpy_stub(monkeypatch):
     def coordinates(data, **kwargs):
         data.obsm[kwargs["key_added"]] = np.arange(data.n_obs * 2).reshape(-1, 2)
 
-    def labels(data, **kwargs):
-        data.obs[kwargs["key_added"]] = pd.Categorical(["left", "right"] * (data.n_obs // 2))
-
     backend = SimpleNamespace(
         pp=SimpleNamespace(neighbors=Mock(side_effect=neighbors)),
-        tl=SimpleNamespace(umap=Mock(side_effect=coordinates),
-                           tsne=Mock(side_effect=coordinates), leiden=Mock(side_effect=labels)),
+        tl=SimpleNamespace(
+            umap=Mock(side_effect=coordinates),
+            tsne=Mock(side_effect=coordinates),
+        ),
     )
-    for module in (clustering, reductions):
-        monkeypatch.setattr(module, "load_scanpy_backend", lambda **kwargs: backend)
+    monkeypatch.setattr(reductions, "load_scanpy_backend", lambda **kwargs: backend)
     return backend
 
 
@@ -39,13 +36,10 @@ def _run_scanpy(data, method, **kwargs):
         return reductions.run_tsne(data, perplexity=2, **common)
     common.update(n_neighbors=2, neighbors_key="custom_graph",
                   neighbors_kwargs={"method": "gauss"})
-    if method == "umap":
-        return reductions.run_umap(data, min_dist=0.2, umap_kwargs={"spread": 1.5}, **common)
-    return clustering.run_leiden(data, resolution=0.5,
-                                 leiden_kwargs={"n_iterations": 3}, **common)
+    return reductions.run_umap(data, min_dist=0.2, umap_kwargs={"spread": 1.5}, **common)
 
 
-@pytest.mark.parametrize("method", ["umap", "tsne", "leiden"])
+@pytest.mark.parametrize("method", ["umap", "tsne"])
 def test_scanpy_parameters_outputs_provenance_and_overwrite(scanpy_stub, method):
     data = ad.AnnData(np.arange(24, dtype=float).reshape(8, 3))
     data.obsm["X_other"] = np.ones((8, 2))
@@ -62,19 +56,15 @@ def test_scanpy_parameters_outputs_provenance_and_overwrite(scanpy_stub, method)
         assert graph_params["use_rep"] == "X_other"
         assert graph_params["key_added"] == params["neighbors_key"] == "custom_graph"
         assert graph_params["method"] == "gauss" and graph_params["n_neighbors"] == 2
-        if method == "umap":
-            assert params["min_dist"] == 0.2 and params["spread"] == 1.5
-        else:
-            assert params["resolution"] == 0.5 and params["n_iterations"] == 3
-            assert params["flavor"] == "igraph" and params["directed"] is False
-    category = "clustering" if method == "leiden" else "reductions"
-    provenance = data.uns["benchrep"][category]["custom"]
+        assert params["min_dist"] == 0.2 and params["spread"] == 1.5
+
+    provenance = data.uns["benchrep"]["reductions"]["custom"]
     assert provenance["method"] == method and provenance["use_rep"] == "X_other"
-    if method == "leiden":
-        assert data.obs["custom"].tolist() == ["left", "right"] * 4
-        assert provenance["n_clusters"] == 2
-    else:
-        np.testing.assert_array_equal(data.obsm["custom"], np.arange(16).reshape(8, 2))
+
+    np.testing.assert_array_equal(data.obsm["custom"], np.arange(16).reshape(8, 2))
+
+
+
     with pytest.raises(RecoverableEvaluationStepError, match="already contains"):
         _run_scanpy(data, method)
     assert call.call_count == 1
@@ -83,7 +73,7 @@ def test_scanpy_parameters_outputs_provenance_and_overwrite(scanpy_stub, method)
     np.testing.assert_array_equal(data.X, original)
 
 
-@pytest.mark.parametrize("method", ["umap", "tsne", "leiden"])
+@pytest.mark.parametrize("method", ["umap", "tsne"])
 def test_scanpy_small_dataset_rejected_before_backend_execution(scanpy_stub, method):
     with pytest.raises(RecoverableEvaluationStepError, match="smaller than adata.n_obs"):
         _run_scanpy(ad.AnnData(np.ones((2, 3))), method)

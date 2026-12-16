@@ -15,7 +15,11 @@ from benchrep.evaluation.reconstructions.data import (
     ReconstructionEvaluationInput,
     load_reconstruction_evaluation_input,
 )
-from benchrep.evaluation.utils import validate_adata_x, load_scanpy_backend
+from benchrep.evaluation.utils import (
+    validate_adata_x,
+    load_scanpy_backend,
+    load_clustering_plugin,
+)
 
 
 if TYPE_CHECKING:
@@ -209,14 +213,11 @@ def _validate_enabled_step_preconditions(
     if step_spec.tsne_enabled:
         scanpy_steps.append("t-SNE")
 
-    if step_spec.leiden_enabled:
-        scanpy_steps.append("Leiden clustering")
-
     if scanpy_steps:
-        load_scanpy_backend(
-            feature=", ".join(scanpy_steps),
-            require_leiden=step_spec.leiden_enabled,
-        )
+        load_scanpy_backend(feature=", ".join(scanpy_steps))
+
+    if step_spec.leiden_enabled:
+        load_clustering_plugin("leiden")
 
     if step_spec.kmeans_enabled:
         n_clusters = step_spec.kmeans_params.get("n_clusters")

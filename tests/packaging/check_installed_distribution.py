@@ -24,7 +24,7 @@ RESOURCE_PATHS = (
 
 # Imported only in check mode, after installing the distribution with [full].
 OPTIONAL_MODULES = (
-    "dash", "dash_mantine_components", "scanpy", "leidenalg", "igraph",
+    "dash", "dash_mantine_components", "scanpy",
     "optuna", "optuna_integration", "optuna_dashboard", "wandb", "tensorboard",
     "mlflow", "torchview", "graphviz", "xgboost", "skimage",
 )

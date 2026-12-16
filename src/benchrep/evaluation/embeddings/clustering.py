@@ -11,7 +11,7 @@ from sklearn.cluster import KMeans, HDBSCAN
 from benchrep.evaluation.utils import (
     RecoverableEvaluationStepError,
     validate_adata_x,
-    load_scanpy_backend,
+    load_clustering_plugin,
 )
 
 MAX_CLUSTERS_WARN = 50
@@ -54,7 +54,7 @@ def run_kmeans(
         The input AnnData object, modified in place and returned for convenience.
     """
     validate_adata_x(adata)
-    _check_obs_key_available(adata, key_added=key_added, overwrite=overwrite)
+    check_obs_key_available(adata, key_added=key_added, overwrite=overwrite)
 
     if n_clusters < 1:
         raise ValueError(f"n_clusters must be >= 1, got {n_clusters}.")
@@ -73,7 +73,7 @@ def run_kmeans(
         **kmeans_kwargs,
     )
 
-    labels = _validate_clustering_labels(
+    labels = validate_clustering_labels(
         kmeans.fit_predict(adata.X),
         method_name="KMeans",
         n_observations=adata.n_obs,
@@ -90,7 +90,7 @@ def run_kmeans(
     adata.obs[key_added] = labels.astype(str)
     adata.obs[key_added] = adata.obs[key_added].astype("category")
 
-    _store_clustering_metadata(
+    store_clustering_metadata(
         adata,
         key_added=key_added,
         metadata={
@@ -114,7 +114,7 @@ def run_kmeans(
             stacklevel=2,
         )
 
-    _warn_if_many_clusters(
+    warn_if_many_clusters(
         cluster_key=key_added,
         n_clusters=actual_n_clusters,
     )
@@ -186,107 +186,22 @@ def run_leiden(
     AnnData
         The input AnnData object, modified in place and returned.
     """
-    sc = load_scanpy_backend(
-        feature="Leiden clustering",
-        require_leiden=True,
-    )
+    runner = load_clustering_plugin("leiden")
 
-    validate_adata_x(adata)
-    _check_obs_key_available(adata, key_added=key_added, overwrite=overwrite)
-
-    if neighbors_key in adata.uns and not overwrite:
-        raise RecoverableEvaluationStepError(
-            f"adata.uns already contains {neighbors_key!r}. "
-            "Pass overwrite=True to replace it."
-        )
-    if resolution <= 0:
-        raise ValueError(f"resolution must be > 0, got {resolution}.")
-
-    if n_neighbors < 1:
-        raise ValueError(f"n_neighbors must be >= 1, got {n_neighbors}.")
-
-    if n_neighbors >= adata.n_obs:
-        raise RecoverableEvaluationStepError(
-            "n_neighbors must be smaller than adata.n_obs, got "
-            f"n_neighbors={n_neighbors} and n_obs={adata.n_obs}."
-        )
-
-    neighbors_kwargs = (
-        {} if neighbors_kwargs is None else dict(neighbors_kwargs)
-    )
-    leiden_kwargs = (
-        {} if leiden_kwargs is None else dict(leiden_kwargs)
-    )
-
-    sc.pp.neighbors(
+    return runner(
         adata,
         n_neighbors=n_neighbors,
         n_pcs=n_pcs,
         use_rep=use_rep,
         metric=metric,
-        key_added=None if neighbors_key == "neighbors" else neighbors_key,
-        random_state=random_state,
-        **neighbors_kwargs,
-    )
-
-    # Adopt Scanpy's announced future Leiden defaults explicitly to avoid the
-    # FutureWarning while preserving user overrides through leiden_kwargs.
-    leiden_kwargs.setdefault("flavor", "igraph")
-    leiden_kwargs.setdefault("n_iterations", 2)
-    leiden_kwargs.setdefault("directed", False)
-
-    sc.tl.leiden(
-        adata,
+        neighbors_kwargs=neighbors_kwargs,
         resolution=resolution,
-        random_state=random_state,
         key_added=key_added,
+        leiden_kwargs=leiden_kwargs,
         neighbors_key=neighbors_key,
-        **leiden_kwargs,
+        random_state=random_state,
+        overwrite=overwrite,
     )
-
-    labels = _validate_clustering_labels(
-        adata.obs[key_added].to_numpy(),
-        method_name="Leiden",
-        n_observations=adata.n_obs,
-        require_integer=False,
-    )
-
-    n_clusters = int(pd.unique(labels).size)
-
-    _store_clustering_metadata(
-        adata,
-        key_added=key_added,
-        metadata={
-            "method": "leiden",
-            "n_neighbors": n_neighbors,
-            "n_pcs": n_pcs,
-            "use_rep": use_rep,
-            "metric": metric,
-            "neighbors_params": dict(neighbors_kwargs),
-            "resolution": resolution,
-            "cluster_key": key_added,
-            "leiden_params": dict(leiden_kwargs),
-            "neighbors_key": neighbors_key,
-            "random_state": random_state,
-            "n_clusters": n_clusters,
-            "adata_x_shape": list(adata.X.shape),
-        },
-    )
-
-    if n_clusters == 1:
-        warnings.warn(
-            "Leiden produced only one cluster. Internal clustering metrics "
-            "requiring at least two clusters will be unavailable.",
-            RuntimeWarning,
-            stacklevel=2,
-        )
-
-    _warn_if_many_clusters(
-        cluster_key=key_added,
-        n_clusters=n_clusters,
-    )
-
-    return adata
 
 
 def run_hdbscan(
@@ -346,12 +261,12 @@ def run_hdbscan(
 
     probability_key = f"{key_added}_probability"
 
-    _check_obs_key_available(
+    check_obs_key_available(
         adata,
         key_added=key_added,
         overwrite=overwrite,
     )
-    _check_obs_key_available(
+    check_obs_key_available(
         adata,
         key_added=probability_key,
         overwrite=overwrite,
@@ -406,7 +321,7 @@ def run_hdbscan(
         **hdbscan_kwargs,
     )
 
-    labels = _validate_clustering_labels(
+    labels = validate_clustering_labels(
         hdbscan.fit_predict(adata.X),
         method_name="HDBSCAN",
         n_observations=adata.n_obs,
@@ -471,7 +386,7 @@ def run_hdbscan(
     if hasattr(hdbscan, "medoids_"):
         metadata["medoids"] = hdbscan.medoids_
 
-    _store_clustering_metadata(
+    store_clustering_metadata(
         adata,
         key_added=key_added,
         metadata=metadata,
@@ -495,7 +410,7 @@ def run_hdbscan(
             stacklevel=2,
         )
 
-    _warn_if_many_clusters(
+    warn_if_many_clusters(
         cluster_key=key_added,
         n_clusters=n_clusters,
     )
@@ -503,7 +418,7 @@ def run_hdbscan(
     return adata
 
 
-def _warn_if_many_clusters(
+def warn_if_many_clusters(
     *,
     cluster_key: str,
     n_clusters: int,
@@ -523,7 +438,7 @@ def _warn_if_many_clusters(
     )
 
 
-def _validate_clustering_labels(
+def validate_clustering_labels(
     labels: Any,
     *,
     method_name: str,
@@ -563,7 +478,7 @@ def _validate_clustering_labels(
     return label_array
 
 
-def _check_obs_key_available(
+def check_obs_key_available(
     adata: ad.AnnData,
     *,
     key_added: str,
@@ -578,7 +493,7 @@ def _check_obs_key_available(
         )
 
 
-def _store_clustering_metadata(
+def store_clustering_metadata(
     adata: ad.AnnData,
     *,
     key_added: str,

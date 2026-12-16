@@ -1,7 +1,8 @@
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from pathlib import Path
 from typing import Any, Literal
 import inspect
+from importlib.metadata import entry_points
 from importlib.util import find_spec
 
 import anndata as ad
@@ -17,29 +18,49 @@ class RecoverableEvaluationStepError(RuntimeError):
     """A known step-local failure that should not stop the evaluation pipeline."""
 
 
-def load_scanpy_backend(
-    *,
-    feature: str,
-    require_leiden: bool = False,
-) -> Any:
-    """Import Scanpy after validating optional scverse dependencies."""
+def load_clustering_plugin(name: str) -> Callable[..., ad.AnnData]:
+    """Discover and load an installed clustering plugin by name."""
 
-    required_modules = ["scanpy"]
+    plugins = entry_points(group="benchrep.clustering", name=name)
 
-    if require_leiden:
-        required_modules.extend(["igraph", "leidenalg"])
-
-    missing_modules = [
-        module
-        for module in required_modules
-        if find_spec(module) is None
-    ]
-
-    if missing_modules:
+    if not plugins:
         raise ImportError(
-            f"{feature} requires optional scverse dependencies that are not "
-            f"installed: {missing_modules}. Install `benchrep[scverse]` to use "
-            "this evaluation step."
+            f"Clustering plugin {name!r} is not installed. "
+            f"Install it with `pip install benchrep-{name}`."
+        )
+
+    if len(plugins) > 1:
+        raise RuntimeError(
+            f"Multiple clustering plugins registered under {name!r}: "
+            f"{[plugin.value for plugin in plugins]}."
+        )
+
+    entry_point = next(iter(plugins))
+
+    try:
+        runner = entry_point.load()
+    except (ImportError, AttributeError) as error:
+        raise ImportError(
+            f"Could not load clustering plugin {name!r} "
+            f"from {entry_point.value!r}: {error}"
+        ) from error
+
+    if not callable(runner):
+        raise TypeError(
+            f"Clustering plugin {name!r} must expose a callable, "
+            f"got {type(runner).__name__}."
+        )
+
+    return runner
+
+
+def load_scanpy_backend(*, feature: str) -> Any:
+    """Import Scanpy after validating its availability."""
+
+    if find_spec("scanpy") is None:
+        raise ImportError(
+            f"{feature} requires Scanpy. "
+            "Install `benchrep[scverse]` to use this evaluation step."
         )
 
     try:

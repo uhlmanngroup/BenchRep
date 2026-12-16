@@ -7,8 +7,11 @@ import numpy as np
 import pytest
 from scipy import sparse
 import torch
+from unittest.mock import Mock
 
 from benchrep import evaluate
+from benchrep.runtime.evaluate_run_validation import prepare_evaluate_source_inputs
+from benchrep.assembly.resolvers import resolve_evaluation_config
 from benchrep.assembly.schemas import EvaluationConfig
 
 
@@ -151,3 +154,27 @@ def test_reconstruction_metadata_must_align_with_examples(
     with pytest.raises(error_type, match=message):
         evaluate(config=config)
     assert not list((tmp_path / "outputs").rglob("metrics.json"))
+
+
+@pytest.mark.parametrize("enabled", [True, False, None])
+def test_leiden_plugin_requirement_during_input_validation(
+    tmp_path, monkeypatch, enabled
+):
+    path = tmp_path / "embeddings.h5ad"
+    ad.AnnData(X=np.arange(80, dtype=float).reshape(20, 4)).write_h5ad(path)
+
+    config = _embedding_config(tmp_path, path)
+    config.clustering.leiden.enabled = enabled
+
+    # Simulate an environment without any installed clustering plugins.
+    discovery = Mock(return_value=[])
+    monkeypatch.setattr("benchrep.evaluation.utils.entry_points", discovery)
+
+    run_spec = resolve_evaluation_config(config)
+
+    if enabled is True:
+        with pytest.raises(ImportError, match="pip install benchrep-leiden"):
+            prepare_evaluate_source_inputs(run_spec)
+    else:
+        prepare_evaluate_source_inputs(run_spec)
+        discovery.assert_not_called()
