@@ -112,6 +112,8 @@ def register_builtins() -> None:
             MNISTDataset,
             CIFAR10Dataset,
             STL10Dataset,
+            BBBC037Dataset,
+            BBBC051Dataset,
         )
         from benchrep.architecture.data.transforms import (
             create_to_dtype_transform,
@@ -180,6 +182,8 @@ def register_builtins() -> None:
         DATASETS._register_builtin("mnist", MNISTDataset)
         DATASETS._register_builtin("cifar10", CIFAR10Dataset, "cifar_10")
         DATASETS._register_builtin("stl10", STL10Dataset, "stl_10")
+        DATASETS._register_builtin("bbbc037", BBBC037Dataset)
+        DATASETS._register_builtin("bbbc051", BBBC051Dataset)
 
         TRANSFORMS._register_builtin(
             "to_dtype",

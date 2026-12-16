@@ -1,13 +1,13 @@
+"""Shared dataset interface and transform wrapper for BenchRep datasets."""
+
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
 from collections.abc import Sequence, Sized
-from typing import Any, Literal
+from typing import Any
 
 import torch
 from torch.utils.data import Dataset
-from torchvision.datasets import CIFAR10, MNIST, STL10
-from torchvision.transforms import v2
 
 from benchrep.architecture.data.transforms import TransformPipeline
 
@@ -24,6 +24,20 @@ class BaseDataset(Dataset[dict[str, Any]], ABC):
     the tensor fields declared under `composite_model_declarations.expects`.
     Samples may additionally contain labels, identifiers, metadata, paths,
     coordinates, or other workflow-specific values.
+
+    Notes
+    -----
+    Decide what one index represents before implementing a built-in dataset.
+    For example, two cells cropped from the same image count as two samples.
+    Build the selection once during construction and load each sample's data
+    in ``__getitem__``. If you expose a ``sample_id``, derive it from the source
+    identifiers so it stays stable when the selection changes.
+
+    For 2D microscopy images, return an unbatched ``(C, H, W)`` tensor and
+    keep the channel dimension for single-channel data. Configured transform
+    pipelines run after retrieval. With default collation, use consistent
+    dictionary keys and collatable values across samples, including those
+    with missing annotations.
     """
 
     @abstractmethod
@@ -38,7 +52,12 @@ class BaseDataset(Dataset[dict[str, Any]], ABC):
 
     @staticmethod
     def validate_sample(sample: dict[str, Any]) -> dict[str, Any]:
-        """Validate and return a generic BenchRep dataset sample."""
+        """Check the sample container and return the same dictionary unchanged.
+
+        Raises ``TypeError`` if the sample is not a dictionary. This check
+        leaves keys, tensor shapes, dtypes and model-specific requirements
+        to the dataset and its consumers.
+        """
 
         if not isinstance(sample, dict):
             raise TypeError(
@@ -111,186 +130,3 @@ class TransformedDataset(BaseDataset):
             transformed_sample[output_key] = output_tensor
 
         return self.validate_sample(transformed_sample)
-
-
-class _TorchvisionClassificationDataset(BaseDataset):
-    """Adapt a torchvision-style classification dataset to BenchRep.
-
-    The wrapped dataset must return each sample as an ``(image, label)`` tuple,
-    with the image already converted to a tensor.
-    """
-
-    def __init__(
-        self,
-        dataset: Dataset[tuple[Any, int]],
-    ) -> None:
-        super().__init__()
-
-        self.dataset = dataset
-
-    def __len__(self) -> int:
-        """Return the number of samples in the selected torchvision split.
-        """
-        assert isinstance(self.dataset, Sized)
-
-        return len(self.dataset)
-
-    def __getitem__(self, index: int) -> dict[str, Any]:
-        """Return x, label, and the split-local sample_id for one index.
-
-        Images are tensors in their original uint8 scale; transform pipelines
-        are applied separately. The STL-10 unlabeled split uses label -1.
-        """
-        x, y = self.dataset[index]
-
-        sample = {
-            "x": x,
-            "label": y,
-            "sample_id": index,
-        }
-
-        return self.validate_sample(sample)
-
-
-class MNISTDataset(_TorchvisionClassificationDataset):
-    """Adapt torchvision MNIST to the BenchRep sample contract.
-
-    Each sample is a dictionary containing a grayscale image under ``"x"``,
-    its digit label (0–9) under ``"label"``, and its index within the selected
-    split under ``"sample_id"``. The image tensor has shape ``(1, 28, 28)``
-    in channels-first order, dtype ``torch.uint8``, and values in ``[0, 255]``.
-
-    Parameters
-    ----------
-    root:
-        Directory containing or receiving the MNIST files.
-    split:
-        Dataset split to load: ``"train"`` contains 60,000 labeled images;
-        ``"test"`` contains 10,000 labeled images.
-    download:
-        Whether torchvision should download the dataset when it is unavailable
-        under ``root``.
-
-    Notes
-    -----
-    Configured transform pipelines run afterward and may change the image's
-    shape, dtype, and value range. Set the model's ``input_shape`` to match
-    the transformed image, excluding the batch dimension.
-
-    Split sizes refer to the original dataset, before any datamodule
-    partitioning into training and validation subsets.
-    """
-
-    def __init__(
-        self,
-        root: str,
-        split: Literal["train", "test"] = "train",
-        download: bool = False,
-    ) -> None:
-        dataset = MNIST(
-            root=root,
-            train=split == "train",
-            transform=v2.ToImage(),
-            download=download,
-        )
-
-        super().__init__(dataset)
-
-
-class CIFAR10Dataset(_TorchvisionClassificationDataset):
-    """Adapt torchvision CIFAR-10 to the BenchRep sample contract.
-
-    Each sample is a dictionary containing an RGB image under ``"x"``,
-    its class index (0–9) under ``"label"``, and its index within the selected
-    split under ``"sample_id"``. The image tensor has shape ``(3, 32, 32)``
-    in channels-first order, dtype ``torch.uint8``, and values in ``[0, 255]``.
-
-    Parameters
-    ----------
-    root:
-        Directory containing or receiving the CIFAR-10 files.
-    split:
-        Dataset split to load: ``"train"`` contains 50,000 labeled images;
-        ``"test"`` contains 10,000 labeled images. Both cover 10 classes.
-    download:
-        Whether torchvision should download the dataset when it is unavailable
-        under ``root``.
-
-    Notes
-    -----
-    Configured transform pipelines run afterward and may change the image's
-    shape, dtype, and value range. Set the model's ``input_shape`` to match
-    the transformed image, excluding the batch dimension.
-
-    Split sizes refer to the original dataset, before any datamodule
-    partitioning into training and validation subsets.
-    """
-
-    def __init__(
-        self,
-        root: str,
-        split: Literal["train", "test"] = "train",
-        download: bool = False,
-    ) -> None:
-        dataset = CIFAR10(
-            root=root,
-            train=split == "train",
-            transform=v2.ToImage(),
-            download=download,
-        )
-
-        super().__init__(dataset)
-
-
-class STL10Dataset(_TorchvisionClassificationDataset):
-    """Adapt torchvision STL-10 to the BenchRep sample contract.
-
-    Each sample is a dictionary containing an RGB image under ``"x"``,
-    its class index under ``"label"``, and its index within the selected
-    split under ``"sample_id"``. The image tensor has shape ``(3, 96, 96)``
-    in channels-first order, dtype ``torch.uint8``, and values in ``[0, 255]``.
-    Labeled samples use class indices 0–9; unlabeled samples use ``-1``.
-
-    Parameters
-    ----------
-    root:
-        Directory containing or receiving the STL-10 files.
-    split:
-        Dataset split to load: ``"train"`` contains 5,000 labeled images;
-        ``"test"`` contains 8,000 labeled images; ``"unlabeled"`` contains
-        100,000 unlabeled images; ``"train+unlabeled"`` combines the training
-        and unlabeled splits into 105,000 images.
-    download:
-        Whether torchvision should download the dataset when it is unavailable
-        under ``root``.
-
-    Notes
-    -----
-    Configured transform pipelines run afterward and may change the image's
-    shape, dtype, and value range. Set the model's ``input_shape`` to match
-    the transformed image, excluding the batch dimension.
-
-    Split sizes refer to the original dataset, before any datamodule
-    partitioning into training and validation subsets. The unlabeled split
-    comes from a broader distribution than the 10 labeled classes.
-    """
-
-    def __init__(
-        self,
-        root: str,
-        split: Literal[
-            "train",
-            "test",
-            "unlabeled",
-            "train+unlabeled",
-        ] = "train",
-        download: bool = False,
-    ) -> None:
-        dataset = STL10(
-            root=root,
-            split=split,
-            transform=v2.ToImage(),
-            download=download,
-        )
-
-        super().__init__(dataset)
