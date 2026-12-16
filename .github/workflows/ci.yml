@@ -122,6 +122,7 @@ jobs:
       OPENBLAS_NUM_THREADS: "2"
       NUMBA_NUM_THREADS: "2"
       PYTHONUNBUFFERED: "1"
+      RUN_USAGE: ${{ github.event_name == 'schedule' || inputs.run_usage || false }}
       TORCH_HOME: ${{ github.workspace }}/data/torch
       BENCHREP_GUI_TRACE_DIR: ${{ github.workspace }}/outputs/ci/gui-failures
       COVERAGE_RCFILE: ${{ github.workspace }}/outputs/ci/coverage/coverage.ini
@@ -183,12 +184,17 @@ jobs:
 
       - name: Install BenchRep with dev deps
         run: |
+          requirements=("coverage>=7.11,<8")
+          # Resolve the plugin against this checkout when running examples 07, 08A, 08B and 09.
+          if [[ "$RUN_USAGE" == "true" ]]; then
+            requirements+=("benchrep-leiden @ git+https://github.com/uhlmanngroup/benchrep-leiden.git@main")
+          fi
           if [[ "$RUNNER_OS" == "macOS" ]]; then
             # Same features as dev, except XGBoost (see docs/known-issues.md).
-            python -m pip install -e ".[scverse,logging,model_graph,optuna,gui-test,artifact_generation,docs]" "coverage>=7.11,<8"
+            python -m pip install -e ".[scverse,logging,model_graph,optuna,gui-test,artifact_generation,docs]" "${requirements[@]}"
             python -c "import importlib.util; assert importlib.util.find_spec('xgboost') is None, 'XGBoost unexpectedly installed on macOS'"
           else
-            python -m pip install -e ".[dev]" "coverage>=7.11,<8"
+            python -m pip install -e ".[dev]" "${requirements[@]}"
           fi
           mkdir -p outputs/ci
           python -VV > outputs/ci/environment.txt
@@ -222,8 +228,6 @@ jobs:
         id: tests
         # Leave time for saving downloads and uploading reports after a timeout.
         timeout-minutes: 75
-        env:
-          RUN_USAGE: ${{ github.event_name == 'schedule' || inputs.run_usage || false }}
         run: |
           usage_options=()
           if [[ "$RUN_USAGE" == "true" ]]; then
