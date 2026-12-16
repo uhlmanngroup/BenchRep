@@ -104,5 +104,5 @@ include = ["benchrep*"]
 namespaces = false
 
 [tool.setuptools.package-data]
-"benchrep.examples" = ["configs/*.yaml", "configs/*/*.yaml", "assets/**/*"]
+"benchrep.examples" = ["configs/*/*.yaml", "assets/**/*"]
 "benchrep.gui" = ["assets/*.css", "assets/*.js", "assets/*.svg"]
