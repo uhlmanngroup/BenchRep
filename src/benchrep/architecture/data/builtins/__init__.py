@@ -1,0 +1,17 @@
+"""Built-in datasets available through the BenchRep dataset registry."""
+
+from benchrep.architecture.data.builtins.bbbc037 import BBBC037Dataset
+from benchrep.architecture.data.builtins.bbbc051 import BBBC051Dataset
+from benchrep.architecture.data.builtins.torchvision import (
+    CIFAR10Dataset,
+    MNISTDataset,
+    STL10Dataset,
+)
+
+__all__ = [
+    "BBBC037Dataset",
+    "BBBC051Dataset",
+    "CIFAR10Dataset",
+    "MNISTDataset",
+    "STL10Dataset",
+]

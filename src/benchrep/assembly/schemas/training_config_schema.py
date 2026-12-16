@@ -1930,6 +1930,11 @@ class DatasetConfig(_TrainingConfigBaseModel, Generic[ParamsT]):
 
     Other registered dataset names use `CustomDatasetConfig`, whose parameters
     are passed directly to the registered dataset constructor.
+
+    For a new built-in dataset, specialize `DatasetConfig` with its parameter
+    model and declare the registered name as a `Literal`. The builder passes
+    the fields of `params` as constructor keyword arguments. Keep field names
+    and defaults aligned with the dataset's Python interface.
     """
 
     name: str = Field(
@@ -2148,6 +2153,387 @@ class STL10DatasetConfig(DatasetConfig[STL10DatasetParams]):
     )
 
 
+class ColumnFilterConfig(_TrainingConfigBaseModel):
+    """Select or exclude values in one string-valued metadata column.
+
+    Reuse this type for each optional filter exposed by a dataset. A supplied
+    rule requires exactly one nonempty list, either `include` or `exclude`.
+    The dataset maps each option to its metadata column and calls
+    `filter_metadata` to check the requested values against the actual data.
+    """
+
+    include: list[str] | None = Field(
+        None, min_length=1, description="Values to keep.",
+        json_schema_extra={"omit_behavior": "Requires exclude.", "null_behavior": "Same as omission."},
+    )
+
+    exclude: list[str] | None = Field(
+        None, min_length=1, description="Values to remove.",
+        json_schema_extra={"omit_behavior": "Requires include.", "null_behavior": "Same as omission."},
+    )
+
+    @model_validator(mode="after")
+    def check_direction(self):
+        if (self.include is None) == (self.exclude is None):
+            raise ValueError("Specify exactly one of include or exclude.")
+        return self
+
+
+StratumT = TypeVar("StratumT", bound=str)
+
+
+class RandomSubsetConfig(_TrainingConfigBaseModel, Generic[StratumT]):
+    """Configure a total sample limit and optional proportional stratification.
+
+    Specialize this type with the grouping names supported by the dataset,
+    for example `RandomSubsetConfig[Literal["tissue", "cell_type"]]`. Map
+    the chosen name to a metadata column before calling `random_subset`.
+    The dataset can check whether `max_samples` covers every observed group
+    only after it has applied the filters.
+    """
+
+    mode: Literal["random"] = Field(
+        description="Select random sampling.",
+        json_schema_extra={"omit_behavior": "Required.", "null_behavior": "Not allowed."},
+    )
+
+    max_samples: StrictPositiveInt = Field(
+        description="Maximum number of samples to retain.",
+        json_schema_extra={"omit_behavior": "Required.", "null_behavior": "Not allowed."},
+    )
+
+    stratify_by: StratumT | None = Field(
+        None, description="Represent every group in this field.",
+        json_schema_extra={"omit_behavior": "No stratification.", "null_behavior": "Same as omission."},
+    )
+
+    seed: int = Field(
+        137, strict=True, ge=0, description="Sampling seed.",
+        json_schema_extra={"omit_behavior": "Uses 137.", "null_behavior": "Not allowed."},
+    )
+
+
+class BBBC037FiltersConfig(_TrainingConfigBaseModel):
+    """Keep fields of view that satisfy all filters before sampling.
+
+    For each list of names or IDs, use either `include` or `exclude`.
+    Names are case-sensitive. To look up exact values under `root/metadata`,
+    see `TAORF_REFERENCE_SET.txt` for genes and constructs and
+    `BBBC037_v1_DatasetGroundTruth.csv` for pathways. Counts precede
+    subsetting and datamodule partitioning.
+    """
+
+    selection: Literal["annotated", "annotated_and_controls", "all"] = Field(
+        "annotated",
+        description=(
+            "`annotated` keeps 9,251 fields from 1,028 wells with pathway annotations. "
+            "`annotated_and_controls` adds `CTRL` and `Untreated` wells "
+            "(11,906 fields in 1,323 wells). `all` also includes unannotated "
+            "treatments (17,261 fields in 1,918 wells). Controls and unannotated "
+            "treatments have `label=-1`. Handle these explicitly in supervised losses."
+        ),
+        json_schema_extra={"omit_behavior": "Keeps annotated fields.", "null_behavior": "Not allowed."},
+    )
+
+    plates: ColumnFilterConfig | None = Field(
+        None,
+        description=(
+            'Use quoted plate IDs. `"41744"` has 1,835 annotated fields out of 3,437. '
+            '`"41754"`, `"41755"`, `"41756"` and `"41757"` each have 1,854 out of 3,456. '
+            "Hold out a plate to evaluate on a separate replicate."
+        ),
+        json_schema_extra={"omit_behavior": "All plates.", "null_behavior": "Same as omission."},
+    )
+
+    pathways: ColumnFilterConfig | None = Field(
+        None,
+        description=(
+            "Exact pathway names from `Metadata_moa`, e.g. `MAPK` or `Cell Cycle`. "
+            "An `include` list excludes controls because they have no pathway."
+        ),
+        json_schema_extra={"omit_behavior": "All pathways.", "null_behavior": "Same as omission."},
+    )
+
+    genes: ColumnFilterConfig | None = Field(
+        None, description="Match constructs by the plate map's `gene_name`, e.g. `AKT3`.",
+        json_schema_extra={"omit_behavior": "All genes.", "null_behavior": "Same as omission."},
+    )
+
+    constructs: ColumnFilterConfig | None = Field(
+        None, description="Exact construct names from the plate map's `pert_name`, e.g. `AKT3_WT.1`.",
+        json_schema_extra={"omit_behavior": "All constructs.", "null_behavior": "Same as omission."},
+    )
+
+
+class BBBC037HierarchicalSubsetConfig(_TrainingConfigBaseModel):
+    """Sample pathways, genes, constructs, wells and fields in that order.
+
+    Each count is exact. An omitted level keeps every group at that level.
+    For example, `fovs_per_well: 2` alone keeps all 1,028 annotated wells
+    by default and selects 2,056 fields. Filtering can reduce the available
+    counts. Selection fails if too few groups can meet the nested quotas.
+
+    Pathway and gene quotas require pathway annotations. Construct and well
+    quotas require Broad sample IDs. The default filters satisfy both conditions.
+    """
+
+    mode: Literal["hierarchical"] = Field(
+        description="Select hierarchical sampling.",
+        json_schema_extra={"omit_behavior": "Required.", "null_behavior": "Not allowed."},
+    )
+
+    n_pathways: StrictPositiveInt | None = Field(
+        None, description="Number of pathways to select from the 29 annotated pathways.",
+        json_schema_extra={"omit_behavior": "All pathways.", "null_behavior": "Same as omission."},
+    )
+
+    genes_per_pathway: StrictPositiveInt | None = Field(
+        None, description="Genes per pathway. Each pathway covers 1 to 19 genes before filtering.",
+        json_schema_extra={"omit_behavior": "All genes.", "null_behavior": "Same as omission."},
+    )
+
+    constructs_per_gene: StrictPositiveInt | None = Field(
+        None, description="Distinct Broad sample IDs per gene. Annotated genes have 1 to 4 each.",
+        json_schema_extra={"omit_behavior": "All constructs.", "null_behavior": "Same as omission."},
+    )
+
+    wells_per_construct: StrictPositiveInt | None = Field(
+        None, description="Wells per construct. Annotated constructs span 4, 5 or 10 wells.",
+        json_schema_extra={"omit_behavior": "All wells.", "null_behavior": "Same as omission."},
+    )
+
+    fovs_per_well: StrictPositiveInt | None = Field(
+        None, description="Fields per well. Well `41744:a06` has 8 fields and all others have 9.",
+        json_schema_extra={"omit_behavior": "All fields.", "null_behavior": "Same as omission."},
+    )
+
+    seed: int = Field(
+        137, strict=True, ge=0, description="Sampling seed.",
+        json_schema_extra={"omit_behavior": "Uses 137.", "null_behavior": "Not allowed."},
+    )
+
+
+class BBBC037DatasetParams(_TrainingConfigBaseModel):
+    """Parameters for the built-in BBBC037 Cell Painting dataset.
+
+    Each sample is one field of human U2OS cells. Before transforms, `x` is
+    a `uint16` tensor of shape `[C, 1080, 1080]`. Set the encoder's `input_shape`
+    to the shape after channel selection and transforms, without a batch axis.
+
+    The default 9,251 fields cover 205 constructs, 148 genes, and 29 pathways.
+    The well's pathway determines `label` (0–28, or -1 if missing). Class IDs
+    are fixed across subsets. There is no predefined train/test split.
+    """
+
+    root: PathInput = Field(
+        description="Dedicated BBBC037 cache directory.",
+        json_schema_extra={"omit_behavior": "Required.", "null_behavior": "Not allowed."},
+    )
+
+    channels: list[Literal["DNA", "ER", "RNA", "AGP", "Mito"]] | None = Field(
+        None, min_length=1,
+        description=(
+            "Choose one or more distinct channels in tensor order. `DNA` marks nuclei, "
+            "`ER` the endoplasmic reticulum, `RNA` nucleoli and cytoplasmic RNA, "
+            "`AGP` actin, Golgi and plasma membrane, and `Mito` mitochondria. "
+            "For example, `[DNA, Mito]` returns `[2, 1080, 1080]` before transforms."
+        ),
+        json_schema_extra={"omit_behavior": "DNA, ER, RNA, AGP, Mito.", "null_behavior": "Same as omission."},
+    )
+
+    filters: BBBC037FiltersConfig | None = Field(
+        None,
+        description=(
+            "Use `selection: annotated_and_controls` to add controls or `selection: all` "
+            "to include all wells. Further restrict by plate, pathway, gene, or construct."
+        ),
+        json_schema_extra={"omit_behavior": "Annotated fields only.", "null_behavior": "Same as omission."},
+    )
+
+    subset: (
+        RandomSubsetConfig[Literal["plate", "pathway", "gene", "construct", "well"]]
+        | BBBC037HierarchicalSubsetConfig
+        | None
+    ) = Field(
+        None, discriminator="mode",
+        description=(
+            "Use `mode: random` with `max_samples` for a total limit. For proportional "
+            "sampling, set `stratify_by` to `plate`, `pathway`, `gene`, `construct` or "
+            "`well` (plate and well together). Allow at least one field per group. "
+            "Use `mode: hierarchical` for exact counts, e.g. `fovs_per_well: 2`."
+        ),
+        json_schema_extra={"omit_behavior": "All eligible fields.", "null_behavior": "Same as omission."},
+    )
+
+    download: bool = Field(
+        False, strict=True,
+        description=(
+            "Fetch metadata for [BBBC037](https://bbbc.broadinstitute.org/BBBC037) "
+            "(CC0 1.0), then only the selected TIFFs from the Cell Painting Gallery. "
+            "Allow about 2.23 MiB per field per channel, or about 101 GiB for "
+            "the default selection with all five channels."
+        ),
+        json_schema_extra={"omit_behavior": "Use cached files only.", "null_behavior": "Not allowed."},
+    )
+
+    max_workers: StrictPositiveInt = Field(
+        8, description="Concurrent file checks and downloads, independent of dataloader workers.",
+        json_schema_extra={"omit_behavior": "Uses 8.", "null_behavior": "Not allowed."},
+    )
+
+    show_progress: bool = Field(
+        True, strict=True, description="Show progress by file, including cache hits.",
+        json_schema_extra={"omit_behavior": "Enabled.", "null_behavior": "Not allowed."},
+    )
+
+    @field_validator("channels")
+    @classmethod
+    def unique_channels(cls, value):
+        if value is not None and len(value) != len(set(value)):
+            raise ValueError("Duplicate channels are not allowed.")
+        return value
+
+
+class BBBC037DatasetConfig(DatasetConfig[BBBC037DatasetParams]):
+    """Select a Cell Painting screen of gene overexpression in human U2OS cells.
+
+    [BBBC037v1](https://bbbc.broadinstitute.org/BBBC037) is available under
+    [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/).
+    """
+
+    name: Literal["bbbc037"] = Field(
+        "bbbc037", description="Registered name of the built-in BBBC037 dataset.",
+        json_schema_extra={"omit_behavior": "Uses bbbc037.", "null_behavior": "Not allowed."},
+    )
+
+    params: BBBC037DatasetParams = Field(
+        description=(
+            "Choose channels and fields of view. The default selection contains 9,251 "
+            "pathway-labeled fields of shape `[5, 1080, 1080]` before transforms."
+        ),
+        json_schema_extra={"omit_behavior": "Required.", "null_behavior": "Not allowed."},
+    )
+
+
+class BBBC051FiltersConfig(_TrainingConfigBaseModel):
+    """Filter paired nuclei before sampling. Use `include` or `exclude` per field."""
+
+    tissues: ColumnFilterConfig | None = Field(
+        None,
+        description=(
+            "`F33` has 97,122 nuclei, `F44` has 76,637 and `F59` has 58,670. "
+            "For a specimen holdout, exclude a tissue during training and include "
+            "only that tissue during prediction."
+        ),
+        json_schema_extra={"omit_behavior": "All tissues.", "null_behavior": "Same as omission."},
+    )
+
+    cell_types: ColumnFilterConfig | None = Field(
+        None,
+        description=(
+            "In label order (0–7), use `PT` (proximal tubule), `TAL` (thick ascending limb), "
+            "`DCT` (distal convoluted tubule), `CD_CNT` (collecting duct and connecting "
+            "tubule), `Leuk` (leukocytes), `Podo` (podocytes), `Endo_G` (glomerular "
+            "endothelium) or `Endo_P` (peritubular endothelium). `F59` has no `DCT` label."
+        ),
+        json_schema_extra={"omit_behavior": "All cell types.", "null_behavior": "Same as omission."},
+    )
+
+
+class BBBC051DatasetParams(_TrainingConfigBaseModel):
+    """Parameters for the built-in BBBC051 human kidney cortex dataset.
+
+    Each sample is a single-channel DAPI crop centered on one nucleus.
+    All views and projections return `x` with shape `[1, 32, 32]`. Use this
+    `input_shape` unless transforms change the dimensions.
+
+    Both views use the same 232,429 nuclei before filtering, sampling and
+    datamodule partitioning. The eight broad cell types have fixed labels
+    (0–7). Metadata includes `tissue`, `cell_type` and the original folder
+    name (`fine_label`). There is no predefined train/test split.
+    """
+
+    root: PathInput = Field(
+        description="BBBC051 cache directory containing Images.zip and the extracted crops.",
+        json_schema_extra={"omit_behavior": "Required.", "null_behavior": "Not allowed."},
+    )
+
+    context: bool = Field(
+        True, strict=True,
+        description=(
+            "BBBC051 supplies both crops. `true` keeps surrounding DAPI signal, "
+            "including neighboring nuclei (`All_3D`). `false` selects the masked "
+            "crop (`Mask_3D`) with zero intensity outside the target nucleus. "
+            "BenchRep reduces either stack to 2D according to `projection`."
+        ),
+        json_schema_extra={"omit_behavior": "Keeps surrounding nuclei.", "null_behavior": "Not allowed."},
+    )
+
+    projection: (
+        Literal["max", "mean", "median", "std", "middle"]
+        | Annotated[int, Field(strict=True, ge=0, le=6)]
+    ) = Field(
+        "max",
+        description=(
+            "Use `max`, `mean`, `median`, or `std` (population standard deviation) "
+            "at each pixel across the seven z-planes. Select a single plane with "
+            "`middle` (plane 3) or an integer from 0 to 6. `mean` and `std` return "
+            "`float32` in the original intensity units. Other modes preserve `uint8`."
+        ),
+        json_schema_extra={"omit_behavior": "Maximum intensity projection.", "null_behavior": "Not allowed."},
+    )
+
+    filters: BBBC051FiltersConfig | None = Field(
+        None, description="Filter tissues and cell types before sampling nuclei.",
+        json_schema_extra={"omit_behavior": "All paired nuclei.", "null_behavior": "Same as omission."},
+    )
+
+    subset: RandomSubsetConfig[Literal["tissue", "cell_type"]] | None = Field(
+        None,
+        description=(
+            "Use `mode: random` with `max_samples` for a total limit. For proportional "
+            "sampling, set `stratify_by` to `tissue` or `cell_type` and allow at "
+            "least one nucleus per group."
+        ),
+        json_schema_extra={"omit_behavior": "All eligible nuclei.", "null_behavior": "Same as omission."},
+    )
+
+    download: bool = Field(
+        False, strict=True,
+        description=(
+            "Fetch the full 2.9 GiB [BBBC051](https://bbbc.broadinstitute.org/BBBC051) "
+            "archive (CC BY 3.0) if needed. Only selected crops are extracted."
+        ),
+        json_schema_extra={"omit_behavior": "Use a local archive.", "null_behavior": "Not allowed."},
+    )
+
+    show_progress: bool = Field(
+        True, strict=True, description="Show download, indexing and extraction progress.",
+        json_schema_extra={"omit_behavior": "Enabled.", "null_behavior": "Not allowed."},
+    )
+
+
+class BBBC051DatasetConfig(DatasetConfig[BBBC051DatasetParams]):
+    """Select confocal DAPI crops of human kidney cortex nuclei for cell typing.
+
+    [BBBC051](https://bbbc.broadinstitute.org/BBBC051) images and annotations
+    are licensed under [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/).
+    """
+
+    name: Literal["bbbc051"] = Field(
+        "bbbc051", description="Registered name of the built-in BBBC051 dataset.",
+        json_schema_extra={"omit_behavior": "Uses bbbc051.", "null_behavior": "Not allowed."},
+    )
+
+    params: BBBC051DatasetParams = Field(
+        description=(
+            "Choose a view, projection and subset of 232,429 nuclei. Each sample "
+            "has shape `[1, 32, 32]` before transforms and one of eight cell-type labels."
+        ),
+        json_schema_extra={"omit_behavior": "Required.", "null_behavior": "Not allowed."},
+    )
+
+
 class CustomDatasetConfig(DatasetConfig[dict[str, Any]]):
     """Configuration for a user-registered dataset.
 
@@ -2191,6 +2577,12 @@ def _dataset_config_discriminator(value: Any) -> str:
         if normalized_name in {"stl10", "stl_10"}:
             return "stl10"
 
+        if normalized_name == "bbbc037":
+            return "bbbc037"
+
+        if normalized_name == "bbbc051":
+            return "bbbc051"
+
         if normalized_name == "mnist":
             return "mnist"
 
@@ -2201,6 +2593,8 @@ SupportedDatasetConfig: TypeAlias = Annotated[
     Annotated[CIFAR10DatasetConfig, Tag("cifar10")]
     | Annotated[MNISTDatasetConfig, Tag("mnist")]
     | Annotated[STL10DatasetConfig, Tag("stl10")]
+    | Annotated[BBBC037DatasetConfig, Tag("bbbc037")]
+    | Annotated[BBBC051DatasetConfig, Tag("bbbc051")]
     | Annotated[CustomDatasetConfig, Tag("custom")],
     Discriminator(_dataset_config_discriminator),
 ]

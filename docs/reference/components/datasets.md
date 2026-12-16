@@ -1,10 +1,12 @@
 # Built-in datasets
 
-These adapters return BenchRep sample dictionaries containing `x`, `label`, and `sample_id`. Their constructors load a torchvision dataset and convert images to tensors; configured transform pipelines are applied separately.
+Each dataset returns a sample dictionary containing `x`, `label` and `sample_id`. The BBBC datasets also return `metadata`. Shapes below describe the image tensor before configured transforms.
+
+Import these classes from `benchrep.architecture.data`. Their implementations live in [`architecture/data/builtins/`](https://github.com/uhlmanngroup/BenchRep/tree/main/src/benchrep/architecture/data/builtins).
 
 For custom datasets and field-routed transforms, see [Extension interfaces](../interfaces.md#datasets-and-transforms). The [dataset schemas](../schemas/shared.md#datasets) describe their YAML configuration.
 
-::: benchrep.architecture.data.datasets.MNISTDataset
+::: benchrep.architecture.data.builtins.torchvision.MNISTDataset
     options:
       heading_level: 2
       members:
@@ -13,7 +15,7 @@ For custom datasets and field-routed transforms, see [Extension interfaces](../i
         - validate_sample
       inherited_members: true
 
-::: benchrep.architecture.data.datasets.CIFAR10Dataset
+::: benchrep.architecture.data.builtins.torchvision.CIFAR10Dataset
     options:
       heading_level: 2
       members:
@@ -22,7 +24,25 @@ For custom datasets and field-routed transforms, see [Extension interfaces](../i
         - validate_sample
       inherited_members: true
 
-::: benchrep.architecture.data.datasets.STL10Dataset
+::: benchrep.architecture.data.builtins.torchvision.STL10Dataset
+    options:
+      heading_level: 2
+      members:
+        - __len__
+        - __getitem__
+        - validate_sample
+      inherited_members: true
+
+::: benchrep.architecture.data.builtins.bbbc037.BBBC037Dataset
+    options:
+      heading_level: 2
+      members:
+        - __len__
+        - __getitem__
+        - validate_sample
+      inherited_members: true
+
+::: benchrep.architecture.data.builtins.bbbc051.BBBC051Dataset
     options:
       heading_level: 2
       members:

@@ -30,6 +30,8 @@ Expand a field to see its type, description, constraints, and omission/null beha
 
 ## Datasets
 
+See [Built-in datasets](../components/datasets.md) for sample fields, image shapes, and links to the implementations.
+
 ::: benchrep.assembly.schemas.training_config_schema.DatasetConfig
     options:
       heading_level: 3
@@ -67,6 +69,60 @@ Expand a field to see its type, description, constraints, and omission/null beha
       merge_init_into_class: false
 
 ::: benchrep.assembly.schemas.training_config_schema.STL10DatasetParams
+    options:
+      heading_level: 3
+      show_bases: false
+      merge_init_into_class: false
+
+::: benchrep.assembly.schemas.training_config_schema.ColumnFilterConfig
+    options:
+      heading_level: 3
+      show_bases: false
+      merge_init_into_class: false
+
+::: benchrep.assembly.schemas.training_config_schema.RandomSubsetConfig
+    options:
+      heading_level: 3
+      show_bases: false
+      merge_init_into_class: false
+
+::: benchrep.assembly.schemas.training_config_schema.BBBC037DatasetConfig
+    options:
+      heading_level: 3
+      show_bases: false
+      merge_init_into_class: false
+
+::: benchrep.assembly.schemas.training_config_schema.BBBC037DatasetParams
+    options:
+      heading_level: 3
+      show_bases: false
+      merge_init_into_class: false
+
+::: benchrep.assembly.schemas.training_config_schema.BBBC037FiltersConfig
+    options:
+      heading_level: 3
+      show_bases: false
+      merge_init_into_class: false
+
+::: benchrep.assembly.schemas.training_config_schema.BBBC037HierarchicalSubsetConfig
+    options:
+      heading_level: 3
+      show_bases: false
+      merge_init_into_class: false
+
+::: benchrep.assembly.schemas.training_config_schema.BBBC051DatasetConfig
+    options:
+      heading_level: 3
+      show_bases: false
+      merge_init_into_class: false
+
+::: benchrep.assembly.schemas.training_config_schema.BBBC051DatasetParams
+    options:
+      heading_level: 3
+      show_bases: false
+      merge_init_into_class: false
+
+::: benchrep.assembly.schemas.training_config_schema.BBBC051FiltersConfig
     options:
       heading_level: 3
       show_bases: false

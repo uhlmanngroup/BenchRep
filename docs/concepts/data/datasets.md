@@ -19,7 +19,9 @@ dataset:
 
 Here, `split: train` selects the dataset's own training set. Reserving part of that set for validation is a separate [datamodule operation](datamodules.md#dataset-splits-and-validation-subsets).
 
-BenchRep includes adapters for [MNIST][benchrep.architecture.data.datasets.MNISTDataset], [CIFAR-10][benchrep.architecture.data.datasets.CIFAR10Dataset], and [STL-10][benchrep.architecture.data.datasets.STL10Dataset]. Their samples contain `x`, `label`, and `sample_id`. Within the adapter, images are converted to tensors while retaining their original unsigned 8-bit values; conversion to floating point, scaling, and normalization belong in [transform pipelines](transforms.md).
+The torchvision adapters for [MNIST][benchrep.architecture.data.builtins.torchvision.MNISTDataset], [CIFAR-10][benchrep.architecture.data.builtins.torchvision.CIFAR10Dataset], and [STL-10][benchrep.architecture.data.builtins.torchvision.STL10Dataset] return `x`, `label`, and `sample_id`. They convert images to tensors while retaining the original unsigned 8-bit values. Use [transform pipelines](transforms.md) for conversion to floating point, scaling, and normalization.
+
+[BBBC037][benchrep.architecture.data.builtins.bbbc037.BBBC037Dataset] returns one Cell Painting field of view per sample. [BBBC051][benchrep.architecture.data.builtins.bbbc051.BBBC051Dataset] returns a DAPI crop centered on one nucleus in human kidney tissue. Both include a `metadata` dictionary alongside `x`, `label`, and `sample_id`.
 
 Built-in dataset parameters have dedicated schemas. Other registered datasets use [`CustomDatasetConfig`][benchrep.assembly.schemas.training_config_schema.CustomDatasetConfig], whose `params` mapping is passed to the registered constructor or factory, which must return a [`BaseDataset`][benchrep.architecture.data.datasets.BaseDataset] instance. The config shape remains `name` plus `params`.
 
@@ -64,7 +66,9 @@ The model receives samples **after transformation**. Your dataset therefore does
 Prediction exports contain the fields supported by the model's prediction interface. For example, canonical models support `label`, `sample_id`, and `metadata` annotations. Adding another field to your dataset does not automatically include it in the exported AnnData; see [Selecting prediction exports](../prediction/exports.md).
 
 !!! warning "Sample identity"
-    Built-in datasets number samples within each split. For example, MNIST's training and test sets both contain a sample with `sample_id=0`, but these are different images. When combining outputs, keep track of which dataset and split they came from. For your own dataset, you can use identifiers such as filenames or cell IDs instead.
+    The torchvision adapters number samples within each split. For example, MNIST's training and test sets both contain a sample with `sample_id=0`, but these are different images. When combining outputs, keep track of which dataset and split they came from.
+
+    BBBC037 identifies a field by plate, well, and site. BBBC051 combines the tissue ID and source filename stem. These IDs stay fixed when you select a subset. For your own dataset, you can use identifiers such as filenames or cell IDs.
 
 ## Where validation happens
 
