@@ -5353,6 +5353,20 @@ Samples may additionally contain labels, identifiers, metadata, paths,
 coordinates, or other workflow-specific values.</p>
 
 
+<details class="note" open>
+  <summary>Notes</summary>
+  <p>Decide what one index represents before implementing a built-in dataset.
+For example, two cells cropped from the same image count as two samples.
+Build the selection once during construction and load each sample's data
+in <code>__getitem__</code>. If you expose a <code>sample_id</code>, derive it from the source
+identifiers so it stays stable when the selection changes.</p>
+<p>For 2D microscopy images, return an unbatched <code>(C, H, W)</code> tensor and
+keep the channel dimension for single-channel data. Configured transform
+pipelines run after retrieval. With default collation, use consistent
+dictionary keys and collatable values across samples, including those
+with missing annotations.</p>
+</details>
+
 
 
 
@@ -5384,7 +5398,7 @@ coordinates, or other workflow-specific values.</p>
 <a href="#benchrep.architecture.data.datasets.BaseDataset.__len__" class="headerlink" title="Permanent link">&para;</a></h4>
   <div class="br-api-location">
     <span>Defined in <code>benchrep.architecture.data.datasets</code></span>
-      <a class="br-api-source" href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/architecture/data/datasets.py#L29">Source</a>
+      <a class="br-api-source" href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/architecture/data/datasets.py#L43">Source</a>
   </div>
 <div class="doc-signature highlight"><pre><span></span><code><span class="nf">def</span><span class="w"> </span><span class="fm">__len__</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n"><span title="int">int</span></span><span class="p">:</span>
 </code></pre></div>
@@ -5409,7 +5423,7 @@ coordinates, or other workflow-specific values.</p>
 <a href="#benchrep.architecture.data.datasets.BaseDataset.__getitem__" class="headerlink" title="Permanent link">&para;</a></h4>
   <div class="br-api-location">
     <span>Defined in <code>benchrep.architecture.data.datasets</code></span>
-      <a class="br-api-source" href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/architecture/data/datasets.py#L34">Source</a>
+      <a class="br-api-source" href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/architecture/data/datasets.py#L48">Source</a>
   </div>
 <div class="doc-signature highlight"><pre><span></span><code><span class="nf">def</span><span class="w"> </span><span class="fm">__getitem__</span><span class="p">(</span><span class="n">index</span><span class="p">:</span> <span class="n"><span title="int">int</span></span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n"><span title="dict">dict</span></span><span class="p">[</span><span class="n"><span title="str">str</span></span><span class="p">,</span> <span class="n"><span title="typing.Any">Any</span></span><span class="p">]</span><span class="p">:</span>
 </code></pre></div>
@@ -5434,14 +5448,17 @@ coordinates, or other workflow-specific values.</p>
 <a href="#benchrep.architecture.data.datasets.BaseDataset.validate_sample" class="headerlink" title="Permanent link">&para;</a></h4>
   <div class="br-api-location">
     <span>Defined in <code>benchrep.architecture.data.datasets</code></span>
-      <a class="br-api-source" href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/architecture/data/datasets.py#L39">Source</a>
+      <a class="br-api-source" href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/architecture/data/datasets.py#L53">Source</a>
   </div>
 <div class="doc-signature highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">validate_sample</span><span class="p">(</span><span class="n">sample</span><span class="p">:</span> <span class="n"><span title="dict">dict</span></span><span class="p">[</span><span class="n"><span title="str">str</span></span><span class="p">,</span> <span class="n"><span title="typing.Any">Any</span></span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n"><span title="dict">dict</span></span><span class="p">[</span><span class="n"><span title="str">str</span></span><span class="p">,</span> <span class="n"><span title="typing.Any">Any</span></span><span class="p">]</span><span class="p">:</span>
 </code></pre></div>
 
     <div class="doc doc-contents ">
 
-        <p>Validate and return a generic BenchRep dataset sample.</p>
+        <p>Check the sample container and return the same dictionary unchanged.</p>
+<p>Raises <code>TypeError</code> if the sample is not a dictionary. This check
+leaves keys, tensor shapes, dtypes and model-specific requirements
+to the dataset and its consumers.</p>
 
 
     </div>
@@ -5639,7 +5656,7 @@ input lookup, cloning, validation, and output assignment.</p>
 <a href="#benchrep.architecture.data.datasets.TransformedDataset" class="headerlink" title="Permanent link">&para;</a></h3>
   <div class="br-api-location">
     <span>Defined in <code>benchrep.architecture.data.datasets</code></span>
-      <a class="br-api-source" href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/architecture/data/datasets.py#L52">Source</a>
+      <a class="br-api-source" href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/architecture/data/datasets.py#L71">Source</a>
   </div>
   <div class="doc-signature highlight"><pre><span></span><code><span class="nf">TransformedDataset</span><span class="p">(</span>
     <span class="n">dataset</span><span class="p">:</span> <span class="n"><span title="torch.utils.data.Dataset">Dataset</span></span><span class="p">[</span><span class="n"><span title="dict">dict</span></span><span class="p">[</span><span class="n"><span title="str">str</span></span><span class="p">,</span> <span class="n"><span title="typing.Any">Any</span></span><span class="p">]],</span>

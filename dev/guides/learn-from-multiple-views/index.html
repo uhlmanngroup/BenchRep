@@ -3696,8 +3696,9 @@
 <p>Dataset disk usage is <strong>~5.4 GiB</strong>; deleting the .tar.gz after extraction frees ~2.6 GiB. The intended recipe uses 20 epochs per variant, batch size 128, and limits of 128 training batches and 16 validation batches per epoch. The full unlabeled dataset is loaded into host memory despite those limits.</p>
 <p>To shorten the run, lower the epoch count or batch limits in <strong>both</strong> training YAMLs. To reduce GPU memory use, lower <code>datamodule.batch_size</code>, though smaller batches provide fewer contrastive negatives. Prediction has a separate <code>data.batch_size</code>.</p>
 </details>
-<p>Install the extras for evaluation and optional model diagrams. If you plan to use Weights &amp; Biases, use <code>benchrep[scverse,model_graph,wandb]</code> in the command below.</p>
+<p>Evaluation uses <code>scverse</code> for UMAP and t-SNE and the <code>benchrep-leiden</code> plugin for Leiden clustering. The <code>model_graph</code> extra enables model diagrams. For Weights &amp; Biases, add <code>wandb</code> to the extras in the first command.</p>
 <div class="highlight"><pre><span></span><code>python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"benchrep[scverse,model_graph] @ git+https://github.com/uhlmanngroup/BenchRep.git"</span>
+python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"benchrep-leiden @ git+https://github.com/uhlmanngroup/benchrep-leiden.git@main"</span>
 </code></pre></div>
 <p>Graph export also requires the Graphviz system executable. If a graph dependency is missing, BenchRep logs the reason and skips the export so the workflow can continue. See <a href="../installation/">Installation</a> for Graphviz setup.</p>
 <p>From the directory where you want to keep your data and outputs, choose a logging option and run the example.</p>
@@ -3752,7 +3753,7 @@ python<span class="w"> </span>-m<span class="w"> </span>benchrep.examples.usage.
 </table>
 <p>BenchRep’s <a class="autorefs autorefs-internal" title="STL10Dataset
 
-    class" href="../../reference/components/datasets/#benchrep.architecture.data.datasets.STL10Dataset"><code>STL10Dataset</code></a> provides access to 96 × 96 RGB images: 100,000 unlabeled images, 5,000 labeled training images, and 8,000 labeled test images. The labeled sets cover 10 classes, though the unlabeled set also includes images from other classes (additional animals and vehicles). Here we learn representations from <code>unlabeled</code>, then run cross-validated probes on <code>train</code> (<code>test</code> split is unused).</p>
+    class" href="../../reference/components/datasets/#benchrep.architecture.data.builtins.torchvision.STL10Dataset"><code>STL10Dataset</code></a> provides access to 96 × 96 RGB images: 100,000 unlabeled images, 5,000 labeled training images, and 8,000 labeled test images. The labeled sets cover 10 classes, though the unlabeled set also includes images from other classes (additional animals and vehicles). Here we learn representations from <code>unlabeled</code>, then run cross-validated probes on <code>train</code> (<code>test</code> split is unused).</p>
 <details class="note">
 <summary>What this comparison establishes</summary>
 <p>The comparison uses a fixed contrastive training budget. The <a href="https://cs.stanford.edu/~acoates/stl10/">STL-10</a> was drawn from ImageNet and the pretrained backbone also received supervised ImageNet training.</p>
@@ -3761,7 +3762,7 @@ python<span class="w"> </span>-m<span class="w"> </span>benchrep.examples.usage.
 <h2 id="configure-the-data-pipeline">Configure the data pipeline<a class="headerlink" href="#configure-the-data-pipeline" title="Permanent link">&para;</a></h2>
 <p>The built-in <a class="autorefs autorefs-internal" title="STL10Dataset
 
-    class" href="../../reference/components/datasets/#benchrep.architecture.data.datasets.STL10Dataset"><code>STL10Dataset</code></a> supplies the image as <code>x</code>. Under <code>composite_model_declarations.expects</code>, <code>x</code> has the <code>sample_image</code> role and the two augmented views have the <code>positive_image</code> role. The transform pipelines read <code>x</code> and write <code>view_a</code> and <code>view_b</code> before the model runs. BenchRep clones the source tensor for each pipeline to preserve <code>x</code>.</p>
+    class" href="../../reference/components/datasets/#benchrep.architecture.data.builtins.torchvision.STL10Dataset"><code>STL10Dataset</code></a> supplies the image as <code>x</code>. Under <code>composite_model_declarations.expects</code>, <code>x</code> has the <code>sample_image</code> role and the two augmented views have the <code>positive_image</code> role. The transform pipelines read <code>x</code> and write <code>view_a</code> and <code>view_b</code> before the model runs. BenchRep clones the source tensor for each pipeline to preserve <code>x</code>.</p>
 <p>Each pipeline independently applies random cropping and flipping, color jitter and grayscale, and Gaussian blur. It then converts the image to floating point and normalizes it.</p>
 <details class="note">
 <summary>Parameter choices</summary>

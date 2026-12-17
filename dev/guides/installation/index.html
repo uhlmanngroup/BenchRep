@@ -3539,7 +3539,7 @@
 <p>XGBoost evaluation can hang on macOS. Use the core package plus the extras you need, excluding <code>xgboost</code>; both <code>full</code> and <code>dev</code> include it. See <a href="../../known-issues/#xgboost-on-macos">Known issues</a> for details and a development install command.</p>
 </div>
 <h2 id="install-benchrep">Install BenchRep<a class="headerlink" href="#install-benchrep" title="Permanent link">&para;</a></h2>
-<div class="tabbed-set tabbed-alternate" data-tabs="1:2"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio" /><input id="__tabbed_1_2" name="__tabbed_1" type="radio" /><div class="tabbed-labels"><label for="__tabbed_1_1">Core</label><label for="__tabbed_1_2">All features</label></div>
+<div class="tabbed-set tabbed-alternate" data-tabs="1:2"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio" /><input id="__tabbed_1_2" name="__tabbed_1" type="radio" /><div class="tabbed-labels"><label for="__tabbed_1_1">Core</label><label for="__tabbed_1_2">Full</label></div>
 <div class="tabbed-content">
 <div class="tabbed-block">
 <p>Install the core package, then add optional features as needed:</p>
@@ -3547,7 +3547,7 @@
 </code></pre></div>
 </div>
 <div class="tabbed-block">
-<p>Install all user-facing features and the dependencies used across the tutorials with the <code>full</code> extra:</p>
+<p>The <code>full</code> extra includes all the extras listed below. <strong>For Leiden clustering, install the <a href="#optional-dependencies"><code>benchrep-leiden</code> plugin</a> separately.</strong></p>
 <div class="highlight"><pre><span></span><code>python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"benchrep[full] @ git+https://github.com/uhlmanngroup/BenchRep.git"</span>
 </code></pre></div>
 </div>
@@ -3569,7 +3569,7 @@
 <td><code>gui</code></td>
 </tr>
 <tr>
-<td>UMAP, t-SNE, and Leiden clustering</td>
+<td>UMAP and t-SNE</td>
 <td><code>scverse</code></td>
 </tr>
 <tr>
@@ -3594,19 +3594,27 @@
 </tr>
 </tbody>
 </table>
+<p>For <strong>Leiden clustering</strong> (<code>clustering.leiden.enabled: true</code>), install the <code>benchrep-leiden</code> plugin in the same environment as BenchRep. The <code>scverse</code>, <code>full</code>, and <code>dev</code> extras do not include the plugin.</p>
+<div class="highlight"><pre><span></span><code>python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"benchrep-leiden @ git+https://github.com/uhlmanngroup/benchrep-leiden.git@main"</span>
+</code></pre></div>
+<p>BenchRep is licensed under <a href="https://github.com/uhlmanngroup/BenchRep/blob/main/LICENSE">BSD-3-Clause</a>, while the plugin is distributed separately under <a href="https://github.com/uhlmanngroup/benchrep-leiden/blob/main/LICENSE">GPL-3.0-or-later</a>.</p>
+<div class="admonition info">
+<p class="admonition-title">Dataset licenses</p>
+<p>BenchRep's BSD-3-Clause license covers the dataset loaders. The <a href="../../concepts/data/datasets/">built-in datasets</a> have their own licensing and attribution requirements. Consult the original data sources for details.</p>
+</div>
 <div class="admonition info">
 <p class="admonition-title">Graphviz installation</p>
 <p>The <code>model_graph</code> extra installs the Python packages for architecture diagrams. Rendering also requires the <a href="https://graphviz.org/download/">Graphviz</a> executable <code>dot</code> on your <code>PATH</code>. Run <code>dot -V</code> to check. Without it, training continues with a warning and wizard graph previews are unavailable.</p>
 </div>
 <p>On Windows, XGBoost requires the Microsoft Visual C++ Redistributable. See the <a href="https://xgboost.readthedocs.io/en/stable/install.html#python">XGBoost installation guide</a>.</p>
 <h2 id="install-for-development">Install for development<a class="headerlink" href="#install-for-development" title="Permanent link">&para;</a></h2>
-<p>If you plan to edit BenchRep itself, clone the repository and install it in editable mode. The <code>dev</code> extra includes the optional features above, the test dependencies, and the documentation tools.</p>
+<p>If you plan to edit BenchRep itself, clone the repository and install it in editable mode. The <code>dev</code> extra includes <code>full</code>, the test dependencies, and the documentation tools.</p>
 <div class="highlight"><pre><span></span><code>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/uhlmanngroup/BenchRep.git
 <span class="nb">cd</span><span class="w"> </span>BenchRep
 python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>-e<span class="w"> </span><span class="s2">".[dev]"</span>
 </code></pre></div>
 <p>To run the wizard’s automated browser tests, install Chromium with <code>python -m playwright install chromium</code>. On Linux, use <code>python -m playwright install --with-deps chromium</code> if you also need the system libraries. For ordinary wizard use, your regular browser is enough.</p>
-<p>From the repository root, run <code>python -m pytest</code> to run the test suite. Usage-example tests are opt-in via <code>--run-usage-examples</code>. See the <a href="https://github.com/uhlmanngroup/BenchRep/blob/main/tests/usage/README.md">usage-example test guide</a> for commands and options.</p>
+<p>From the repository root, run <code>python -m pytest</code> to run the test suite. Usage-example tests are opt-in via <code>--run-usage-examples</code>. Examples 07, 08A, 08B, and 09 also need the <a href="#optional-dependencies"><code>benchrep-leiden</code> plugin</a>. See the <a href="https://github.com/uhlmanngroup/BenchRep/blob/main/tests/usage/README.md">usage-example test guide</a> for commands and options.</p>
 <h2 id="verify-the-installation">Verify the installation<a class="headerlink" href="#verify-the-installation" title="Permanent link">&para;</a></h2>
 <p>See which encoders BenchRep has ready to use.</p>
 <div class="highlight"><pre><span></span><code>python<span class="w"> </span>-c<span class="w"> </span><span class="s2">"from benchrep import inspect_registry; inspect_registry('encoder')"</span>

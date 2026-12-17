@@ -3526,9 +3526,14 @@
 <td><a href="https://github.com/uhlmanngroup/BenchRep/tree/main/tests/unit/assembly">Assembly tests</a> and <a href="https://github.com/uhlmanngroup/BenchRep/blob/main/tests/integration/test_resolved_config_roundtrip.py">resolved-config round trips</a></td>
 </tr>
 <tr>
-<td>A built-in architecture, loss, dataset, or transform</td>
+<td>A built-in architecture, loss, or transform</td>
 <td>Its implementation under <a href="https://github.com/uhlmanngroup/BenchRep/tree/main/src/benchrep/architecture">architecture/</a> and its entry in <a href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/assembly/registries/builtins.py">builtins.py</a></td>
 <td><a href="https://github.com/uhlmanngroup/BenchRep/tree/main/tests/unit/architecture">Component tests</a> and <a href="https://github.com/uhlmanngroup/BenchRep/tree/main/tests/unit/assembly/registries">registry tests</a></td>
+</tr>
+<tr>
+<td>A built-in dataset</td>
+<td>Its implementation in <a href="https://github.com/uhlmanngroup/BenchRep/tree/main/src/benchrep/architecture/data/builtins">architecture/data/builtins/</a>, its <a href="../../reference/schemas/shared/#datasets">configuration schema</a>, and its registration in <a href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/assembly/registries/builtins.py">registries/builtins.py</a></td>
+<td><a href="https://github.com/uhlmanngroup/BenchRep/tree/main/tests/unit/architecture/data">Dataset tests</a> and <a href="https://github.com/uhlmanngroup/BenchRep/tree/main/tests/unit/assembly/registries">registry tests</a></td>
 </tr>
 <tr>
 <td>Composite connections or loss routing</td>
@@ -3612,7 +3617,8 @@
           <p class="br-leaf"><a href="https://github.com/uhlmanngroup/BenchRep/tree/main/src/benchrep/architecture/models"><code>models/</code></a>: concrete autoencoder, VAE, and Composite computation and Lightning hooks.</p>
           <p class="br-leaf"><a href="https://github.com/uhlmanngroup/BenchRep/tree/main/src/benchrep/architecture/encoders"><code>encoders/</code></a>, <a href="https://github.com/uhlmanngroup/BenchRep/tree/main/src/benchrep/architecture/decoders"><code>decoders/</code></a>, and <a href="https://github.com/uhlmanngroup/BenchRep/tree/main/src/benchrep/architecture/heads"><code>heads/</code></a>: reusable architecture modules.</p>
           <p class="br-leaf"><a href="https://github.com/uhlmanngroup/BenchRep/tree/main/src/benchrep/architecture/losses"><code>losses/</code></a>: loss computations, contracts, weighted terms, and weight schedules.</p>
-          <p class="br-leaf"><a href="https://github.com/uhlmanngroup/BenchRep/tree/main/src/benchrep/architecture/data"><code>data/</code></a>: datasets, transforms, and the built-in datamodule.</p>
+          <p class="br-leaf"><a href="https://github.com/uhlmanngroup/BenchRep/tree/main/src/benchrep/architecture/data"><code>data/</code></a> contains the dataset interface and transform wrapper in <a href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/architecture/data/datasets.py"><code>datasets.py</code></a>, shared download and subsetting helpers, transforms, and the datamodule.</p>
+          <p class="br-leaf"><a href="https://github.com/uhlmanngroup/BenchRep/tree/main/src/benchrep/architecture/data/builtins"><code>data/builtins/</code></a> contains the torchvision adapters in <a href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/architecture/data/builtins/torchvision.py"><code>torchvision.py</code></a> and one module per BBBC dataset, including its dataset-specific helpers.</p>
           <p class="br-leaf"><a href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/architecture/composite_model_component_contracts.py"><code>composite_model_component_contracts.py</code></a>: component input ports and result contracts.</p>
           <p class="br-leaf"><a href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/architecture/composite_model_roles.py"><code>composite_model_roles.py</code></a>: declared roles and their tensor structures.</p>
         </div>

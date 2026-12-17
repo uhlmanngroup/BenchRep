@@ -3548,13 +3548,18 @@
 <span class="w">    </span><span class="nt">download</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
 </code></pre></div>
 <p>Here, <code>split: train</code> selects the dataset's own training set. Reserving part of that set for validation is a separate <a href="../datamodules/#dataset-splits-and-validation-subsets">datamodule operation</a>.</p>
-<p>BenchRep includes adapters for <a class="autorefs autorefs-internal" title="MNISTDataset
+<p>The torchvision adapters for <a class="autorefs autorefs-internal" title="MNISTDataset
 
-    class" href="../../../reference/components/datasets/#benchrep.architecture.data.datasets.MNISTDataset">MNIST</a>, <a class="autorefs autorefs-internal" title="CIFAR10Dataset
+    class" href="../../../reference/components/datasets/#benchrep.architecture.data.builtins.torchvision.MNISTDataset">MNIST</a>, <a class="autorefs autorefs-internal" title="CIFAR10Dataset
 
-    class" href="../../../reference/components/datasets/#benchrep.architecture.data.datasets.CIFAR10Dataset">CIFAR-10</a>, and <a class="autorefs autorefs-internal" title="STL10Dataset
+    class" href="../../../reference/components/datasets/#benchrep.architecture.data.builtins.torchvision.CIFAR10Dataset">CIFAR-10</a>, and <a class="autorefs autorefs-internal" title="STL10Dataset
 
-    class" href="../../../reference/components/datasets/#benchrep.architecture.data.datasets.STL10Dataset">STL-10</a>. Their samples contain <code>x</code>, <code>label</code>, and <code>sample_id</code>. Within the adapter, images are converted to tensors while retaining their original unsigned 8-bit values; conversion to floating point, scaling, and normalization belong in <a href="../transforms/">transform pipelines</a>.</p>
+    class" href="../../../reference/components/datasets/#benchrep.architecture.data.builtins.torchvision.STL10Dataset">STL-10</a> return <code>x</code>, <code>label</code>, and <code>sample_id</code>. They convert images to tensors while retaining the original unsigned 8-bit values. Use <a href="../transforms/">transform pipelines</a> for conversion to floating point, scaling, and normalization.</p>
+<p><a class="autorefs autorefs-internal" title="BBBC037Dataset
+
+    class" href="../../../reference/components/datasets/#benchrep.architecture.data.builtins.bbbc037.BBBC037Dataset">BBBC037</a> returns one Cell Painting field of view per sample. <a class="autorefs autorefs-internal" title="BBBC051Dataset
+
+    class" href="../../../reference/components/datasets/#benchrep.architecture.data.builtins.bbbc051.BBBC051Dataset">BBBC051</a> returns a DAPI crop centered on one nucleus in human kidney tissue. Both include a <code>metadata</code> dictionary alongside <code>x</code>, <code>label</code>, and <code>sample_id</code>.</p>
 <p>Built-in dataset parameters have dedicated schemas. Other registered datasets use <a class="autorefs autorefs-internal" title="CustomDatasetConfig
 
     schema" href="../../../reference/schemas/shared/#benchrep.assembly.schemas.training_config_schema.CustomDatasetConfig"><code>CustomDatasetConfig</code></a>, whose <code>params</code> mapping is passed to the registered constructor or factory, which must return a <a class="autorefs autorefs-internal" title="BaseDataset
@@ -3616,7 +3621,8 @@
 <p>Prediction exports contain the fields supported by the model's prediction interface. For example, canonical models support <code>label</code>, <code>sample_id</code>, and <code>metadata</code> annotations. Adding another field to your dataset does not automatically include it in the exported AnnData; see <a href="../../prediction/exports/">Selecting prediction exports</a>.</p>
 <div class="admonition warning">
 <p class="admonition-title">Sample identity</p>
-<p>Built-in datasets number samples within each split. For example, MNIST's training and test sets both contain a sample with <code>sample_id=0</code>, but these are different images. When combining outputs, keep track of which dataset and split they came from. For your own dataset, you can use identifiers such as filenames or cell IDs instead.</p>
+<p>The torchvision adapters number samples within each split. For example, MNIST's training and test sets both contain a sample with <code>sample_id=0</code>, but these are different images. When combining outputs, keep track of which dataset and split they came from.</p>
+<p>BBBC037 identifies a field by plate, well, and site. BBBC051 combines the tissue ID and source filename stem. These IDs stay fixed when you select a subset. For your own dataset, you can use identifiers such as filenames or cell IDs.</p>
 </div>
 <h2 id="where-validation-happens">Where validation happens<a class="headerlink" href="#where-validation-happens" title="Permanent link">&para;</a></h2>
 <p><a class="autorefs autorefs-internal" title="BaseDataset
