@@ -7,7 +7,7 @@ from collections.abc import Mapping
 from io import BytesIO
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from typing import Any
+from typing import Any, Literal, TypedDict
 from zipfile import ZipFile
 
 import numpy as np
@@ -19,6 +19,8 @@ from rich.progress import track
 from benchrep.architecture.data.datasets import BaseDataset
 from benchrep.architecture.data.downloads import DatasetFile, ensure_dataset_file
 from benchrep.architecture.data.subsetting import (
+    ColumnFilter,
+    RandomSubset,
     filter_metadata,
     random_subset,
     warn_missing_inclusions,
@@ -46,6 +48,19 @@ _CELL_TYPES = {
     "CD31_inter": "Endo_P",
     "CD31int": "Endo_P",
 }
+
+
+class BBBC051Filters(TypedDict, total=False):
+    """Select paired nuclei by tissue and broad cell type."""
+
+    tissues: ColumnFilter[Literal["F33", "F44", "F59"]] | None
+    cell_types: ColumnFilter[
+        Literal["PT", "TAL", "DCT", "CD_CNT", "Leuk", "Podo", "Endo_G", "Endo_P"]
+    ] | None
+
+
+class BBBC051RandomSubset(RandomSubset, total=False):
+    stratify_by: Literal["tissue", "cell_type"] | None
 
 
 class BBBC051Dataset(BaseDataset):
@@ -124,9 +139,9 @@ class BBBC051Dataset(BaseDataset):
         root: str | Path,
         *,
         context: bool = True,
-        projection: str | int = "max",
-        filters: Mapping[str, Any] | None = None,
-        subset: Mapping[str, Any] | None = None,
+        projection: Literal["max", "mean", "median", "std", "middle", 0, 1, 2, 3, 4, 5, 6] = "max",
+        filters: BBBC051Filters | None = None,
+        subset: BBBC051RandomSubset | None = None,
         download: bool = False,
         show_progress: bool = True,
     ) -> None:

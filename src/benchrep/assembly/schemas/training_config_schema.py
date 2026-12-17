@@ -2415,6 +2415,119 @@ class BBBC037DatasetConfig(DatasetConfig[BBBC037DatasetParams]):
     )
 
 
+class BBBC048FiltersConfig(_TrainingConfigBaseModel):
+    """Filter Jurkat cells by their original phase before sampling."""
+
+    phases: ColumnFilterConfig | None = Field(
+        None,
+        description=(
+            "Use `include` or `exclude` with `G1`, `S`, `G2`, `Prophase`, `Metaphase`, "
+            "`Anaphase` or `Telophase`. These names apply in every label mode."
+        ),
+        json_schema_extra={"omit_behavior": "All phases.", "null_behavior": "Same as omission."},
+    )
+
+
+class BBBC048DatasetParams(_TrainingConfigBaseModel):
+    """Parameters for the built-in BBBC048 Jurkat cell dataset.
+
+    Each cell has a stable source ID. The metadata retains the original
+    `phase` and the `class_name` corresponding to the selected label mode.
+    Class IDs are fixed before filtering or sampling.
+    """
+
+    root: PathInput = Field(
+        description="Cache directory for CellCycle.zip, split lists and extracted JPEGs.",
+        json_schema_extra={"omit_behavior": "Required.", "null_behavior": "Not allowed."},
+    )
+
+    split: Literal["all", "train", "test"] = Field(
+        "all",
+        description=(
+            "Use all 32,266 cells or the authors' DeepFlow `train` (29,039) or `test` "
+            "(3,227) partition. Repeated training entries count once per cell ID."
+        ),
+        json_schema_extra={"omit_behavior": "Uses all.", "null_behavior": "Not allowed."},
+    )
+
+    channels: list[Literal["brightfield", "darkfield", "PI"]] | None = Field(
+        None, min_length=1,
+        description=(
+            "Choose distinct channels in tensor order. For label-free prediction, "
+            "use brightfield and darkfield. The optional `PI` channel shows the "
+            "propidium iodide stain used to determine ground truth."
+        ),
+        json_schema_extra={"omit_behavior": "brightfield, darkfield.", "null_behavior": "Same as omission."},
+    )
+
+    label_mode: Literal["seven_class", "five_class", "four_class"] = Field(
+        "seven_class",
+        description=(
+            "In label order, `seven_class` uses G1, S, G2, Prophase, Metaphase, "
+            "Anaphase and Telophase. `five_class` groups the first three as "
+            "Interphase. `four_class` groups the last four as Mitosis."
+        ),
+        json_schema_extra={"omit_behavior": "Uses seven_class.", "null_behavior": "Not allowed."},
+    )
+
+    filters: BBBC048FiltersConfig | None = Field(
+        None, description="Restrict the selected split by original phase.",
+        json_schema_extra={"omit_behavior": "All phases.", "null_behavior": "Same as omission."},
+    )
+
+    subset: RandomSubsetConfig[Literal["phase", "class_name"]] | None = Field(
+        None,
+        description=(
+            "Set `mode: random` and `max_samples` to limit the filtered cells. "
+            "For proportional sampling, stratify by `phase` (original annotation) "
+            "or `class_name` (selected label mode). Allow at least one cell per group."
+        ),
+        json_schema_extra={"omit_behavior": "All eligible cells.", "null_behavior": "Same as omission."},
+    )
+
+    download: bool = Field(
+        False, strict=True,
+        description=(
+            "Fetch CellCycle.zip (about 172 MiB) and the requested split list, if any. "
+            "Only selected cells and channels are extracted."
+        ),
+        json_schema_extra={"omit_behavior": "Use cached files only.", "null_behavior": "Not allowed."},
+    )
+
+    show_progress: bool = Field(
+        True, strict=True, description="Show download and extraction progress.",
+        json_schema_extra={"omit_behavior": "Enabled.", "null_behavior": "Not allowed."},
+    )
+
+    @field_validator("channels")
+    @classmethod
+    def unique_channels(cls, value):
+        if value is not None and len(value) != len(set(value)):
+            raise ValueError("Duplicate channels are not allowed.")
+        return value
+
+
+class BBBC048DatasetConfig(DatasetConfig[BBBC048DatasetParams]):
+    """Select Jurkat cells imaged by flow cytometry for cell-cycle analysis.
+
+    [BBBC048](https://bbbc.broadinstitute.org/BBBC048) images and ground truth
+    are licensed under [CC BY-NC-SA 3.0](https://creativecommons.org/licenses/by-nc-sa/3.0/).
+    """
+
+    name: Literal["bbbc048"] = Field(
+        "bbbc048", description="Registered name of the built-in BBBC048 dataset.",
+        json_schema_extra={"omit_behavior": "Uses bbbc048.", "null_behavior": "Not allowed."},
+    )
+
+    params: BBBC048DatasetParams = Field(
+        description=(
+            "Choose cells, image channels and cell-cycle labels. The default returns "
+            "brightfield and darkfield images of shape `[2, 66, 66]` before transforms."
+        ),
+        json_schema_extra={"omit_behavior": "Required.", "null_behavior": "Not allowed."},
+    )
+
+
 class BBBC051FiltersConfig(_TrainingConfigBaseModel):
     """Filter paired nuclei before sampling. Use `include` or `exclude` per field."""
 
@@ -2580,6 +2693,9 @@ def _dataset_config_discriminator(value: Any) -> str:
         if normalized_name == "bbbc037":
             return "bbbc037"
 
+        if normalized_name == "bbbc048":
+            return "bbbc048"
+
         if normalized_name == "bbbc051":
             return "bbbc051"
 
@@ -2594,6 +2710,7 @@ SupportedDatasetConfig: TypeAlias = Annotated[
     | Annotated[MNISTDatasetConfig, Tag("mnist")]
     | Annotated[STL10DatasetConfig, Tag("stl10")]
     | Annotated[BBBC037DatasetConfig, Tag("bbbc037")]
+    | Annotated[BBBC048DatasetConfig, Tag("bbbc048")]
     | Annotated[BBBC051DatasetConfig, Tag("bbbc051")]
     | Annotated[CustomDatasetConfig, Tag("custom")],
     Discriminator(_dataset_config_discriminator),

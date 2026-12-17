@@ -29,13 +29,16 @@ Keep one cell from each requested tissue, excluding controls.
 
 import warnings
 from collections.abc import Mapping, Sequence
-from typing import TypedDict
+from typing import Generic, Literal, NotRequired, TypeVar, TypedDict
 
 import numpy as np
 import pandas as pd
 
 
-class ColumnFilter(TypedDict, total=False):
+_ValueT = TypeVar("_ValueT", bound=str | int | float)
+
+
+class ColumnFilter(TypedDict, Generic[_ValueT], total=False):
     """Describe a selection rule for one metadata column.
 
     Supply exactly one nonempty sequence under ``include`` or ``exclude``.
@@ -44,8 +47,16 @@ class ColumnFilter(TypedDict, total=False):
     ``filter_metadata`` validates the rule when it is applied.
     """
 
-    include: Sequence[str | int | float] | None
-    exclude: Sequence[str | int | float] | None
+    include: Sequence[_ValueT] | None
+    exclude: Sequence[_ValueT] | None
+
+
+class RandomSubset(TypedDict):
+    """Shared sampling options. Each dataset adds its own stratification fields."""
+
+    mode: Literal["random"]
+    max_samples: int
+    seed: NotRequired[int]
 
 
 def filter_metadata(

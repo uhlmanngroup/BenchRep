@@ -5,7 +5,7 @@ Source and labels: https://bbbc.broadinstitute.org/BBBC037
 
 from collections.abc import Mapping, Sequence
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal, NotRequired, TypedDict
 
 import numpy as np
 import pandas as pd
@@ -15,6 +15,8 @@ import torch
 from benchrep.architecture.data.datasets import BaseDataset
 from benchrep.architecture.data.downloads import DatasetFile, ensure_dataset_files
 from benchrep.architecture.data.subsetting import (
+    ColumnFilter,
+    RandomSubset,
     filter_metadata,
     hierarchical_subset,
     random_subset,
@@ -34,6 +36,32 @@ _PLATE_SHA256 = {
     "41756": "e11f3a3b2a0bbff824a2ab8bd7566c729fb82711f91981bb3033b1e3edc10592",
     "41757": "fdbe8edeeee2bee38c31972d4b697c144af7328e80f6a11c6298a15cf511db8a",
 }
+
+
+class BBBC037Filters(TypedDict, total=False):
+    """Select Cell Painting fields by annotation status and well metadata."""
+
+    selection: Literal["annotated", "annotated_and_controls", "all"]
+    plates: ColumnFilter[Literal["41744", "41754", "41755", "41756", "41757"]] | None
+    pathways: ColumnFilter[str] | None
+    genes: ColumnFilter[str] | None
+    constructs: ColumnFilter[str] | None
+
+
+class BBBC037RandomSubset(RandomSubset, total=False):
+    stratify_by: Literal["plate", "pathway", "gene", "construct", "well"] | None
+
+
+class BBBC037HierarchicalSubset(TypedDict):
+    """Set exact quotas within each selected parent group."""
+
+    mode: Literal["hierarchical"]
+    n_pathways: NotRequired[int | None]
+    genes_per_pathway: NotRequired[int | None]
+    constructs_per_gene: NotRequired[int | None]
+    wells_per_construct: NotRequired[int | None]
+    fovs_per_well: NotRequired[int | None]
+    seed: NotRequired[int]
 
 
 class BBBC037Dataset(BaseDataset):
@@ -117,9 +145,9 @@ class BBBC037Dataset(BaseDataset):
         self,
         root: str | Path,
         *,
-        channels: Sequence[str] | None = None,
-        filters: Mapping[str, Any] | None = None,
-        subset: Mapping[str, Any] | None = None,
+        channels: Sequence[Literal["DNA", "ER", "RNA", "AGP", "Mito"]] | None = None,
+        filters: BBBC037Filters | None = None,
+        subset: BBBC037RandomSubset | BBBC037HierarchicalSubset | None = None,
         download: bool = False,
         max_workers: int = 8,
         show_progress: bool = True,

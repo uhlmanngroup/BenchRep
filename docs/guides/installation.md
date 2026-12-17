@@ -50,7 +50,7 @@ python -m pip install "benchrep-leiden @ git+https://github.com/uhlmanngroup/ben
 BenchRep is licensed under [BSD-3-Clause](https://github.com/uhlmanngroup/BenchRep/blob/main/LICENSE), while the plugin is distributed separately under [GPL-3.0-or-later](https://github.com/uhlmanngroup/benchrep-leiden/blob/main/LICENSE).
 
 !!! info "Dataset licenses"
-    BenchRep's BSD-3-Clause license covers the dataset loaders. The [built-in datasets](../concepts/data/datasets.md) have their own licensing and attribution requirements. Consult the original data sources for details.
+    BenchRep's BSD-3-Clause license covers the dataset loaders. The [built-in datasets](../concepts/data/datasets.md#built-in-datasets) have their own licensing and attribution requirements. Consult the original data sources for details.
 
 !!! info "Graphviz installation"
     The `model_graph` extra installs the Python packages for architecture diagrams. Rendering also requires the [Graphviz](https://graphviz.org/download/) executable `dot` on your `PATH`. Run `dot -V` to check. Without it, training continues with a warning and wizard graph previews are unavailable.

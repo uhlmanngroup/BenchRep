@@ -1,5 +1,6 @@
 from benchrep.architecture.data.builtins import (
     BBBC037Dataset,
+    BBBC048Dataset,
     BBBC051Dataset,
     CIFAR10Dataset,
     MNISTDataset,
@@ -14,6 +15,7 @@ from benchrep.architecture.data.transforms import (
 
 __all__ = [
     "BBBC037Dataset",
+    "BBBC048Dataset",
     "BBBC051Dataset",
     "BaseDataset",
     "BenchRepDataModule",

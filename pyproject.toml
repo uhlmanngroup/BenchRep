@@ -25,6 +25,7 @@ dependencies = [
     "anndata>=0.10,<0.14",
     "matplotlib>=3.8,<4",
     "tifffile>=2024.0",
+    "pillow",
 ]
 
 [project.optional-dependencies]

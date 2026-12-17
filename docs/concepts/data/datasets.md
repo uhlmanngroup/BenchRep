@@ -4,6 +4,75 @@ BenchRep datasets follow the standard PyTorch `Dataset` interface with `__len__(
 
 To use your own data through configuration, implement or adapt your dataset as a `BaseDataset` subclass, register it, and select its name in your config. The built-in datasets use the same mechanism. See [Register external components](../../guides/register-components.md#adapt-an-external-dataset) for an example.
 
+## Built-in datasets
+
+BenchRep includes toy datasets from torchvision for prototyping workflows and biological images from the [Broad Bioimage Benchmark Collection (BBBC)](https://bbbc.broadinstitute.org/) for benchmarking microscopy representations.
+
+Every built-in dataset returns an image tensor (`x`), an integer `label` and a `sample_id`. The BBBC datasets also return a `metadata` dictionary. Select a dataset name to see its class reference.
+
+| Dataset | One sample                                                             | Samples | Default label                       |
+| --- |------------------------------------------------------------------------| ---: |-------------------------------------|
+| [MNIST][benchrep.architecture.data.builtins.torchvision.MNISTDataset] | Grayscale digit<br>1 × 28 × 28                                         | 70,000 | 10 digits                           |
+| [CIFAR-10][benchrep.architecture.data.builtins.torchvision.CIFAR10Dataset] | RGB image<br>3 × 32 × 32                                               | 60,000 | 10 object classes                   |
+| [STL-10][benchrep.architecture.data.builtins.torchvision.STL10Dataset] | RGB image<br>3 × 96 × 96                                               | 113,000 | 10 object classes<br>13,000 labeled |
+| [BBBC037][benchrep.architecture.data.builtins.bbbc037.BBBC037Dataset] | Field of view (FOV)<br>Cell Painting on U2OS cells<br>5 × 1080 × 1080  | 9,251 | 29 pathways <sup>1</sup>                        |
+| [BBBC048][benchrep.architecture.data.builtins.bbbc048.BBBC048Dataset] | Single Jurkat cell<br>Imaging flow cytometry<br>2 × 66 × 66            | 32,266 | 7 cell-cycle phases                 |
+| [BBBC051][benchrep.architecture.data.builtins.bbbc051.BBBC051Dataset] | Renal tissue nuclear crop (DAPI)<br>Confocal microscopy<br>1 × 32 × 32 | 232,429 | 8 cell types                        |
+
+*<sup>1</sup> The term "pathway" follows the terminology of the original dataset and encompasses signaling pathways (e.g. MAPK), cellular processes (e.g. autophagy), metabolic processes (e.g. oxidative phosphorylation), stress responses (e.g. ER stress) and functional protein classes (e.g. transcription factors).*
+
+Shapes are channels × height × width with default settings, before [transforms](transforms.md). Counts cover all available splits. For BBBC037, counts reflect the default selection of fields with pathway annotations. For BBBC051, each nucleus is counted once, provided both masked and contextual crops are available. Download sizes below exclude extracted files.
+
+### Toy datasets
+
+The torchvision adapters return `uint8` images. Use a transform pipeline for conversion to floating point, scaling and normalization. The first download includes all splits.
+
+- **[MNIST](https://keras.io/api/datasets/mnist/)** (11 MiB) has 60,000 training and 10,000 test images. [LeCun et al. (1998)](https://doi.org/10.1109/5.726791) · [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/)
+- **[CIFAR-10](https://www.cs.toronto.edu/~kriz/cifar.html)** (163 MiB) has 50,000 training and 10,000 test images. [Krizhevsky (2009)](https://www.cs.toronto.edu/~kriz/learning-features-2009-TR.pdf)
+- **[STL-10](https://cs.stanford.edu/~acoates/stl10/)** (2.46 GiB) has 5,000 training and 8,000 test images, plus 100,000 unlabeled images for representation learning. The `unlabeled` split uses `label=-1`. The `train+unlabeled` split combines these images with the training set. [Coates et al. (2011)](https://proceedings.mlr.press/v15/coates11a.html)
+
+For CIFAR-10 and STL-10, consult the linked dataset sources for usage and attribution terms.
+
+### Biological datasets
+
+#### BBBC037 · Gene overexpression in U2OS cells
+
+Use five-channel Cell Painting images to compare **morphological responses to genetic perturbations**. The default selection covers 205 constructs and 148 genes across five 384-well replicate plates, imaged over up to nine FOVs per well.
+
+- Each FOV inherits the **pathway label** of the construct in its well. Individual cells have no separate labels.
+- `metadata` includes the plate, well, well ID, site, well role, gene, construct, Broad sample ID and pathway.
+- There is **no predefined split**. Depending on the benchmarking objective, you could, for example, hold out plates to assess generalization across experimental replicates or genes to assess generalization to unseen perturbations.
+- BenchRep downloads only the selected fields and channels. The default selection requires about **101 GiB**.
+
+[BBBC037](https://bbbc.broadinstitute.org/BBBC037) · [Rohban et al. (2017)](https://doi.org/10.7554/eLife.24060) · [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)
+
+#### BBBC048 · Cell cycle in Jurkat cells
+
+Use brightfield and darkfield images from imaging flow cytometry to assess how well a representation captures **cell-cycle progression**.
+
+- The researchers assigned **cell-cycle labels** using propidium iodide (PI) to measure DNA content and MPM2 staining to identify mitotic cells. For label-free prediction, keep the default channels. Adding `PI` gives the model access to a signal used to establish ground truth. MPM2 is not available.
+- `metadata` retains the original `phase` and the `class_name` for the chosen `label_mode`. The default `seven_class` preserves all phases. Use `five_class` to collapse G1, S and G2 into Interphase or `four_class` to collapse the mitotic stages into Mitosis.
+- The authors' [DeepFlow lists](https://github.com/theislab/deepflow/tree/bf8477c0b94477c5df394169e45242d1d524348d/records) define the **training and test splits**. Select `train` for 29,039 cells or `test` for 3,227. The default `all` includes both. BenchRep counts each ID once, even when the training list repeats it.
+- BenchRep downloads the [authors' copy of `CellCycle.zip`](https://github.com/theislab/deepflow#access-the-data) (about **172 MiB**), plus the requested split list, if any. It extracts only selected cells and channels.
+
+!!! note "Rare phases and duplicate images"
+    Only 15 cells are in anaphase, including two in the test split. Check phase counts before subsetting or running cross-validation.
+
+    G1 cells `1336` and `1337` have byte-identical images. BenchRep retains both source IDs. Both belong to the training split. If you reserve a validation subset, check that the two images stay together.
+
+[BBBC048](https://bbbc.broadinstitute.org/BBBC048) · [Eulenberg et al. (2017)](https://doi.org/10.1038/s41467-017-00623-3) · [CC BY-NC-SA 3.0](https://creativecommons.org/licenses/by-nc-sa/3.0/)
+
+#### BBBC051 · Human kidney cortex nuclei
+
+Test how well **nuclear morphology predicts cell type**. By default, BenchRep returns a maximum intensity projection of each seven-plane DAPI z-stack. Set `context: false` to use masked crops in which signal outside the target nucleus has been removed. The source provides both masked and contextual crops. BenchRep includes only nuclei for which both are available. The sample contains no separate mask.
+
+- The study used cell-type markers and tissue location to identify cells. BenchRep maps the source annotations to **eight cell types** across three tissue specimens.
+- `metadata` includes the tissue ID, cell type and the original tissue-specific annotation (`fine_label`).
+- There is **no predefined split**. Use tissue filters to hold out samples.
+- BenchRep downloads the full **2.9 GiB** archive and extracts only selected nuclei and the requested view.
+
+[BBBC051](https://bbbc.broadinstitute.org/BBBC051) · [Woloshuk et al. (2020)](https://doi.org/10.1002/cyto.a.24274) · [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)
+
 ## Select a dataset
 
 The `dataset` section selects a registered implementation and supplies its constructor parameters:
@@ -19,11 +88,7 @@ dataset:
 
 Here, `split: train` selects the dataset's own training set. Reserving part of that set for validation is a separate [datamodule operation](datamodules.md#dataset-splits-and-validation-subsets).
 
-The torchvision adapters for [MNIST][benchrep.architecture.data.builtins.torchvision.MNISTDataset], [CIFAR-10][benchrep.architecture.data.builtins.torchvision.CIFAR10Dataset], and [STL-10][benchrep.architecture.data.builtins.torchvision.STL10Dataset] return `x`, `label`, and `sample_id`. They convert images to tensors while retaining the original unsigned 8-bit values. Use [transform pipelines](transforms.md) for conversion to floating point, scaling, and normalization.
-
-[BBBC037][benchrep.architecture.data.builtins.bbbc037.BBBC037Dataset] returns one Cell Painting field of view per sample. [BBBC051][benchrep.architecture.data.builtins.bbbc051.BBBC051Dataset] returns a DAPI crop centered on one nucleus in human kidney tissue. Both include a `metadata` dictionary alongside `x`, `label`, and `sample_id`.
-
-Built-in dataset parameters have dedicated schemas. Other registered datasets use [`CustomDatasetConfig`][benchrep.assembly.schemas.training_config_schema.CustomDatasetConfig], whose `params` mapping is passed to the registered constructor or factory, which must return a [`BaseDataset`][benchrep.architecture.data.datasets.BaseDataset] instance. The config shape remains `name` plus `params`.
+Built-in datasets have dedicated [configuration schemas](../../reference/schemas/shared.md#datasets). Externally registered datasets use [`CustomDatasetConfig`][benchrep.assembly.schemas.training_config_schema.CustomDatasetConfig], whose `params` mapping is passed to the registered constructor or factory, which must return a [`BaseDataset`][benchrep.architecture.data.datasets.BaseDataset] instance. The config shape remains `name` plus `params`.
 
 See the [dataset catalogue](../../reference/components/datasets.md) for built-ins and [Registering components](../extensibility/registration.md) for external datasets. [`inspect_registry("dataset")`][benchrep.inspect_registry] lists available registrations.
 
@@ -68,7 +133,7 @@ Prediction exports contain the fields supported by the model's prediction interf
 !!! warning "Sample identity"
     The torchvision adapters number samples within each split. For example, MNIST's training and test sets both contain a sample with `sample_id=0`, but these are different images. When combining outputs, keep track of which dataset and split they came from.
 
-    BBBC037 identifies a field by plate, well, and site. BBBC051 combines the tissue ID and source filename stem. These IDs stay fixed when you select a subset. For your own dataset, you can use identifiers such as filenames or cell IDs.
+    BBBC037 identifies an FOV by plate, well, and site. BBBC048 uses the source cell ID. BBBC051 combines the tissue ID and source filename stem. These IDs stay fixed when you select a subset. For your own dataset, you can use identifiers such as filenames or cell IDs.
 
 ## Where validation happens
 

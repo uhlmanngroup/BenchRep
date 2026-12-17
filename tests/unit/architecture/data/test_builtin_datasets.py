@@ -19,6 +19,7 @@ from benchrep.assembly.registries.core import DATASETS
         ("stl10", data.STL10Dataset),
         ("stl_10", data.STL10Dataset),
         ("bbbc037", data.BBBC037Dataset),
+        ("bbbc048", data.BBBC048Dataset),
         ("bbbc051", data.BBBC051Dataset),
     ],
 )

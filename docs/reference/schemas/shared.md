@@ -110,6 +110,24 @@ See [Built-in datasets](../components/datasets.md) for sample fields, image shap
       show_bases: false
       merge_init_into_class: false
 
+::: benchrep.assembly.schemas.training_config_schema.BBBC048DatasetConfig
+    options:
+      heading_level: 3
+      show_bases: false
+      merge_init_into_class: false
+
+::: benchrep.assembly.schemas.training_config_schema.BBBC048DatasetParams
+    options:
+      heading_level: 3
+      show_bases: false
+      merge_init_into_class: false
+
+::: benchrep.assembly.schemas.training_config_schema.BBBC048FiltersConfig
+    options:
+      heading_level: 3
+      show_bases: false
+      merge_init_into_class: false
+
 ::: benchrep.assembly.schemas.training_config_schema.BBBC051DatasetConfig
     options:
       heading_level: 3
