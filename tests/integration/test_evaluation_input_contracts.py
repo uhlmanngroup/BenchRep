@@ -173,7 +173,7 @@ def test_leiden_plugin_requirement_during_input_validation(
     run_spec = resolve_evaluation_config(config)
 
     if enabled is True:
-        with pytest.raises(ImportError, match="pip install benchrep-leiden"):
+        with pytest.raises(ImportError, match=r"uhlmanngroup/benchrep-leiden\.git@main"):
             prepare_evaluate_source_inputs(run_spec)
     else:
         prepare_evaluate_source_inputs(run_spec)

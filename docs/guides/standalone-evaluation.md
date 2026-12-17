@@ -13,13 +13,14 @@ The [artifact generation scripts](https://github.com/uhlmanngroup/BenchRep/tree/
 
 ## Run the example
 
-The evaluation YAML uses the `scverse` extra for UMAP, t-SNE, and Leiden, and the `xgboost` extra for one regression probe.
+The evaluation YAML uses `scverse` for UMAP and t-SNE, `xgboost` for one regression probe, and the `benchrep-leiden` plugin for Leiden clustering.
 
 !!! warning "XGBoost on macOS"
-    Install with `benchrep[scverse]` in the command below. In a copy of the evaluation YAML, remove `xgboost` from `metrics.predictability.targets.mean_stroke_width.selected`. Run the Python call in the next section with your edited YAML as `config`. See [XGBoost on macOS](../known-issues.md#xgboost-on-macos).
+    Use `benchrep[scverse]` in the first command and install the plugin as shown. In a copy of the evaluation YAML, remove `xgboost` from `metrics.predictability.targets.mean_stroke_width.selected`. Run the Python call in the next section with your edited YAML as `config`. See [XGBoost on macOS](../known-issues.md#xgboost-on-macos).
 
 ```bash
 python -m pip install "benchrep[scverse,xgboost] @ git+https://github.com/uhlmanngroup/BenchRep.git"
+python -m pip install "benchrep-leiden @ git+https://github.com/uhlmanngroup/benchrep-leiden.git@main"
 python -m benchrep.examples.usage.09_standalone_evaluation_workflow
 ```
 

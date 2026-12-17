@@ -13,7 +13,7 @@ The snippets show four ways to change the [first tutorial’s](../first-workflow
 
 Workflow entrypoint functions, such as [`train_vae()`][benchrep.train_vae], accept a YAML path or config object through their `config` argument.
 
-<strong class="highlight">Requirements.</strong> The YAML and Python snippets need the core installation; the wizard needs `gui`. The complete example chains also use `scverse`. See [Installation](../installation.md) to choose extras. The full composite wizard example also needs `artifact_generation` for its custom dataset and `xgboost` for an evaluation probe. On macOS, see [Known issues](../../known-issues.md#xgboost-on-macos) for the workaround.
+<strong class="highlight">Requirements.</strong> The YAML and Python snippets need the core installation. The complete example chains also use `scverse`. The browser wizard requires `gui`, with additional dependencies for the [full wizard example](#browser-wizard). See [Installation](../installation.md) for setup instructions.
 
 ## YAML files
 
@@ -214,7 +214,7 @@ Open **Review & finish**, click **Check configuration**, then **Save & finish**.
 
 The wizard accepts an `overrides` argument and returns the overrides still needed for execution. This also lets you pass upstream manifest paths when configuring prediction or evaluation. See [Configuration wizards](../../concepts/workflows/wizards.md) for editing states, local validation, review, and returned values.
 
-Run the complete example.
+For the complete example, follow the [composite model installation instructions](../multitask-composite.md#run-the-example) and include `gui` in the extras. The example uses `artifact_generation` for its custom dataset, `xgboost` for a probe, and the `benchrep-leiden` plugin for Leiden clustering. On macOS, see [Known issues](../../known-issues.md#xgboost-on-macos) for the XGBoost workaround.
 
 ```bash
 python -m benchrep.examples.usage.08B_dual_input_multitask_composite_vae_wizard

@@ -36,14 +36,16 @@ For all options, run `pytest tests/usage --help`.
 
 ## Setup
 
-If dependencies are missing:
+Examples 07, 08A, 08B, and 09 enable Leiden clustering and require the
+`benchrep-leiden` plugin.
 
 ```bash
-pip install -e '.[test,scverse,optuna,model_graph,artifact_generation,xgboost,gui-test]'
+python -m pip install -e '.[test,scverse,optuna,model_graph,artifact_generation,xgboost,gui-test]'
+python -m pip install "benchrep-leiden @ git+https://github.com/uhlmanngroup/benchrep-leiden.git@main"
 playwright install chromium
 ```
 
-On macOS, omit `xgboost` from the install command and pass `--usage-skip-xgboost`;
+On macOS, omit `xgboost` from the first command and pass `--usage-skip-xgboost`;
 see [Known issues](../../docs/known-issues.md#xgboost-on-macos).
 
 Also install Graphviz (`dot`). Linux CI may need Playwright's system dependencies.

@@ -10,10 +10,11 @@ The main script defines and registers the custom `EnrichedMNISTDataset` and a sm
 
 ## Run the example
 
-Install the extras used for dataset preparation, evaluation, and model diagrams:
+Both the YAML and wizard examples use the following extras for dataset preparation, evaluation, and model diagrams. Their shared evaluation config also requires the `benchrep-leiden` plugin for Leiden clustering.
 
 ```bash
 python -m pip install "benchrep[artifact_generation,scverse,xgboost,model_graph] @ git+https://github.com/uhlmanngroup/BenchRep.git"
+python -m pip install "benchrep-leiden @ git+https://github.com/uhlmanngroup/benchrep-leiden.git@main"
 ```
 
 !!! warning "XGBoost on macOS"
@@ -344,7 +345,7 @@ The wizard example registers the same components and opens each workflow's wizar
 [:material-file-cog-outline: View configs](https://github.com/uhlmanngroup/BenchRep/tree/main/src/benchrep/examples/configs/08_dual_input_multitask_composite_vae_pipeline){ .md-button }
 {: .br-tutorial-resources }
 
-Install the `gui` extra, then run:
+Add `gui` to the extras in the [first installation command](#run-the-example) and install the `benchrep-leiden` plugin as shown there. Then run the wizard example.
 
 ```bash
 python -m benchrep.examples.usage.08B_dual_input_multitask_composite_vae_wizard

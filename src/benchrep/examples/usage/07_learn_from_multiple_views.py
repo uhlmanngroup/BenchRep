@@ -10,7 +10,8 @@ split despite the batch limits. Lower the epoch count or batch limits in
 both training YAMLs to shorten the runs; reduce batch size if GPU memory
 is insufficient.
 
-Requires BenchRep's scverse extra for UMAP and Leiden. Run with CSV logging:
+Evaluation requires the scverse extra for UMAP and t-SNE and the
+benchrep-leiden plugin for Leiden clustering. Run with CSV logging:
 
     python -m benchrep.examples.usage.07_learn_from_multiple_views
 

@@ -24,10 +24,14 @@ def load_clustering_plugin(name: str) -> Callable[..., ad.AnnData]:
     plugins = entry_points(group="benchrep.clustering", name=name)
 
     if not plugins:
-        raise ImportError(
-            f"Clustering plugin {name!r} is not installed. "
-            f"Install it with `pip install benchrep-{name}`."
-        )
+        if name == "leiden":
+            raise ImportError(
+                "The `benchrep-leiden` plugin is not installed. "
+                "Run this command in your BenchRep environment.\n"
+                'python -m pip install "benchrep-leiden @ '
+                'git+https://github.com/uhlmanngroup/benchrep-leiden.git@main"'
+            )
+        raise ImportError(f"Clustering plugin {name!r} is not installed.")
 
     if len(plugins) > 1:
         raise RuntimeError(

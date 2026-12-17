@@ -19,13 +19,25 @@ def entry_points_stub(monkeypatch):
 
 
 def test_missing_plugin_provides_installation_instructions(entry_points_stub):
-    with pytest.raises(ImportError, match="pip install benchrep-leiden"):
+    with pytest.raises(ImportError, match="`benchrep-leiden` plugin") as exc:
         utils.load_clustering_plugin("leiden")
+
+    assert str(exc.value).splitlines()[-1] == (
+        'python -m pip install "benchrep-leiden @ '
+        'git+https://github.com/uhlmanngroup/benchrep-leiden.git@main"'
+    )
 
     entry_points_stub.assert_called_once_with(
         group="benchrep.clustering",
         name="leiden",
     )
+
+
+def test_unknown_plugin_does_not_suggest_an_install_command(entry_points_stub):
+    with pytest.raises(ImportError, match="Clustering plugin 'other'") as exc:
+        utils.load_clustering_plugin("other")
+
+    assert "pip install" not in str(exc.value)
 
 
 def test_duplicate_plugins_are_rejected(entry_points_stub):

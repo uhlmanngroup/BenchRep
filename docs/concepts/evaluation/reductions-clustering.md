@@ -12,7 +12,7 @@ The methods differ in which representation they analyze:
 | UMAP | Scanpy | `adata.X` or a matrix in `adata.obsm` | `adata.obsm["X_umap"]` |
 | t-SNE | Scanpy | `adata.X` or a matrix in `adata.obsm` | `adata.obsm["X_tsne"]` |
 | KMeans | scikit-learn | `adata.X` | `adata.obs["kmeans"]` |
-| Leiden | Scanpy | Neighbor graph built from `adata.X` or a matrix in `adata.obsm` | `adata.obs["leiden"]` |
+| Leiden | Scanpy via the [`benchrep-leiden` plugin](../../guides/installation.md#optional-dependencies) | Neighbor graph built from `adata.X` or a matrix in `adata.obsm` | `adata.obs["leiden"]` |
 | HDBSCAN | scikit-learn | `adata.X` | `adata.obs["hdbscan"]` |
 
 For UMAP, t-SNE, and Leiden, `use_rep: X` explicitly selects the original matrix; a named `obsm` entry selects that representation. When `use_rep` is omitted, BenchRep passes `None` and delegates to Scanpy's default, potentially using or computing PCA. `n_pcs` controls how many principal components are used where applicable.
@@ -64,6 +64,8 @@ Existing output keys are preserved unless that step's `params.overwrite` allows 
 
 ## Implementation
 
-The `run_pca()`, `run_umap()`, and `run_tsne()` functions adapt their estimators to AnnData; `run_kmeans()`, `run_leiden()`, and `run_hdbscan()` do the same for clustering. They validate inputs and output keys, run the estimator, and attach results and method metadata. See [embeddings/reductions.py](https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/evaluation/embeddings/reductions.py) and [embeddings/clustering.py](https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/evaluation/embeddings/clustering.py).
+The `run_pca()`, `run_umap()`, and `run_tsne()` functions adapt their estimators to AnnData. For clustering, `run_kmeans()` and `run_hdbscan()` do the same. They validate inputs and output keys, run the estimator, and attach results and method metadata. See [embeddings/reductions.py](https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/evaluation/embeddings/reductions.py) and [embeddings/clustering.py](https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/evaluation/embeddings/clustering.py).
+
+When Leiden clustering is enabled, BenchRep loads the `benchrep-leiden` plugin during input validation. It finds the plugin through the `leiden` entry point in the `benchrep.clustering` group. During evaluation, `run_leiden()` delegates graph construction and clustering to the plugin.
 
 The [pipeline](inputs.md#implementation) runs reductions before clustering and adopts each returned AnnData only on success. A recoverable clustering failure skips its dependent metrics without blocking unrelated analyses.

@@ -53,16 +53,22 @@ Registries let you select built-in or externally registered components by name, 
 
 ## Installation
 
-1. BenchRep requires Python 3.12 or newer. Install directly from GitHub using Git.
+BenchRep requires Python 3.12 or newer. Install directly from GitHub using Git.
 
 ```bash
 python -m pip install "benchrep @ git+https://github.com/uhlmanngroup/BenchRep.git"
 ```
 
-To include all user-facing optional features, including browser wizards, Optuna, scverse evaluation, external loggers, model graphs, and XGBoost probes:
+The `full` extra adds browser wizards, Optuna, UMAP, t-SNE, external loggers, model graphs, XGBoost probes, and example data preparation tools.
 
 ```bash
 python -m pip install "benchrep[full] @ git+https://github.com/uhlmanngroup/BenchRep.git"
+```
+
+For Leiden clustering, install the [`benchrep-leiden`](https://github.com/uhlmanngroup/benchrep-leiden) plugin separately in the same environment, even if you have already installed BenchRep with the `full` or `dev` extra.
+
+```bash
+python -m pip install "benchrep-leiden @ git+https://github.com/uhlmanngroup/benchrep-leiden.git@main"
 ```
 
 Architecture diagrams additionally need the [Graphviz system executable](https://graphviz.org/download/). For individual extras and editable installations, see the [installation guide](https://uhlmanngroup.github.io/BenchRep/dev/guides/installation/).

@@ -139,6 +139,9 @@ def run_leiden(
 ) -> ad.AnnData:
     """Construct a Scanpy neighbor graph and run Leiden clustering.
 
+    Both operations are implemented by the ``benchrep-leiden`` plugin,
+    which must be installed separately from BenchRep.
+
     The representation used for neighbor construction is controlled by
     ``use_rep`` and ``n_pcs``. When ``use_rep`` is ``None``, Scanpy selects
     between ``adata.X`` and ``adata.obsm["X_pca"]`` automatically.

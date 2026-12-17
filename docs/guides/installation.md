@@ -17,9 +17,9 @@ BenchRep requires <strong class="highlight">Python 3.12 or newer</strong>. Activ
     python -m pip install "benchrep @ git+https://github.com/uhlmanngroup/BenchRep.git"
     ```
 
-=== "All features"
+=== "Full"
 
-    Install all user-facing features and the dependencies used across the tutorials with the `full` extra:
+    The `full` extra includes all the extras listed below. **For Leiden clustering, install the [`benchrep-leiden` plugin](#optional-dependencies) separately.**
 
     ```bash
     python -m pip install "benchrep[full] @ git+https://github.com/uhlmanngroup/BenchRep.git"
@@ -34,12 +34,23 @@ Choose extras for the features you need, e.g. `benchrep[gui,scverse,optuna]`.
 | To use | Install extra |
 | --- | --- |
 | Browser-based configuration wizards | `gui` |
-| UMAP, t-SNE, and Leiden clustering | `scverse` |
+| UMAP and t-SNE | `scverse` |
 | Hyperparameter tuning, Lightning pruning, and the Optuna dashboard | `optuna` |
 | Weights & Biases, TensorBoard, or MLflow logging | `wandb`, `tensorboard`, or `mlflow` individually, or `logging` for all three |
 | Torchview graphs and Composite model diagrams, including wizard previews | `model_graph` |
 | XGBoost predictability probes | `xgboost` |
 | Example data preparation that uses scikit-image | `artifact_generation` |
+
+For **Leiden clustering** (`clustering.leiden.enabled: true`), install the `benchrep-leiden` plugin in the same environment as BenchRep. The `scverse`, `full`, and `dev` extras do not include the plugin.
+
+```bash
+python -m pip install "benchrep-leiden @ git+https://github.com/uhlmanngroup/benchrep-leiden.git@main"
+```
+
+BenchRep is licensed under [BSD-3-Clause](https://github.com/uhlmanngroup/BenchRep/blob/main/LICENSE), while the plugin is distributed separately under [GPL-3.0-or-later](https://github.com/uhlmanngroup/benchrep-leiden/blob/main/LICENSE).
+
+!!! info "Dataset licenses"
+    BenchRep's BSD-3-Clause license covers the dataset loaders. The [built-in datasets](../concepts/data/datasets.md) have their own licensing and attribution requirements. Consult the original data sources for details.
 
 !!! info "Graphviz installation"
     The `model_graph` extra installs the Python packages for architecture diagrams. Rendering also requires the [Graphviz](https://graphviz.org/download/) executable `dot` on your `PATH`. Run `dot -V` to check. Without it, training continues with a warning and wizard graph previews are unavailable.
@@ -48,7 +59,7 @@ On Windows, XGBoost requires the Microsoft Visual C++ Redistributable. See the [
 
 ## Install for development
 
-If you plan to edit BenchRep itself, clone the repository and install it in editable mode. The `dev` extra includes the optional features above, the test dependencies, and the documentation tools.
+If you plan to edit BenchRep itself, clone the repository and install it in editable mode. The `dev` extra includes `full`, the test dependencies, and the documentation tools.
 
 ```bash
 git clone https://github.com/uhlmanngroup/BenchRep.git
@@ -58,7 +69,7 @@ python -m pip install -e ".[dev]"
 
 To run the wizard’s automated browser tests, install Chromium with `python -m playwright install chromium`. On Linux, use `python -m playwright install --with-deps chromium` if you also need the system libraries. For ordinary wizard use, your regular browser is enough.
 
-From the repository root, run `python -m pytest` to run the test suite. Usage-example tests are opt-in via `--run-usage-examples`. See the [usage-example test guide](https://github.com/uhlmanngroup/BenchRep/blob/main/tests/usage/README.md) for commands and options.
+From the repository root, run `python -m pytest` to run the test suite. Usage-example tests are opt-in via `--run-usage-examples`. Examples 07, 08A, 08B, and 09 also need the [`benchrep-leiden` plugin](#optional-dependencies). See the [usage-example test guide](https://github.com/uhlmanngroup/BenchRep/blob/main/tests/usage/README.md) for commands and options.
 
 ## Verify the installation
 

@@ -1238,14 +1238,18 @@ class EvaluationLeidenConfig(EvaluationStepConfig):
     representation. It does not automatically consume UMAP coordinates
     or reuse the UMAP step's neighbor graph.
 
-    The step requires AnnData and the dependencies needed by the selected
-    Scanpy Leiden backend. It is disabled by default. Explicitly enabling
-    it without AnnData raises an error during configuration resolution.
+    Leiden is disabled by default. It operates on embeddings stored in
+    an AnnData object and requires the separately installed
+    `benchrep-leiden` plugin. BenchRep checks for an AnnData input during
+    configuration resolution and for the plugin during input validation.
     """
 
     enabled: bool | None = Field(
         default=None,
-        description="Whether Leiden is included in the evaluation pipeline.",
+        description=(
+            "Whether to run Leiden clustering. "
+            "Enabling it requires the `benchrep-leiden` plugin."
+        ),
         json_schema_extra={
             "omit_behavior": "Disables Leiden.",
             "null_behavior": "Equivalent to omission.",

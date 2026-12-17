@@ -15,10 +15,11 @@ The composite model uses a shared encoder and projection head. Two independently
 
     To shorten the run, lower the epoch count or batch limits in **both** training YAMLs. To reduce GPU memory use, lower `datamodule.batch_size`, though smaller batches provide fewer contrastive negatives. Prediction has a separate `data.batch_size`.
 
-Install the extras for evaluation and optional model diagrams. If you plan to use Weights & Biases, use `benchrep[scverse,model_graph,wandb]` in the command below.
+Evaluation uses `scverse` for UMAP and t-SNE and the `benchrep-leiden` plugin for Leiden clustering. The `model_graph` extra enables model diagrams. For Weights & Biases, add `wandb` to the extras in the first command.
 
 ```bash
 python -m pip install "benchrep[scverse,model_graph] @ git+https://github.com/uhlmanngroup/BenchRep.git"
+python -m pip install "benchrep-leiden @ git+https://github.com/uhlmanngroup/benchrep-leiden.git@main"
 ```
 
 Graph export also requires the Graphviz system executable. If a graph dependency is missing, BenchRep logs the reason and skips the export so the workflow can continue. See [Installation](installation.md) for Graphviz setup.
