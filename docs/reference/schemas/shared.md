@@ -164,6 +164,24 @@ See [Built-in datasets](../components/datasets.md) for sample fields, image shap
       show_bases: false
       merge_init_into_class: false
 
+::: benchrep.assembly.schemas.training_config_schema.OpenCellDatasetConfig
+    options:
+      heading_level: 3
+      show_bases: false
+      merge_init_into_class: false
+
+::: benchrep.assembly.schemas.training_config_schema.OpenCellDatasetParams
+    options:
+      heading_level: 3
+      show_bases: false
+      merge_init_into_class: false
+
+::: benchrep.assembly.schemas.training_config_schema.OpenCellFiltersConfig
+    options:
+      heading_level: 3
+      show_bases: false
+      merge_init_into_class: false
+
 ::: benchrep.assembly.schemas.training_config_schema.CustomDatasetConfig
     options:
       heading_level: 3

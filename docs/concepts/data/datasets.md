@@ -6,9 +6,9 @@ To use your own data through configuration, implement or adapt your dataset as a
 
 ## Built-in datasets
 
-BenchRep includes toy datasets from torchvision for prototyping workflows and biological images from the [Broad Bioimage Benchmark Collection (BBBC)](https://bbbc.broadinstitute.org/) for benchmarking microscopy representations.
+BenchRep includes toy datasets from torchvision for prototyping workflows and biological images from the [Broad Bioimage Benchmark Collection (BBBC)](https://bbbc.broadinstitute.org/) and [OpenCell](https://opencell.sf.czbiohub.org/) for benchmarking microscopy representations.
 
-Every built-in dataset returns an image tensor (`x`), an integer `label` and a `sample_id`. The BBBC datasets also return a `metadata` dictionary. Select a dataset name to see its class reference.
+Every built-in dataset returns an image tensor (`x`), an integer `label` and a `sample_id`. The biological datasets also return a `metadata` dictionary. Select a dataset name to see its class reference.
 
 | Dataset | One sample                                                             | Samples | Default label                       |
 | --- |------------------------------------------------------------------------| ---: |-------------------------------------|
@@ -19,10 +19,11 @@ Every built-in dataset returns an image tensor (`x`), an integer `label` and a `
 | [BBBC037][benchrep.architecture.data.builtins.bbbc037.BBBC037Dataset] | Field of view (FOV)<br>Cell Painting on U2OS cells<br>5 × 1080 × 1080  | 9,251 | 29 pathways <sup>1</sup>                        |
 | [BBBC048][benchrep.architecture.data.builtins.bbbc048.BBBC048Dataset] | Single Jurkat cell<br>Imaging flow cytometry<br>2 × 66 × 66            | 32,266 | 7 cell-cycle phases                 |
 | [BBBC051][benchrep.architecture.data.builtins.bbbc051.BBBC051Dataset] | Renal tissue nuclear crop (DAPI)<br>Confocal microscopy<br>1 × 32 × 32 | 232,429 | 8 cell types                        |
+| [OpenCell][benchrep.architecture.data.builtins.opencell.OpenCellDataset] | HEK293T FOV<br>2 × 600 × 600 | 4,162 | 17 protein localizations |
 
 *<sup>1</sup> The term "pathway" follows the terminology of the original dataset and encompasses signaling pathways (e.g. MAPK), cellular processes (e.g. autophagy), metabolic processes (e.g. oxidative phosphorylation), stress responses (e.g. ER stress) and functional protein classes (e.g. transcription factors).*
 
-Shapes are channels × height × width with default settings, before [transforms](transforms.md). Counts cover all available splits. For BBBC037, counts reflect the default selection of fields with pathway annotations. For BBBC051, each nucleus is counted once, provided both masked and contextual crops are available. Download sizes below exclude extracted files.
+Shapes are channels × height × width with default settings, before [transforms](transforms.md). Counts cover all available splits. For BBBC037, counts reflect the default selection of fields with pathway annotations. For BBBC051, each nucleus is counted once, provided both masked and contextual crops are available. OpenCell counts include fields with one grade 3 localization. Download sizes below exclude extracted files.
 
 ### Toy datasets
 
@@ -95,6 +96,21 @@ Test how well **nuclear morphology predicts cell type**. By default, BenchRep re
 
 [BBBC051](https://bbbc.broadinstitute.org/BBBC051) · [Woloshuk et al. (2020)](https://doi.org/10.1002/cyto.a.24274) · [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)
 
+#### OpenCell · Protein localization in live HEK293T cells
+
+Set `dataset.name: opencell` to assess whether embeddings group **different proteins with similar subcellular localization**. Each field shows a cell line expressing one endogenously tagged protein. The default channels, `[DNA, protein]`, show Hoechst-stained nuclei and the tagged protein in a 2D maximum intensity projection.
+
+- OpenCell researchers manually annotated localizations for each protein. BenchRep retains 4,162 FOVs from 868 genes with **exactly one grade 3 (very prominent) localization**. A protein can still have weaker localizations. Of the 6,301 source fields, 2,112 have multiple grade 3 annotations and 27 have none.
+- Each FOV inherits its protein's label. `metadata` includes `gene`, `ensembl_id`, `fov_id` and `localization`. The 17 label IDs follow alphabetical order in `dataset.classes` and stay fixed across subsets.
+- There is **no predefined split**. Use `filters.genes.exclude` during training and `filters.genes.include` during prediction to hold out proteins. The default `val_fraction` splits FOVs, so fields from the same gene can occur on both sides. For validation by gene, supply [separate datasets](datamodules.md#supply-your-own-partitions-or-loaders).
+- For [predictability probes](../evaluation/predictability.md#estimate-performance-on-held-out-observations), use `stratified_group_kfold` with `group_key: gene`. Check how many distinct genes each class retains after filtering and sampling. For example, the full `cell_contact` class contains 24 FOVs from just 5 genes. A class with fewer genes than folds will be absent from at least one test fold.
+- BenchRep uses the [SubCell evaluation metadata](https://github.com/czi-ai/subcell-evaluation-data) (21.5 MiB) to identify each FOV once across all its cell crops. It downloads the **original OpenCell projections** for the selected fields (1.37 MiB each, about 5.6 GiB for all eligible fields). Each TIFF contains both channels.
+
+!!! note "Gene identifiers"
+    The [SubCell metadata preparation](https://github.com/czi-ai/subcell-evaluation-data/tree/main/metadata) matches annotations to images by gene symbol. For 25 of the 868 eligible genes, the Ensembl ID in the image filename differs from the ID in the localization annotation table. BenchRep reports the image's Ensembl ID. Check the mapping before joining external annotations.
+
+[OpenCell](https://opencell.sf.czbiohub.org/download) · [Cho et al. (2022)](https://doi.org/10.1126/science.abi6983) · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)
+
 ## Select a dataset
 
 The `dataset` section selects a registered implementation and supplies its constructor parameters:
@@ -155,7 +171,7 @@ Prediction exports contain the fields supported by the model's prediction interf
 !!! warning "Sample identity"
     The torchvision adapters number samples within each split. For example, MNIST's training and test sets both contain a sample with `sample_id=0`, but these are different images. When combining outputs, keep track of which dataset and split they came from.
 
-    BBBC010 uses the well ID for images and the full worm ID for crops. BBBC037 identifies an FOV by plate, well, and site. BBBC048 uses the source cell ID. BBBC051 combines the tissue ID and source filename stem. These IDs stay fixed when you select a subset. For your own dataset, you can use identifiers such as filenames or cell IDs.
+    BBBC010 uses the well ID for images and the full worm ID for crops. BBBC037 identifies an FOV by plate, well, and site. BBBC048 uses the source cell ID. BBBC051 combines the tissue ID and source filename stem. OpenCell uses the original FOV ID (`fov_id`). These IDs stay fixed when you select a subset. For your own dataset, you can use identifiers such as filenames or cell IDs.
 
 ## Where validation happens
 

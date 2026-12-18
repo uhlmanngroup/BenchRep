@@ -22,6 +22,7 @@ from benchrep.assembly.registries.core import DATASETS
         ("bbbc037", data.BBBC037Dataset),
         ("bbbc048", data.BBBC048Dataset),
         ("bbbc051", data.BBBC051Dataset),
+        ("opencell", data.OpenCellDataset),
     ],
 )
 def test_registered_dataset_is_public_implementation(name, dataset):

@@ -2749,6 +2749,114 @@ class BBBC051DatasetConfig(DatasetConfig[BBBC051DatasetParams]):
     )
 
 
+class OpenCellFiltersConfig(_TrainingConfigBaseModel):
+    """Filter eligible OpenCell FOVs before sampling. Use `include` or `exclude` per field."""
+
+    genes: ColumnFilterConfig | None = Field(
+        None,
+        description=(
+            "Select gene symbols, e.g. `AAMP`. Hold out whole genes to evaluate "
+            "localization for proteins unseen during training."
+        ),
+        json_schema_extra={"omit_behavior": "All eligible genes.", "null_behavior": "Same as omission."},
+    )
+
+    localizations: ColumnFilterConfig | None = Field(
+        None,
+        description=(
+            "Select grade 3 localization names, e.g. `nucleoplasm`, `er` or `golgi`. "
+            "Label IDs stay fixed across selections."
+        ),
+        json_schema_extra={"omit_behavior": "All 17 classes.", "null_behavior": "Same as omission."},
+    )
+
+
+class OpenCellDatasetParams(_TrainingConfigBaseModel):
+    """Configure live-cell 2D maximum intensity projections from OpenCell.
+
+    Each of the 4,162 fields inherits the tagged protein's single grade 3
+    (very prominent) localization. Weaker localizations may coexist.
+    Fields with multiple or no grade 3 annotations are excluded. The label
+    indexes the 17 localization names in alphabetical order. Metadata includes
+    `gene`, `ensembl_id`, `fov_id` and `localization`. There is no predefined split.
+    """
+
+    root: PathInput = Field(
+        description="Cache directory for the SubCell metadata CSV and original OpenCell TIFFs.",
+        json_schema_extra={"omit_behavior": "Required.", "null_behavior": "Not allowed."},
+    )
+
+    channels: list[Literal["DNA", "protein"]] | None = Field(
+        None, min_length=1,
+        description=(
+            "Distinct channels in tensor order. `DNA` shows Hoechst-stained nuclei "
+            "and `protein` shows the endogenously tagged protein. "
+            "The image shape is `[C, 600, 600]` before transforms."
+        ),
+        json_schema_extra={"omit_behavior": "Uses [DNA, protein].", "null_behavior": "Same as omission."},
+    )
+
+    filters: OpenCellFiltersConfig | None = Field(
+        None, description="Select genes and localizations before sampling.",
+        json_schema_extra={"omit_behavior": "All eligible fields.", "null_behavior": "Same as omission."},
+    )
+
+    subset: RandomSubsetConfig[Literal["gene", "localization"]] | None = Field(
+        None,
+        description=(
+            "Use `mode: random` with `max_samples` to limit the number of fields. "
+            "For proportional sampling, set `stratify_by` to `gene` or `localization` "
+            "and allow at least one field per group."
+        ),
+        json_schema_extra={"omit_behavior": "All eligible fields.", "null_behavior": "Same as omission."},
+    )
+
+    download: bool = Field(
+        False, strict=True,
+        description=(
+            "Fetch the index (21.5 MiB) and selected projections (1.37 MiB each). "
+            "Each TIFF contains both channels."
+        ),
+        json_schema_extra={"omit_behavior": "Use cached files only.", "null_behavior": "Not allowed."},
+    )
+
+    max_workers: StrictPositiveInt = Field(
+        8, description="Concurrent file checks and downloads, independent of dataloader workers.",
+        json_schema_extra={"omit_behavior": "Uses 8.", "null_behavior": "Not allowed."},
+    )
+
+    show_progress: bool = Field(
+        True, strict=True, description="Show download progress.",
+        json_schema_extra={"omit_behavior": "Enabled.", "null_behavior": "Not allowed."},
+    )
+
+    @field_validator("channels")
+    @classmethod
+    def unique_channels(cls, value):
+        if value is not None and len(value) != len(set(value)):
+            raise ValueError("Duplicate channels are not allowed.")
+        return value
+
+
+class OpenCellDatasetConfig(DatasetConfig[OpenCellDatasetParams]):
+    """Select OpenCell fields for protein localization in HEK293T cells.
+
+    [OpenCell](https://opencell.sf.czbiohub.org/download) and the
+    [SubCell evaluation data](https://github.com/czi-ai/subcell-evaluation-data)
+    are available under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+    """
+
+    name: Literal["opencell"] = Field(
+        "opencell", description="Registered name of the built-in OpenCell dataset.",
+        json_schema_extra={"omit_behavior": "Uses opencell.", "null_behavior": "Not allowed."},
+    )
+
+    params: OpenCellDatasetParams = Field(
+        description="Choose the cache directory, projection channels and optional sample selection.",
+        json_schema_extra={"omit_behavior": "Required.", "null_behavior": "Not allowed."},
+    )
+
+
 class CustomDatasetConfig(DatasetConfig[dict[str, Any]]):
     """Configuration for a user-registered dataset.
 
@@ -2804,6 +2912,9 @@ def _dataset_config_discriminator(value: Any) -> str:
         if normalized_name == "bbbc051":
             return "bbbc051"
 
+        if normalized_name == "opencell":
+            return "opencell"
+
         if normalized_name == "mnist":
             return "mnist"
 
@@ -2818,6 +2929,7 @@ SupportedDatasetConfig: TypeAlias = Annotated[
     | Annotated[BBBC037DatasetConfig, Tag("bbbc037")]
     | Annotated[BBBC048DatasetConfig, Tag("bbbc048")]
     | Annotated[BBBC051DatasetConfig, Tag("bbbc051")]
+    | Annotated[OpenCellDatasetConfig, Tag("opencell")]
     | Annotated[CustomDatasetConfig, Tag("custom")],
     Discriminator(_dataset_config_discriminator),
 ]

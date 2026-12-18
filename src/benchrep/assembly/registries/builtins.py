@@ -116,6 +116,7 @@ def register_builtins() -> None:
             BBBC037Dataset,
             BBBC048Dataset,
             BBBC051Dataset,
+            OpenCellDataset,
         )
         from benchrep.architecture.data.transforms import (
             create_to_dtype_transform,
@@ -188,6 +189,7 @@ def register_builtins() -> None:
         DATASETS._register_builtin("bbbc037", BBBC037Dataset)
         DATASETS._register_builtin("bbbc048", BBBC048Dataset)
         DATASETS._register_builtin("bbbc051", BBBC051Dataset)
+        DATASETS._register_builtin("opencell", OpenCellDataset)
 
         TRANSFORMS._register_builtin(
             "to_dtype",
