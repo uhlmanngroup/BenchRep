@@ -187,7 +187,7 @@ def test_evaluation_resolved_config_roundtrip_materializes_inputs_and_inheritanc
     raw_config["metrics"]["predictability"]["targets"]["label"]["cv"][
         "method"
     ] = None
-    raw_config["metrics"]["predictability"]["targets"]["label"]["cv"][
+    raw_config["metrics"]["predictability"]["targets"]["label"]["tuning"][
         "scoring"
     ] = None
     raw_config["plots"]["params"]["color_by"] = None

@@ -287,8 +287,20 @@ def check_result(result, stage, report):
             if probes.enabled:
                 for target, settings in probes.targets.items():
                     for probe in settings.selected:
-                        score = result.get_metric("predictability", target, "probes", probe, "mean_score")
-                        require(np.isfinite(score), f"Non-finite probe result: {target}/{probe}")
+                        scores = result.get_metric("predictability", target, "probes", probe, "scores")
+                        expected = (
+                            {"accuracy", "balanced_accuracy", "matthews_corrcoef",
+                             "precision_macro", "f1_macro", "f1_weighted"}
+                            if settings.task == "classification"
+                            else {"r2", "neg_mean_absolute_error", "neg_median_absolute_error",
+                                  "neg_root_mean_squared_error"}
+                        )
+                        require(set(scores) == expected, f"Unexpected scores: {target}/{probe}")
+                        for name, score in scores.items():
+                            if name == "r2" and score["n_valid_folds"] == 0:
+                                continue
+                            require(np.isfinite(score["mean"]),
+                                    f"Non-finite probe result: {target}/{probe}/{name}")
         if result.config.metrics.reconstruction.enabled:
             require(bool(result.reconstruction_outputs), "Missing reconstruction metrics")
             if result.config.plots.enabled:

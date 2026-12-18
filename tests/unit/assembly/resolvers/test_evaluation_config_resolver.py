@@ -72,7 +72,8 @@ def test_resolve_step_spec_uses_default_predictability_target() -> None:
         "svm_rbf",
     ]
     assert target_spec.cv_params["method"] == "stratified_kfold"
-    assert target_spec.cv_params["scoring"] == "balanced_accuracy"
+    assert "scoring" not in target_spec.cv_params
+    assert target_spec.tuning_params["scoring"] == "balanced_accuracy"
     assert target_spec.probe_params["dummy"]["strategy"] == "most_frequent"
     assert (
         target_spec.probe_params["linear"]["model"]
@@ -94,9 +95,6 @@ def test_resolve_step_spec_resolves_predictability_targets_independently() -> No
                         "label": {
                             "selected": ["svm_rbf"],
                             "task": "classification",
-                            "cv": {
-                                "scoring": "balanced_accuracy",
-                            },
                             "tuning": {
                                 "enabled": False,
                             },
@@ -157,7 +155,7 @@ def test_resolve_step_spec_resolves_predictability_targets_independently() -> No
         == "stratified_kfold"
     )
     assert (
-        classification_target.cv_params["scoring"]
+        classification_target.tuning_params["scoring"]
         == "balanced_accuracy"
     )
     assert classification_target.probe_params["svm_rbf"]["C"] == 2.0
@@ -167,7 +165,7 @@ def test_resolve_step_spec_resolves_predictability_targets_independently() -> No
     assert regression_target.task == "regression"
     assert regression_target.probes == ["linear", "random_forest"]
     assert regression_target.cv_params["method"] == "kfold"
-    assert regression_target.cv_params["scoring"] == "r2"
+    assert regression_target.tuning_params["scoring"] == "r2"
     assert regression_target.cv_params["n_splits"] == 3
     assert regression_target.probe_params["linear"]["model"] == "ridge"
     assert regression_target.probe_params["linear"]["alpha"] == [0.1, 1.0]
@@ -218,6 +216,60 @@ def test_enabled_predictability_rejects_empty_targets_or_selections(
                 },
             }
         )
+
+
+@pytest.mark.parametrize(("task", "scoring"), [
+    ("classification", "f1_macro"),
+    ("classification", "matthews_corrcoef"),
+    ("classification", "precision_macro"),
+    ("regression", "neg_median_absolute_error"),
+    ("regression", "neg_root_mean_squared_error"),
+])
+def test_tuning_scoring_is_resolved_only_under_tuning(task, scoring):
+    param = "C" if task == "classification" else "alpha"
+    model = "logistic_regression" if task == "classification" else "ridge"
+    target = {
+        "task": task,
+        "selected": ["linear"],
+        "params": {"linear": {"model": model, param: [0.1, 1.0]}},
+        "tuning": {"enabled": True, "scoring": scoring},
+    }
+    config = EvaluationConfig.model_validate({
+        "source": {"anndata_path": "input.h5ad"},
+        "metrics": {"predictability": {"enabled": True, "targets": {"y": target}}},
+    })
+    spec = resolve_step_spec(
+        evaluation_config=config, has_embeddings=True, has_reconstructions=False,
+    ).predictability_targets[0]
+    assert spec.tuning_params["scoring"] == scoring
+    assert "scoring" not in spec.cv_params
+
+
+@pytest.mark.parametrize(("task", "scoring"), [
+    ("classification", "r2"),
+    ("regression", "accuracy"),
+    ("classification", "neg_median_absolute_error"),
+    ("regression", "matthews_corrcoef"),
+    ("regression", "precision_macro"),
+])
+def test_tuning_scoring_must_match_task(task, scoring):
+    target = {"task": task, "tuning": {"scoring": scoring}}
+    config = EvaluationConfig.model_validate({
+        "source": {"anndata_path": "input.h5ad"},
+        "metrics": {"predictability": {"enabled": True, "targets": {"y": target}}},
+    })
+    with pytest.raises(ValueError, match=r"tuning\.scoring"):
+        resolve_step_spec(
+            evaluation_config=config, has_embeddings=True, has_reconstructions=False,
+        )
+
+
+def test_cv_rejects_removed_scoring_option():
+    target = {"cv": {"scoring": "accuracy"}}
+    with pytest.raises(ValidationError, match=r"cv\.scoring"):
+        EvaluationConfig.model_validate({
+            "metrics": {"predictability": {"enabled": True, "targets": {"y": target}}},
+        })
 
 
 def test_predictability_resolution_error_identifies_target() -> None:

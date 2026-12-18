@@ -2,10 +2,9 @@ from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
 from typing import Any
-from numbers import Real
 import warnings
 
-from dataclasses import dataclass, asdict
+from dataclasses import asdict, dataclass
 
 import numpy as np
 import pandas as pd
@@ -13,7 +12,15 @@ import pandas as pd
 import anndata as ad
 
 from sklearn.base import clone
-from sklearn.metrics import get_scorer
+from sklearn.metrics import (
+    accuracy_score,
+    matthews_corrcoef,
+    mean_absolute_error,
+    median_absolute_error,
+    precision_recall_fscore_support,
+    r2_score,
+    root_mean_squared_error,
+)
 from sklearn.model_selection import GridSearchCV
 
 from sklearn.model_selection import (
@@ -50,12 +57,22 @@ class PredictabilityInputSpec:
 
 
 @dataclass(frozen=True)
-class PredictabilityProbeResult:
+class PredictabilityScore:
+    """One score across outer folds, preserving undefined fold positions."""
+
     fold_scores: list[float]
-    mean_score: float
-    std_score: float
+    mean: float
+    std: float
+    n_valid_folds: int
+
+
+@dataclass(frozen=True)
+class PredictabilityProbeResult:
+    scores: dict[str, PredictabilityScore]
     best_params_by_fold: dict[str, dict[str, Any]] | None
     tuned: bool
+    oof_predictions: np.ndarray
+    oof_folds: np.ndarray
 
 
 def build_predictability_cv(
@@ -86,7 +103,7 @@ def build_predictability_cv(
         Predictability task, either ``"classification"`` or ``"regression"``.
     cv_params
         Resolved outer CV parameters, including method, split count, optional
-        group key, shuffle behavior, random state, and scoring.
+        group key, shuffle behavior and random state.
     tuning_enabled
         Whether to construct an inner CV splitter for hyperparameter tuning.
     tuning_params
@@ -231,31 +248,79 @@ def resolve_predictability_inputs(
     )
 
 
+def _score_outer_fold(
+    task: PredictabilityTask,
+    y_true: np.ndarray,
+    y_pred: np.ndarray,
+) -> dict[str, float]:
+    """Compute all task scores from the same held-out predictions."""
+    if task == "classification":
+        precision, recall, f1, support = precision_recall_fscore_support(
+            y_true, y_pred, zero_division=0,
+        )
+        # Balanced accuracy averages recall over classes present in y_true.
+        # Macro precision and F1 include classes present only in predictions.
+        return {
+            "accuracy": float(accuracy_score(y_true, y_pred)),
+            "balanced_accuracy": float(recall[support > 0].mean()),
+            "matthews_corrcoef": float(matthews_corrcoef(y_true, y_pred)),
+            "precision_macro": float(precision.mean()),
+            "f1_macro": float(f1.mean()),
+            "f1_weighted": float(np.average(f1, weights=support)),
+        }
+
+    if task == "regression":
+        # A singleton or constant test target has no variance to explain.
+        return {
+            "r2": float(r2_score(y_true, y_pred)) if np.any(y_true != y_true[0]) else np.nan,
+            "neg_mean_absolute_error": -float(mean_absolute_error(y_true, y_pred)),
+            "neg_median_absolute_error": -float(median_absolute_error(y_true, y_pred)),
+            "neg_root_mean_squared_error": -float(root_mean_squared_error(y_true, y_pred)),
+        }
+
+    raise ValueError(f"Unknown predictability task {task!r}.")
+
+
+def _summarize_fold_scores(values: list[float]) -> PredictabilityScore:
+    """Keep undefined scores aligned with OOF fold IDs and omit them from aggregates."""
+    scores = np.asarray(values, dtype=float)
+    scores[~np.isfinite(scores)] = np.nan
+    valid = scores[~np.isnan(scores)]
+    return PredictabilityScore(
+        fold_scores=scores.tolist(),
+        mean=float(valid.mean()) if valid.size else np.nan,
+        std=float(valid.std(ddof=1)) if valid.size > 1 else np.nan,
+        n_valid_folds=int(valid.size),
+    )
+
+
 def evaluate_predictability_probe(
     *,
     input_spec: PredictabilityInputSpec,
     cv_spec: PredictabilityCVSpec,
     probe_spec: PredictabilityProbeSpec,
-    scoring: str,
-    tuning_enabled: bool,
+    task: PredictabilityTask,
+    tuning_scoring: str | None = None,
 ) -> PredictabilityProbeResult:
-    """Evaluate one predictability probe across outer CV folds."""
+    """Score a probe on every task metric and return predictions in input order.
+
+    An inner splitter enables tuning. Only the inner search uses
+    ``tuning_scoring`` to select hyperparameters.
+    """
 
     X = input_spec.X
     y = input_spec.y
     groups = input_spec.groups
 
-    scorer = get_scorer(scoring)
+    tuning_enabled = cv_spec.inner_cv is not None
 
     if cv_spec.use_groups and groups is None:
         raise ValueError(
             "Grouped predictability CV requires group labels, but groups=None."
         )
 
-    if tuning_enabled and cv_spec.inner_cv is None:
-        raise ValueError(
-            "Predictability tuning is enabled, but inner_cv is None."
-        )
+    if tuning_enabled and tuning_scoring is None:
+        raise ValueError("Predictability tuning requires a resolved tuning.scoring.")
 
     try:
         if cv_spec.use_groups:
@@ -277,8 +342,10 @@ def evaluate_predictability_probe(
             "Predictability cross-validation produced no outer folds."
         )
 
-    fold_scores: list[float] = []
+    fold_scores: dict[str, list[float]] = {}
     best_params_by_fold: dict[str, dict[str, Any]] = {}
+    oof_folds = np.full(len(y), -1, dtype=np.int32)
+    oof_predictions = None
 
     for fold_idx, (train_idx, test_idx) in enumerate(outer_splits):
         estimator = clone(probe_spec.estimator)
@@ -287,7 +354,7 @@ def evaluate_predictability_probe(
             search = GridSearchCV(
                 estimator=estimator,
                 param_grid=probe_spec.param_grid,
-                scoring=scoring,
+                scoring=tuning_scoring,
                 cv=cv_spec.inner_cv,
             )
 
@@ -327,45 +394,48 @@ def evaluate_predictability_probe(
                     f"{fold_idx}. Original error: {error}"
                 ) from error
 
-        fold_score = scorer(
-            fitted_estimator,
-            X[test_idx],
-            y[test_idx],
+        # Predict once, even for stochastic probes. The score calculation and
+        # the OOF export must use the very same draws.
+        predictions = np.asarray(fitted_estimator.predict(X[test_idx]))
+        if predictions.shape == (len(test_idx), 1):
+            predictions = predictions[:, 0]
+        if predictions.shape != (len(test_idx),):
+            raise RecoverableEvaluationStepError(
+                f"Expected one prediction per observation in outer fold {fold_idx}, "
+                f"got shape {predictions.shape}."
+            )
+        if pd.isna(predictions).any() or (
+            np.issubdtype(predictions.dtype, np.number) and not np.isfinite(predictions).all()
+        ):
+            raise RecoverableEvaluationStepError(
+                f"Non-finite predictability predictions in outer fold {fold_idx}."
+            )
+        if oof_predictions is None:
+            dtype = float if task == "regression" else y.dtype
+            oof_predictions = np.empty(len(y), dtype=dtype)
+        oof_predictions[test_idx] = predictions
+        oof_folds[test_idx] = fold_idx
+        for name, value in _score_outer_fold(task, y[test_idx], predictions).items():
+            fold_scores.setdefault(name, []).append(value)
+
+    if np.any(oof_folds < 0) or sum(len(test) for _, test in outer_splits) != len(y):
+        raise RecoverableEvaluationStepError(
+            "Outer CV must hold out every observation exactly once."
         )
 
-        if (
-            isinstance(fold_score, bool)
-            or not isinstance(fold_score, Real)
-        ):
-            raise TypeError(
-                "Predictability scorer must return a real numeric scalar, "
-                f"got {type(fold_score).__name__}."
-            )
-
-        normalized_score = float(fold_score)
-
-        if not np.isfinite(normalized_score):
-            raise RecoverableEvaluationStepError(
-                "Predictability scorer returned a non-finite value in outer "
-                f"fold {fold_idx}: {normalized_score!r}."
-            )
-
-        fold_scores.append(normalized_score)
-
     return PredictabilityProbeResult(
-        fold_scores=fold_scores,
-        mean_score=float(np.mean(fold_scores)),
-        std_score=(
-            float(np.std(fold_scores, ddof=1))
-            if len(fold_scores) > 1
-            else 0.0
-        ),
+        scores={
+            name: _summarize_fold_scores(values)
+            for name, values in fold_scores.items()
+        },
         best_params_by_fold=(
             best_params_by_fold
             if tuning_enabled
             else None
         ),
         tuned=tuning_enabled,
+        oof_predictions=oof_predictions,
+        oof_folds=oof_folds,
     )
 
 
@@ -492,8 +562,10 @@ def compute_predictability_metrics(
 ) -> ad.AnnData:
     """Compute and store cross-validated predictability metrics.
 
-    Results are stored under
+    All task scores and pooled per-class classification metrics are stored under
     `adata.uns["benchrep"]["metrics"]["predictability"][target_key]`.
+    Each probe records the `adata.obs` keys for its out-of-fold predictions
+    (original labels for classification) and zero-based outer fold indices.
     Existing results for the same target cause a recoverable error unless
     `overwrite=True`.
     """
@@ -501,9 +573,10 @@ def compute_predictability_metrics(
     if len(selected) == 0:
         raise ValueError("selected must contain at least one predictability probe.")
 
-    _check_predictability_metric_result_available(
+    previous_columns = _check_predictability_metric_result_available(
         adata,
         target_key=target_key,
+        selected=selected,
         overwrite=overwrite,
     )
 
@@ -513,10 +586,6 @@ def compute_predictability_metrics(
         probe_name: dict(params)
         for probe_name, params in probe_params.items()
     }
-
-    scoring = cv_params.get("scoring")
-    if scoring is None:
-        raise ValueError("cv_params must contain a resolved predictability scoring.")
 
     tuning_enabled = bool(tuning_params.get("enabled", False))
 
@@ -575,8 +644,8 @@ def compute_predictability_metrics(
                 input_spec=input_spec,
                 cv_spec=cv_spec,
                 probe_spec=probe_spec,
-                scoring=scoring,
-                tuning_enabled=tuning_enabled,
+                task=task,
+                tuning_scoring=tuning_params.get("scoring"),
             )
         except RecoverableEvaluationStepError as error:
             probe_failures[probe_name] = str(error)
@@ -591,21 +660,56 @@ def compute_predictability_metrics(
         probe_failures=probe_failures,
     )
 
+    summaries = {}
+    columns = {}
+    for name, probe in probe_results.items():
+        prediction_key, fold_key = _oof_keys(target_key, name)
+        summary = {
+            "scores": {metric: asdict(score) for metric, score in probe.scores.items()},
+            "best_params_by_fold": probe.best_params_by_fold,
+            "tuned": probe.tuned,
+            "oof_prediction_key": prediction_key,
+            "oof_fold_key": fold_key,
+        }
+        predictions = probe.oof_predictions
+        if class_labels is not None:
+            # Align metric arrays with class_labels. Labels such as PI3K/AKT
+            # cannot safely be used as HDF5 group names.
+            precision, recall, f1, support = precision_recall_fscore_support(
+                input_spec.y, predictions, labels=np.arange(len(class_labels)),
+                zero_division=0,
+            )
+            summary["per_class"] = {
+                "precision": precision.tolist(),
+                "recall": recall.tolist(),
+                "f1": f1.tolist(),
+                "support": support.tolist(),
+            }
+            predictions = label_encoder.inverse_transform(predictions)
+
+        summaries[name] = summary
+        columns[prediction_key] = predictions
+        columns[fold_key] = probe.oof_folds
+
     result = {
         "target_key": target_key,
         "task": task,
-        "scoring": scoring,
         "cv": dict(cv_params),
         "tuning": dict(tuning_params),
-        "probes": {
-            probe_name: asdict(probe_result)
-            for probe_name, probe_result in probe_results.items()
-        },
+        "probes": summaries,
     }
 
     if class_labels is not None:
         # Encoded class i corresponds to class_labels[i].
         result["class_labels"] = class_labels
+
+    # Replace a target only after its successful probes are ready. Remove
+    # stale columns for probes dropped or skipped during an overwrite.
+    for key in previous_columns.difference(columns):
+        if key in adata.obs:
+            del adata.obs[key]
+    for key, values in columns.items():
+        adata.obs[key] = values
 
     _store_predictability_metric_result(
         adata,
@@ -645,13 +749,19 @@ def _finalize_recoverable_predictability_probe_failures(
         )
 
 
+def _oof_keys(target_key: str, probe_name: str) -> tuple[str, str]:
+    prefix = f"oof_{target_key}_{probe_name}"
+    return f"{prefix}_prediction", f"{prefix}_fold"
+
+
 def _check_predictability_metric_result_available(
     adata: ad.AnnData,
     *,
     target_key: str,
+    selected: Sequence[str],
     overwrite: bool,
-) -> None:
-    """Check whether predictability results for the target can be written."""
+) -> set[str]:
+    """Return columns owned by this target and protect unrelated annotations."""
 
     predictability_results = (
         adata.uns
@@ -665,6 +775,21 @@ def _check_predictability_metric_result_available(
             "BenchRep predictability metrics already contain results for "
             f"{target_key!r}. Pass overwrite=True to replace them."
         )
+
+    previous = predictability_results.get(target_key, {}).get("probes", {})
+    owned = set()
+    for name, summary in previous.items():
+        keys = _oof_keys(target_key, name)
+        if (summary.get("oof_prediction_key"), summary.get("oof_fold_key")) == keys:
+            owned.update(keys)
+
+    for name in selected:
+        for key in _oof_keys(target_key, name):
+            if key in adata.obs and key not in owned:
+                raise RecoverableEvaluationStepError(
+                    f"Cannot store out-of-fold results in existing adata.obs[{key!r}]."
+                )
+    return owned
 
 
 def _store_predictability_metric_result(
@@ -687,13 +812,15 @@ def _store_predictability_metric_result(
                     target_key: {
                         "target_key": target_key,
                         "task": ...,
-                        "scoring": ...,
                         "cv": ...,
                         "tuning": ...,
                         "probes": {
-                            "dummy": {...},
-                            "linear": {...},
-                            "knn": {...},
+                            probe_name: {
+                                "scores": {metric_name: {...}},
+                                "oof_prediction_key": ...,
+                                "oof_fold_key": ...,
+                                ...
+                            },
                         },
                     },
                 },

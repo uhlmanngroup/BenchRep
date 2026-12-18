@@ -78,7 +78,6 @@ metrics:
           n_splits: 5
           shuffle: true
           random_state: 137
-          scoring: balanced_accuracy
 
         tuning:
           enabled: false

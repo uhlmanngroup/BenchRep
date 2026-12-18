@@ -144,7 +144,6 @@ metrics:
           group_key: acquisition_batch
           shuffle: true
           random_state: 137
-          scoring: balanced_accuracy
         tuning:
           enabled: false
         params:
@@ -191,7 +190,6 @@ metrics:
           group_key: acquisition_batch
           shuffle: true
           random_state: 137
-          scoring: r2
         tuning:
           enabled: false
         params:
@@ -235,9 +233,9 @@ metrics:
           n_splits: 5
           shuffle: true
           random_state: 137
-          scoring: balanced_accuracy
         tuning:
           enabled: true
+          scoring: balanced_accuracy
           inner_cv:
             n_splits: 3
         params:

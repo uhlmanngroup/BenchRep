@@ -114,9 +114,10 @@ def run_variant(
 
     rows = []
     for probe in PROBES:
-        metric_path = ("predictability", "label", "probes", probe)
-        mean_score = evaluation_result.get_metric(*metric_path, "mean_score")
-        std_score = evaluation_result.get_metric(*metric_path, "std_score")
+        score = evaluation_result.get_metric(
+            "predictability", "label", "probes", probe, "scores", "balanced_accuracy"
+        )
+        mean_score, std_score = score["mean"], score["std"]
         rows.append({
             "initialization": initialization,
             "probe": probe,

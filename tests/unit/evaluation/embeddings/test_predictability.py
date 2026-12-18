@@ -1,16 +1,54 @@
 """Tiny real estimators and CV grids; no large fitting workloads."""
 
+import json
 from copy import deepcopy
 
 import anndata as ad
 import numpy as np
 import pytest
 from sklearn.base import is_classifier, is_regressor
+from sklearn.metrics import (
+    accuracy_score,
+    balanced_accuracy_score,
+    f1_score,
+    matthews_corrcoef,
+    mean_absolute_error,
+    median_absolute_error,
+    precision_score,
+    r2_score,
+    root_mean_squared_error,
+)
 from sklearn.model_selection import GridSearchCV
 
 from benchrep.evaluation.embeddings import predictability as metrics
 from benchrep.evaluation.embeddings import predictability_probes as probes
 from benchrep.evaluation.utils import RecoverableEvaluationStepError
+from benchrep.records.evaluation_exports import save_evaluation_metrics_json
+
+
+def _assert_scores(scores, task, y, predictions, folds):
+    """Independently recompute all reported scores from the exported OOF rows."""
+    expected = {
+        "accuracy": accuracy_score,
+        "balanced_accuracy": balanced_accuracy_score,
+        "matthews_corrcoef": matthews_corrcoef,
+        "precision_macro": lambda a, b: precision_score(a, b, average="macro", zero_division=0),
+        "f1_macro": lambda a, b: f1_score(a, b, average="macro"),
+        "f1_weighted": lambda a, b: f1_score(a, b, average="weighted"),
+    } if task == "classification" else {
+        "r2": r2_score,
+        "neg_mean_absolute_error": lambda a, b: -mean_absolute_error(a, b),
+        "neg_median_absolute_error": lambda a, b: -median_absolute_error(a, b),
+        "neg_root_mean_squared_error": lambda a, b: -root_mean_squared_error(a, b),
+    }
+    assert scores.keys() == expected.keys()
+    for name, fn in expected.items():
+        values = [fn(y[folds == i], predictions[folds == i]) for i in np.unique(folds)]
+        score = scores[name]
+        assert score["fold_scores"] == pytest.approx(values)
+        assert score["mean"] == pytest.approx(np.mean(values))
+        assert score["std"] == pytest.approx(np.std(values, ddof=1))
+        assert score["n_valid_folds"] == len(values)
 
 
 @pytest.mark.parametrize("method,task", [
@@ -29,9 +67,16 @@ def test_nested_tuning_uses_only_outer_training_rows_and_groups(monkeypatch, met
     assert cv.use_groups == ("group" in method)
     outer = list(cv.outer_cv.split(x, y, groups if cv.use_groups else None))
     calls = []
+    criterion = {
+        "kfold": "neg_mean_absolute_error",
+        "stratified_kfold": "precision_macro",
+        "group_kfold": "neg_median_absolute_error",
+        "stratified_group_kfold": "matthews_corrcoef",
+    }[method]
 
     class CheckedSearch(GridSearchCV):
         def fit(self, X, y, **kwargs):
+            assert self.scoring == criterion
             train, test = outer[len(calls)]
             np.testing.assert_array_equal(X, x[train])
             np.testing.assert_array_equal(y, input_spec.y[train])
@@ -58,14 +103,16 @@ def test_nested_tuning_uses_only_outer_training_rows_and_groups(monkeypatch, met
     input_spec = metrics.PredictabilityInputSpec(x, y, groups if cv.use_groups else None)
     result = metrics.evaluate_predictability_probe(
         input_spec=input_spec, cv_spec=cv, probe_spec=probe,
-        scoring="accuracy" if classification else "neg_mean_squared_error",
-        tuning_enabled=True,
+        task=task, tuning_scoring=criterion,
     )
-    assert len(calls) == len(result.fold_scores) == 3
-    assert np.isfinite(result.fold_scores).all()
-    assert result.mean_score == pytest.approx(np.mean(result.fold_scores))
-    assert result.std_score == pytest.approx(np.std(result.fold_scores, ddof=1))
+    assert len(calls) == 3
     assert result.tuned is True
+    for fold, (_, test) in enumerate(outer):
+        np.testing.assert_array_equal(np.flatnonzero(result.oof_folds == fold), test)
+    _assert_scores(
+        {name: vars(score) for name, score in result.scores.items()},
+        task, y, result.oof_predictions, result.oof_folds,
+    )
     assert set(result.best_params_by_fold) == {"fold_0", "fold_1", "fold_2"}
     assert all(p[f"estimator__{parameter}"] in [0.5, 1.0]
                for p in result.best_params_by_fold.values())
@@ -122,8 +169,175 @@ def test_unusable_targets_or_groups_fail_before_fitting(target, groups, method, 
         metrics.compute_predictability_metrics(
             data, target_key="target", task=task, selected=["dummy"],
             probe_params={"dummy": {"strategy": "most_frequent"}},
-            cv_params=dict(method=method, n_splits=2, group_key="group",
-                           scoring="accuracy" if task == "classification" else "r2"),
+            cv_params=dict(method=method, n_splits=2, group_key="group"),
             tuning_params={"enabled": False},
         )
     assert "benchrep" not in data.uns
+
+
+def _classify(data, *, selected=("dummy",), overwrite=False):
+    metrics.compute_predictability_metrics(
+        data, target_key="phase", task="classification", selected=selected,
+        probe_params={"dummy": {"strategy": "most_frequent"}, "knn": {"n_neighbors": 1}},
+        cv_params=dict(method="stratified_kfold", n_splits=2,
+                       shuffle=True, random_state=137),
+        tuning_params={}, overwrite=overwrite,
+    )
+    return data.uns["benchrep"]["metrics"]["predictability"]["phase"]
+
+
+def test_per_class_report_and_decoded_predictions_round_trip(tmp_path):
+    data = ad.AnnData(np.arange(12.).reshape(6, 2))
+    data.obs_names = ["f", "a", "e", "b", "d", "c"]
+    data.obs["phase"] = ["G1/S", "M", "G1/S", "G1/S", "M", "G1/S"]
+    _classify(data, selected=("dummy", "knn"))
+    path = save_evaluation_metrics_json(adata=data, output_dir=tmp_path)
+    target = json.loads(path.read_text())["predictability"]["phase"]
+    assert target["class_labels"] == ["G1/S", "M"]
+    probe = target["probes"]["dummy"]
+    assert probe["per_class"]["support"] == [4, 2]
+    assert probe["per_class"]["precision"] == pytest.approx([2 / 3, 0])
+    assert probe["per_class"]["recall"] == [1, 0]
+    assert probe["per_class"]["f1"] == pytest.approx([0.8, 0])
+
+    data.write_h5ad(tmp_path / "probes.h5ad")
+    restored = ad.read_h5ad(tmp_path / "probes.h5ad")
+    saved = restored.uns["benchrep"]["metrics"]["predictability"]["phase"]
+    np.testing.assert_array_equal(saved["probes"]["dummy"]["per_class"]["support"], [4, 2])
+    assert restored.obs_names.equals(data.obs_names)
+    assert restored.obs[probe["oof_prediction_key"]].tolist() == ["G1/S"] * 6
+    assert "scoring" not in target and "scoring" not in target["cv"]
+    for name, entry in target["probes"].items():
+        assert {"fold_scores", "mean_score", "std_score"}.isdisjoint(entry)
+        obs = restored.obs
+        folds = obs[entry["oof_fold_key"]].to_numpy()
+        assert np.bincount(folds).tolist() == [3, 3]
+        for scores in (entry["scores"], saved["probes"][name]["scores"]):
+            _assert_scores(
+                scores, "classification", obs["phase"].to_numpy(),
+                obs[entry["oof_prediction_key"]].to_numpy(), folds,
+            )
+
+
+def test_fold_scores_with_a_class_missing_from_the_test_fold():
+    # Class 2 is predicted but absent from the ground truth on this fold.
+    scores = metrics._score_outer_fold(
+        "classification", np.array([0, 0, 0, 1]), np.array([0, 0, 2, 1]),
+    )
+    assert scores == pytest.approx({
+        "accuracy": 3 / 4,
+        "balanced_accuracy": (2 / 3 + 1) / 2,
+        "matthews_corrcoef": 5 / np.sqrt(60),
+        "precision_macro": 2 / 3,
+        "f1_macro": (0.8 + 1 + 0) / 3,
+        "f1_weighted": (0.8 * 3 + 1) / 4,
+    })
+
+
+def test_median_absolute_error_uses_the_fold_median_and_is_negated():
+    scores = metrics._score_outer_fold(
+        "regression", np.array([1, 2, 90]), np.array([0, 4, 0]),
+    )
+    assert scores["neg_median_absolute_error"] == -2
+    assert scores["neg_mean_absolute_error"] == -31
+
+
+def test_regression_keeps_fractional_predictions_for_integer_targets():
+    data = ad.AnnData(np.ones((8, 2)))
+    data.obs["value"] = np.arange(8)
+    metrics.compute_predictability_metrics(
+        data, target_key="value", task="regression", selected=["dummy"],
+        probe_params={"dummy": {"strategy": "mean"}},
+        cv_params=dict(method="kfold", n_splits=2, shuffle=False),
+        tuning_params={},
+    )
+    result = data.uns["benchrep"]["metrics"]["predictability"]["value"]
+    probe = result["probes"]["dummy"]
+    assert "per_class" not in probe
+    assert data.obs[probe["oof_prediction_key"]].tolist() == [5.5] * 4 + [1.5] * 4
+    _assert_scores(
+        probe["scores"], "regression", data.obs["value"].to_numpy(),
+        data.obs[probe["oof_prediction_key"]].to_numpy(),
+        data.obs[probe["oof_fold_key"]].to_numpy(),
+    )
+
+
+@pytest.mark.parametrize(("values", "valid"), [
+    ([0, 1, 2, 4, 5], 2),  # a singleton test fold
+    ([0, 0, 2, 3, 4, 4], 1),  # two constant test folds
+    ([0, 0, 2, 2, 4, 4], 0),
+])
+def test_undefined_r2_preserves_other_metrics_and_fold_positions(tmp_path, values, valid):
+    data = ad.AnnData(np.ones((len(values), 2)))
+    data.obs["value"] = values
+    metrics.compute_predictability_metrics(
+        data, target_key="value", task="regression", selected=["dummy"],
+        probe_params={"dummy": {"strategy": "mean"}},
+        cv_params=dict(method="kfold", n_splits=3, shuffle=False), tuning_params={},
+    )
+    path = save_evaluation_metrics_json(adata=data, output_dir=tmp_path)
+    probe = json.loads(path.read_text())["predictability"]["value"]["probes"]["dummy"]
+    scores = probe["scores"]
+    assert scores["neg_mean_absolute_error"]["n_valid_folds"] == 3
+    assert scores["neg_median_absolute_error"]["n_valid_folds"] == 3
+    assert scores["neg_root_mean_squared_error"]["n_valid_folds"] == 3
+    r2 = scores["r2"]
+    assert r2["n_valid_folds"] == valid
+    assert (r2["mean"] is None) == (valid == 0)
+    assert (r2["std"] is None) == (valid < 2)
+    data.write_h5ad(tmp_path / "regression.h5ad")
+    saved = ad.read_h5ad(tmp_path / "regression.h5ad")
+    saved_r2 = saved.uns["benchrep"]["metrics"]["predictability"]["value"][
+        "probes"]["dummy"]["scores"]["r2"]
+    for fold, value in enumerate(r2["fold_scores"]):
+        rows = saved.obs[probe["oof_fold_key"]] == fold
+        undefined = saved.obs.loc[rows, "value"].nunique() == 1
+        assert (value is None) == undefined
+        assert np.isnan(saved_r2["fold_scores"][fold]) == undefined
+    assert np.isfinite(saved.obs[probe["oof_prediction_key"]]).all()
+
+
+def test_each_outer_fold_calls_predict_once(monkeypatch):
+    draws = []
+    original = probes.DummyClassifier.predict
+
+    def record_draw(self, X):
+        prediction = original(self, X)
+        draws.append(prediction.copy())
+        return prediction
+
+    monkeypatch.setattr(probes.DummyClassifier, "predict", record_draw)
+    data = ad.AnnData(np.ones((12, 2)))
+    data.obs["phase"] = [10, 20] * 6
+    metrics.compute_predictability_metrics(
+        data, target_key="phase", task="classification", selected=["dummy"],
+        probe_params={"dummy": {"strategy": "uniform", "random_state": 137}},
+        cv_params=dict(method="kfold", n_splits=2, shuffle=False),
+        tuning_params={},
+    )
+    assert len(draws) == 2
+    probe = data.uns["benchrep"]["metrics"]["predictability"]["phase"]["probes"]["dummy"]
+    _assert_scores(
+        probe["scores"], "classification", data.obs["phase"].to_numpy(),
+        data.obs[probe["oof_prediction_key"]].to_numpy(),
+        data.obs[probe["oof_fold_key"]].to_numpy(),
+    )
+    np.testing.assert_array_equal(data.obs["oof_phase_dummy_prediction"],
+                                  np.array([10, 20])[np.concatenate(draws)])
+
+
+def test_overwrite_only_replaces_columns_owned_by_this_target():
+    data = ad.AnnData(np.ones((12, 2)))
+    data.obs["phase"] = [10, 20] * 6
+    data.obs["oof_phase_dummy_prediction"] = 42
+    with pytest.raises(RecoverableEvaluationStepError, match="oof_phase_dummy_prediction"):
+        _classify(data, overwrite=True)
+    assert (data.obs["oof_phase_dummy_prediction"] == 42).all()
+    assert "benchrep" not in data.uns
+    del data.obs["oof_phase_dummy_prediction"]
+
+    _classify(data, selected=("knn", "dummy"))
+    with pytest.raises(RecoverableEvaluationStepError, match="overwrite"):
+        _classify(data)
+    _classify(data, overwrite=True)
+    assert set(data.obs) == {"phase", "oof_phase_dummy_fold", "oof_phase_dummy_prediction"}

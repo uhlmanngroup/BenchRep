@@ -1339,6 +1339,8 @@ def resolve_enabled_if_explicit_and_available(
 # Predictability validation helpers
 CLASSIFICATION_SCORERS = {
     "balanced_accuracy",
+    "matthews_corrcoef",
+    "precision_macro",
     "f1_macro",
     "f1_weighted",
     "accuracy",
@@ -1347,6 +1349,7 @@ CLASSIFICATION_SCORERS = {
 REGRESSION_SCORERS = {
     "r2",
     "neg_mean_absolute_error",
+    "neg_median_absolute_error",
     "neg_root_mean_squared_error",
 }
 
@@ -1401,16 +1404,17 @@ def _resolve_predictability_cv_method(
     return method
 
 
-def _resolve_predictability_scoring(
+def _resolve_predictability_tuning_scoring(
     *,
     task: PredictabilityTask,
-    cv_params: dict[str, Any],
+    tuning_params: dict[str, Any],
 ) -> str:
-    scoring = cv_params.get("scoring")
+    """Resolve the inner search criterion independently of outer reporting."""
+    scoring = tuning_params.get("scoring")
 
     if scoring is not None and not isinstance(scoring, str):
         raise TypeError(
-            "cv.scoring must be a string or None, "
+            "tuning.scoring must be a string or None, "
             f"got {type(scoring).__name__}."
         )
 
@@ -1434,7 +1438,7 @@ def _resolve_predictability_scoring(
 
     if scoring not in valid_scorers:
         raise ValueError(
-            f"cv.scoring={scoring!r} "
+            f"tuning.scoring={scoring!r} "
             f"is not valid for task={task!r}."
         )
 
@@ -1625,12 +1629,12 @@ def _resolve_predictability_target(
         task=task,
         cv_params=cv_params,
     )
-    cv_params["scoring"] = _resolve_predictability_scoring(
-        task=task,
-        cv_params=cv_params,
-    )
 
     tuning_params = params_to_dict(target_config.tuning)
+    tuning_params["scoring"] = _resolve_predictability_tuning_scoring(
+        task=task,
+        tuning_params=tuning_params,
+    )
 
     if enabled:
         _validate_predictability_dummy_strategy(

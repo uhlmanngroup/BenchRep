@@ -1901,6 +1901,12 @@ class EvaluationCrossValidationConfig(_EvaluationConfigBaseModel):
     hyperparameter tuning is enabled, inner cross-validation uses the same
     strategy family within each outer training fold. Grouped strategies keep
     all observations belonging to the same group within one fold.
+
+    Classification reports accuracy, balanced accuracy, Matthews correlation
+    coefficient, macro precision, macro F1 and weighted F1. Regression reports
+    R², negative mean absolute error, negative median absolute error and
+    negative root mean squared error. Set
+    `tuning.scoring` to choose the hyperparameter selection criterion.
     """
 
     method: Literal[
@@ -1991,37 +1997,6 @@ class EvaluationCrossValidationConfig(_EvaluationConfigBaseModel):
         },
     )
 
-    scoring: Literal[
-        "balanced_accuracy",
-        "f1_macro",
-        "f1_weighted",
-        "accuracy",
-        "r2",
-        "neg_mean_absolute_error",
-        "neg_root_mean_squared_error",
-    ] | None = Field(
-        default=None,
-        description=(
-            "Scoring function used to evaluate probe performance and, when "
-            "tuning is enabled, select hyperparameters."
-        ),
-        json_schema_extra={
-            "omit_behavior": (
-                "Uses `balanced_accuracy` for classification and `r2` for "
-                "regression."
-            ),
-            "null_behavior": "Equivalent to omission.",
-            "notes": [
-                "`balanced_accuracy`, `f1_macro`, `f1_weighted`, and `accuracy` "
-                "are classification scorers.",
-                "`r2`, `neg_mean_absolute_error`, and "
-                "`neg_root_mean_squared_error` are regression scorers.",
-                "Negated error scorers follow scikit-learn's convention that "
-                "higher scores are better.",
-            ],
-        },
-    )
-
     @model_validator(mode="after")
     def validate_cv(self) -> EvaluationCrossValidationConfig:
         if (
@@ -2072,6 +2047,41 @@ class EvaluationCVTuningConfig(_EvaluationConfigBaseModel):
                 "for a selected probe.",
                 "List-valued probe parameters are rejected while tuning is "
                 "disabled.",
+            ],
+        },
+    )
+
+    scoring: Literal[
+        "balanced_accuracy",
+        "matthews_corrcoef",
+        "precision_macro",
+        "f1_macro",
+        "f1_weighted",
+        "accuracy",
+        "r2",
+        "neg_mean_absolute_error",
+        "neg_median_absolute_error",
+        "neg_root_mean_squared_error",
+    ] | None = Field(
+        default=None,
+        description=(
+            "Single score used by inner cross-validation to select "
+            "hyperparameters. Outer folds report all scores for the task."
+        ),
+        json_schema_extra={
+            "omit_behavior": (
+                "Uses `balanced_accuracy` for classification and `r2` for "
+                "regression."
+            ),
+            "null_behavior": "Equivalent to omission.",
+            "notes": [
+                "`accuracy`, `balanced_accuracy`, `matthews_corrcoef`, "
+                "`precision_macro`, `f1_macro` and `f1_weighted` are classification scorers.",
+                "`r2`, `neg_mean_absolute_error`, `neg_median_absolute_error` and "
+                "`neg_root_mean_squared_error` are regression scorers.",
+                "This setting has no effect when tuning is disabled.",
+                "Negated error scorers follow scikit-learn's convention that "
+                "higher scores are better.",
             ],
         },
     )
@@ -2676,7 +2686,10 @@ class EvaluationPredictabilityTargetConfig(_EvaluationConfigBaseModel):
 
     The enclosing `targets` mapping supplies the `adata.obs` target key.
     Registered probe builders construct supervised estimators that predict that
-    target from the embedding matrix. Results are stored under
+    target from the embedding matrix. Each probe reports all task scores
+    under `probes[probe_name]["scores"]`, with per-class results for
+    classification. The evaluated `adata.obs` stores out-of-fold predictions
+    and outer fold indices. Target summaries are stored under
     `adata.uns["benchrep"]["metrics"]["predictability"][target_key]`.
     """
 
@@ -2724,7 +2737,7 @@ class EvaluationPredictabilityTargetConfig(_EvaluationConfigBaseModel):
             "null_behavior": "Not allowed.",
             "notes": [
                 "The task determines the estimator family, default CV strategy, "
-                "default scorer, and task-dependent probe defaults.",
+                "reported scores, default tuning score, and probe defaults.",
             ],
         },
     )
@@ -2732,7 +2745,7 @@ class EvaluationPredictabilityTargetConfig(_EvaluationConfigBaseModel):
     cv: EvaluationCrossValidationConfig = Field(
         default_factory=EvaluationCrossValidationConfig,
         title="Cross-validation",
-        description="Outer cross-validation and scoring configuration.",
+        description="Outer cross-validation splits shared by the selected probes.",
         json_schema_extra={
             "omit_behavior": "Uses task-appropriate five-fold CV defaults.",
             "null_behavior": "Not allowed.",

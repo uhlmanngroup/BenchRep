@@ -315,7 +315,6 @@ def build_evaluation_config(
                             n_splits=5,
                             shuffle=True,
                             random_state=137,
-                            scoring="balanced_accuracy",
                         ),
                         tuning=EvaluationCVTuningConfig(
                             enabled=False,

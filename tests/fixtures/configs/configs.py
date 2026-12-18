@@ -491,7 +491,6 @@ def make_evaluation_metrics_config() -> EvaluationMetricsConfig:
                         group_key=None,
                         shuffle=True,
                         random_state=999,
-                        scoring="r2",
                     ),
                     tuning=EvaluationCVTuningConfig(
                         enabled=False,

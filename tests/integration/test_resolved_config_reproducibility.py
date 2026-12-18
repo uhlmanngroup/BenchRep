@@ -221,7 +221,7 @@ def _write_inheritance_heavy_evaluation_config(tmp_path: Path) -> Path:
     raw["metrics"]["predictability"]["targets"]["label"]["cv"][
         "method"
     ] = None
-    raw["metrics"]["predictability"]["targets"]["label"]["cv"][
+    raw["metrics"]["predictability"]["targets"]["label"]["tuning"][
         "scoring"
     ] = None
 
