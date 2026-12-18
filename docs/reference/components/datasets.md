@@ -33,6 +33,15 @@ For custom datasets and field-routed transforms, see [Extension interfaces](../i
         - validate_sample
       inherited_members: true
 
+::: benchrep.architecture.data.builtins.bbbc010.BBBC010Dataset
+    options:
+      heading_level: 2
+      members:
+        - __len__
+        - __getitem__
+        - validate_sample
+      inherited_members: true
+
 ::: benchrep.architecture.data.builtins.bbbc037.BBBC037Dataset
     options:
       heading_level: 2

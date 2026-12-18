@@ -2213,6 +2213,108 @@ class RandomSubsetConfig(_TrainingConfigBaseModel, Generic[StratumT]):
     )
 
 
+class BBBC010FiltersConfig(_TrainingConfigBaseModel):
+    """Restrict BBBC010 samples to wells satisfying both filters."""
+
+    wells: ColumnFilterConfig | None = Field(
+        None, description="Include or exclude well IDs such as `A01` and `C16`.",
+        json_schema_extra={"omit_behavior": "All wells.", "null_behavior": "Same as omission."},
+    )
+
+    treatments: ColumnFilterConfig | None = Field(
+        None, description="Include or exclude `ampicillin` or `untreated` wells.",
+        json_schema_extra={"omit_behavior": "Both conditions.", "null_behavior": "Same as omission."},
+    )
+
+
+class BBBC010DatasetParams(_TrainingConfigBaseModel):
+    """Configure whole-well images or individual worm crops from BBBC010.
+
+    Both levels use the expected well phenotype. Untreated wells have
+    `label=0` (`mostly_dead`) and ampicillin-treated wells have `label=1`
+    (`mostly_live`). Individual worms can differ from this expectation.
+    For weak supervision, keep worms from the same well in the same split.
+    """
+
+    root: PathInput = Field(
+        description="Cache directory for BBBC010 archives and extracted images.",
+        json_schema_extra={"omit_behavior": "Required.", "null_behavior": "Not allowed."},
+    )
+
+    sample_level: Literal["image", "worm"] = Field(
+        "image",
+        description=(
+            "Choose `image` for 100 whole wells (520 × 696) or `worm` for 1,407 "
+            "masked crops (160 × 160). Each worm inherits its well's label. "
+            "The sample ID is the well ID or the original worm ID, respectively."
+        ),
+        json_schema_extra={"omit_behavior": "Uses image.", "null_behavior": "Not allowed."},
+    )
+
+    channels: list[Literal["brightfield", "sytox"]] | None = Field(
+        None, min_length=1,
+        description=(
+            "Choose distinct channels in tensor order. Use `brightfield` for morphology. "
+            "The optional `sytox` channel shows the SYTOX Orange viability stain."
+        ),
+        json_schema_extra={"omit_behavior": "Brightfield only.", "null_behavior": "Same as omission."},
+    )
+
+    filters: BBBC010FiltersConfig | None = Field(
+        None, description="Select wells by ID or treatment before sampling.",
+        json_schema_extra={"omit_behavior": "All wells.", "null_behavior": "Same as omission."},
+    )
+
+    subset: RandomSubsetConfig[Literal["well", "treatment", "well_label"]] | None = Field(
+        None,
+        description=(
+            "Set `mode: random` and `max_samples` to limit the number of images or worms. "
+            "Optionally stratify by `well`, `treatment` or `well_label`. Stratification "
+            "by well samples individual worms from each well."
+        ),
+        json_schema_extra={"omit_behavior": "All eligible samples.", "null_behavior": "Same as omission."},
+    )
+
+    download: bool = Field(
+        False, strict=True,
+        description=(
+            "Fetch the image archive (about 66 MiB) and, for `worm` only, the individual "
+            "masks (about 2.7 MiB). Only selected wells and channels are extracted."
+        ),
+        json_schema_extra={"omit_behavior": "Use cached files only.", "null_behavior": "Not allowed."},
+    )
+
+    show_progress: bool = Field(
+        True, strict=True, description="Show download and extraction progress.",
+        json_schema_extra={"omit_behavior": "Enabled.", "null_behavior": "Not allowed."},
+    )
+
+    @field_validator("channels")
+    @classmethod
+    def unique_channels(cls, value):
+        if value is not None and len(value) != len(set(value)):
+            raise ValueError("Duplicate channels are not allowed.")
+        return value
+
+
+class BBBC010DatasetConfig(DatasetConfig[BBBC010DatasetParams]):
+    """Select C. elegans images from a live/dead assay with well-level labels.
+
+    [BBBC010](https://bbbc.broadinstitute.org/BBBC010) is available under
+    [CC0](https://creativecommons.org/publicdomain/zero/1.0/).
+    """
+
+    name: Literal["bbbc010"] = Field(
+        "bbbc010", description="Registered name of the built-in BBBC010 dataset.",
+        json_schema_extra={"omit_behavior": "Uses bbbc010.", "null_behavior": "Not allowed."},
+    )
+
+    params: BBBC010DatasetParams = Field(
+        description="Choose samples and channels. The default returns a brightfield image of shape `[1, 520, 696]`.",
+        json_schema_extra={"omit_behavior": "Required.", "null_behavior": "Not allowed."},
+    )
+
+
 class BBBC037FiltersConfig(_TrainingConfigBaseModel):
     """Keep fields of view that satisfy all filters before sampling.
 
@@ -2690,6 +2792,9 @@ def _dataset_config_discriminator(value: Any) -> str:
         if normalized_name in {"stl10", "stl_10"}:
             return "stl10"
 
+        if normalized_name == "bbbc010":
+            return "bbbc010"
+
         if normalized_name == "bbbc037":
             return "bbbc037"
 
@@ -2709,6 +2814,7 @@ SupportedDatasetConfig: TypeAlias = Annotated[
     Annotated[CIFAR10DatasetConfig, Tag("cifar10")]
     | Annotated[MNISTDatasetConfig, Tag("mnist")]
     | Annotated[STL10DatasetConfig, Tag("stl10")]
+    | Annotated[BBBC010DatasetConfig, Tag("bbbc010")]
     | Annotated[BBBC037DatasetConfig, Tag("bbbc037")]
     | Annotated[BBBC048DatasetConfig, Tag("bbbc048")]
     | Annotated[BBBC051DatasetConfig, Tag("bbbc051")]

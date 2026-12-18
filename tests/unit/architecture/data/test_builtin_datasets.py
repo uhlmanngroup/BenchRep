@@ -18,6 +18,7 @@ from benchrep.assembly.registries.core import DATASETS
         ("cifar_10", data.CIFAR10Dataset),
         ("stl10", data.STL10Dataset),
         ("stl_10", data.STL10Dataset),
+        ("bbbc010", data.BBBC010Dataset),
         ("bbbc037", data.BBBC037Dataset),
         ("bbbc048", data.BBBC048Dataset),
         ("bbbc051", data.BBBC051Dataset),

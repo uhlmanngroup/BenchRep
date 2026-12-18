@@ -112,6 +112,7 @@ def register_builtins() -> None:
             MNISTDataset,
             CIFAR10Dataset,
             STL10Dataset,
+            BBBC010Dataset,
             BBBC037Dataset,
             BBBC048Dataset,
             BBBC051Dataset,
@@ -183,6 +184,7 @@ def register_builtins() -> None:
         DATASETS._register_builtin("mnist", MNISTDataset)
         DATASETS._register_builtin("cifar10", CIFAR10Dataset, "cifar_10")
         DATASETS._register_builtin("stl10", STL10Dataset, "stl_10")
+        DATASETS._register_builtin("bbbc010", BBBC010Dataset)
         DATASETS._register_builtin("bbbc037", BBBC037Dataset)
         DATASETS._register_builtin("bbbc048", BBBC048Dataset)
         DATASETS._register_builtin("bbbc051", BBBC051Dataset)

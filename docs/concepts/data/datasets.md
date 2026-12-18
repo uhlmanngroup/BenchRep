@@ -15,6 +15,7 @@ Every built-in dataset returns an image tensor (`x`), an integer `label` and a `
 | [MNIST][benchrep.architecture.data.builtins.torchvision.MNISTDataset] | Grayscale digit<br>1 × 28 × 28                                         | 70,000 | 10 digits                           |
 | [CIFAR-10][benchrep.architecture.data.builtins.torchvision.CIFAR10Dataset] | RGB image<br>3 × 32 × 32                                               | 60,000 | 10 object classes                   |
 | [STL-10][benchrep.architecture.data.builtins.torchvision.STL10Dataset] | RGB image<br>3 × 96 × 96                                               | 113,000 | 10 object classes<br>13,000 labeled |
+| [BBBC010][benchrep.architecture.data.builtins.bbbc010.BBBC010Dataset] | *C. elegans* well or masked worm crop<br>1 × 520 × 696 or 1 × 160 × 160 | 100 wells<br>1,407 worms | 2 expected well phenotypes |
 | [BBBC037][benchrep.architecture.data.builtins.bbbc037.BBBC037Dataset] | Field of view (FOV)<br>Cell Painting on U2OS cells<br>5 × 1080 × 1080  | 9,251 | 29 pathways <sup>1</sup>                        |
 | [BBBC048][benchrep.architecture.data.builtins.bbbc048.BBBC048Dataset] | Single Jurkat cell<br>Imaging flow cytometry<br>2 × 66 × 66            | 32,266 | 7 cell-cycle phases                 |
 | [BBBC051][benchrep.architecture.data.builtins.bbbc051.BBBC051Dataset] | Renal tissue nuclear crop (DAPI)<br>Confocal microscopy<br>1 × 32 × 32 | 232,429 | 8 cell types                        |
@@ -34,6 +35,27 @@ The torchvision adapters return `uint8` images. Use a transform pipeline for con
 For CIFAR-10 and STL-10, consult the linked dataset sources for usage and attribution terms.
 
 ### Biological datasets
+
+#### BBBC010 · *C. elegans* live/dead assay
+
+Compare whole wells or individual worms after exposure to *Enterococcus faecalis*. The default `sample_level: image` returns one brightfield image per well. Set `sample_level: worm` for masked single-worm crops. To include the fluorescence readout used in the original survival assay, set `channels: [brightfield, sytox]`.
+
+- BenchRep assigns **well-level labels** from the control layout. The 52 ampicillin-treated wells (columns 1–12) are labeled `mostly_live` (1) and the 48 untreated wells (columns 13–24) are labeled `mostly_dead` (0).
+- `metadata` includes `well`, `treatment` and `well_label`. Each crop also carries its source `worm_id`.
+- There is **no predefined split**. Use `filters.wells.exclude` to hold out wells during training and `filters.wells.include` to select those wells for prediction.
+- The image archive is about **66 MiB**. Worm samples also require the individual masks (**2.7 MiB**). BenchRep extracts only the selected wells and channels.
+
+!!! note "Channel assignments"
+    The [BBBC010 description](https://bbbc.broadinstitute.org/BBBC010) incorrectly identifies channels 1 and 2 as brightfield and GFP, respectively. In the downloadable v2 archive, `w1` corresponds to SYTOX Orange fluorescence and `w2` to brightfield. BenchRep follows the acquisition metadata embedded in the TIFFs, consistent with the imaging modalities described by [Moy et al. (2009)](https://doi.org/10.1021/cb900084y).
+
+!!! warning "Weak supervision for individual worms"
+    Each worm inherits its well's label. [Moy et al. (2009), Fig. 1b](https://doi.org/10.1021/cb900084y) show that both control conditions can contain a mix of live and dead worms. [ShapeEmbed, Fig. 9](https://arxiv.org/abs/2507.01009) illustrates how individual worm shapes can disagree with the experimental labels. A probe scored against these labels measures agreement with the well condition. Individual viability remains unknown.
+
+    **Keep wells disjoint across splits.** The default `val_fraction` splits individual samples, so crops from the same well can appear in both sets. For validation by well, supply [separate training and validation datasets](datamodules.md#supply-your-own-partitions-or-loaders) with `val_fraction: 0`. For [predictability probes](../evaluation/predictability.md#estimate-performance-on-held-out-observations), use `stratified_group_kfold` with `group_key: well`.
+
+    To train without validation, set both `datamodule.val_fraction: 0` and `trainer.limit_val_batches: 0`. Choose a training metric for checkpointing and disable any callbacks that require validation metrics.
+
+[BBBC010](https://bbbc.broadinstitute.org/BBBC010) · [Moy et al. (2009)](https://doi.org/10.1021/cb900084y) · [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)
 
 #### BBBC037 · Gene overexpression in U2OS cells
 
@@ -133,7 +155,7 @@ Prediction exports contain the fields supported by the model's prediction interf
 !!! warning "Sample identity"
     The torchvision adapters number samples within each split. For example, MNIST's training and test sets both contain a sample with `sample_id=0`, but these are different images. When combining outputs, keep track of which dataset and split they came from.
 
-    BBBC037 identifies an FOV by plate, well, and site. BBBC048 uses the source cell ID. BBBC051 combines the tissue ID and source filename stem. These IDs stay fixed when you select a subset. For your own dataset, you can use identifiers such as filenames or cell IDs.
+    BBBC010 uses the well ID for images and the full worm ID for crops. BBBC037 identifies an FOV by plate, well, and site. BBBC048 uses the source cell ID. BBBC051 combines the tissue ID and source filename stem. These IDs stay fixed when you select a subset. For your own dataset, you can use identifiers such as filenames or cell IDs.
 
 ## Where validation happens
 
