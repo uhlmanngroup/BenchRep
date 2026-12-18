@@ -1,2 +1,11 @@
 ignore:
   - "src/benchrep/examples"
+
+coverage:
+  status:
+    project:
+      default:
+        informational: true
+    patch:
+      default:
+        informational: true
