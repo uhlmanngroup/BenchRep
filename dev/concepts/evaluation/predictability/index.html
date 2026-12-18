@@ -27,7 +27,7 @@
       
       
       <link rel="icon" href="../../../assets/images/favicon.png">
-      <meta name="generator" content="zensical-0.1.6">
+      <meta name="generator" content="zensical-0.1.7">
     
     
       
@@ -38,7 +38,7 @@
       
         
       
-      <link rel="stylesheet" href="../../../assets/stylesheets/classic/main.616b03a6.min.css">
+      <link rel="stylesheet" href="../../../assets/stylesheets/classic/main.8121bb91.min.css">
       
         
           
@@ -2239,6 +2239,34 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Results and implementation">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#per-class-metrics-and-out-of-fold-predictions" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Per-class metrics and out-of-fold predictions
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#implementation" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Implementation
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
     </ul>
@@ -3498,6 +3526,34 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Results and implementation">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#per-class-metrics-and-out-of-fold-predictions" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Per-class metrics and out-of-fold predictions
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#implementation" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Implementation
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
     </ul>
@@ -3592,8 +3648,29 @@
 <p>Omitting <code>selected</code> uses all listed probes except optional XGBoost. <code>selected: all</code> uses every registered probe. Predictability itself remains disabled until explicitly enabled, avoiding an unexpectedly expensive set of fits.</p>
 <p>As with <a href="../metrics/#select-metrics-and-parameters">metric groups</a>, probe settings are supplied by name under <code>params</code>, here within each target's configuration. When configuring <code>params.linear</code>, identify which estimator's parameters you are supplying: <code>model: logistic_regression</code> for classification or <code>model: ridge</code> for regression. Full parameters and dependency requirements appear in the <a href="../../../reference/schemas/evaluation/">evaluation schema reference</a> and <a href="../../../reference/components/">component catalogue</a>.</p>
 <h2 id="estimate-performance-on-held-out-observations">Estimate performance on held-out observations<a class="headerlink" href="#estimate-performance-on-held-out-observations" title="Permanent link">&para;</a></h2>
-<p>Probes are scored on held-out cross-validation folds. Defaults are 5 outer folds, stratified for classification and ordinary K-fold for regression, with seeded shuffling. The default scores are balanced accuracy and R², respectively.</p>
-<p>Probes for a target share its configured splitting strategy. Linear, k-NN, and RBF-SVM probes standardize features by default within each training fold, using a scikit-learn pipeline to keep test observations out of preprocessing fits.</p>
+<p>BenchRep uses five outer folds with seeded shuffling by default. It stratifies the folds for classification and uses ordinary K-fold for regression. Each probe predicts the held-out observations once per outer fold. BenchRep uses those predictions to compute <strong>all scores for the task</strong>, even when tuning is disabled.</p>
+<table>
+<thead>
+<tr>
+<th>Task</th>
+<th>Scores reported per outer fold</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Classification</td>
+<td><code>accuracy</code>, <code>balanced_accuracy</code>, <code>matthews_corrcoef</code>, <code>precision_macro</code>, <code>f1_macro</code>, <code>f1_weighted</code></td>
+</tr>
+<tr>
+<td>Regression</td>
+<td><code>r2</code>, <code>neg_mean_absolute_error</code>, <code>neg_median_absolute_error</code>, <code>neg_root_mean_squared_error</code></td>
+</tr>
+</tbody>
+</table>
+<p>Balanced accuracy averages recall across classes present in the test fold. Macro precision and macro F1 give equal weight to each class present in the true or predicted labels. A class with no predictions receives zero precision. Weighted F1 weights each class by its number of true observations in that fold.</p>
+<p>The Matthews correlation coefficient (MCC) measures the association between true and predicted labels for binary and multiclass targets. A score of 1 indicates perfect classification. If the probe predicts a single class throughout a fold, scikit-learn returns 0.</p>
+<p>Regression errors follow scikit-learn's higher-is-better convention. For example, a score of −0.3 for <code>neg_mean_absolute_error</code> means an MAE of 0.3. Median absolute error is less sensitive to unusually large errors than mean absolute error.</p>
+<p>All probes for a target use the same outer folds. With <code>cv.random_state: null</code> and shuffling enabled, these folds can change between runs but are shared within a run. Linear, k-NN, and RBF-SVM probes standardize features by default within each training fold, using a scikit-learn pipeline to keep test observations out of preprocessing fits.</p>
 <p>For related observations that should stay together, choose a grouped strategy and provide an observation column identifying the groups:</p>
 <div class="highlight"><pre><span></span><code><span class="nt">metrics</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">predictability</span><span class="p">:</span>
@@ -3623,6 +3700,7 @@
 <span class="w">        </span><span class="nt">selected</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">linear</span><span class="p p-Indicator">]</span>
 <span class="w">        </span><span class="nt">tuning</span><span class="p">:</span>
 <span class="w">          </span><span class="nt">enabled</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
+<span class="w">          </span><span class="nt">scoring</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">f1_macro</span>
 <span class="w">          </span><span class="nt">inner_cv</span><span class="p">:</span>
 <span class="w">            </span><span class="nt">n_splits</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">3</span>
 <span class="w">        </span><span class="nt">params</span><span class="p">:</span>
@@ -3630,16 +3708,63 @@
 <span class="w">            </span><span class="nt">model</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">logistic_regression</span>
 <span class="w">            </span><span class="nt">C</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">0.1</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">1.0</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">10.0</span><span class="p p-Indicator">]</span>
 </code></pre></div>
-<p>For each outer fold, an inner grid search selects parameters using only that outer fold's training observations. The chosen estimator then scores the untouched outer test observations. The inner splitter follows the outer strategy, including group boundaries when applicable, and uses the same scoring rule.</p>
-<p>Scalar parameters stay fixed; list-valued parameters define tuning candidates and require tuning to be enabled. Enabling tuning requires a candidate list for at least one selected probe. Note that the number of fits grows with the number of parameter combinations multiplied by the inner and outer fold counts.</p>
+<p>For each outer fold, an inner grid search selects parameters using only that fold's training observations. The inner splitter follows the outer strategy, including any group boundaries. In this example, the search chooses the value of <code>C</code> with the highest mean macro F1 across the three inner folds. BenchRep then refits the probe on the entire outer training fold and reports all classification scores on the outer test fold.</p>
+<p><code>tuning.scoring</code> selects a single criterion for the inner search from the scores listed above. It defaults to <code>balanced_accuracy</code> for classification and <code>r2</code> for regression. If supplied, it must match the task even when tuning is disabled.</p>
+<p>List-valued parameters define tuning candidates and require <code>tuning.enabled: true</code>. At least one selected probe must have a candidate list when tuning is enabled. Tuned probes share the same inner folds for each outer training set. BenchRep fits probes with only fixed parameters once per outer fold and records <code>tuned: false</code> for them.</p>
+<p>For each tuned probe, the number of inner fits is the number of candidate combinations multiplied by the inner and outer fold counts. Refitting the selected configuration adds one fit per outer fold.</p>
+<div class="admonition note">
+<p class="admonition-title">Choosing R² for tuning</p>
+<p>When tuning on R², <strong>each inner validation fold</strong> must contain at least two distinct target values. Otherwise, BenchRep skips the probes that require tuning and still evaluates fixed probes. Adjust the splits or choose an error metric such as <code>neg_mean_absolute_error</code>.</p>
+</div>
 <h2 id="results-and-implementation">Results and implementation<a class="headerlink" href="#results-and-implementation" title="Permanent link">&para;</a></h2>
-<p>For the target <code>label</code>, <code>evaluation_result.get_metric("predictability", "label")</code> returns its results. The target's <code>probes</code> mapping records each probe's fold scores, mean, sample standard deviation across folds, and selected parameters per fold when tuned. See <a href="../metrics/#read-the-results">Read the results</a> for AnnData storage and JSON export.</p>
-<p>Negated error scorers follow scikit-learn's higher-is-better convention. The workflow does not export a final fitted probe.</p>
+<p>In both <code>metrics.json</code> and <code>adata.uns["benchrep"]["metrics"]</code>, each target has a <code>probes</code> mapping. For example, the linear probe's macro F1 for the target <code>label</code> is available at <code>predictability.label.probes.linear.scores.f1_macro</code>. You can also read it from the workflow result.</p>
+<div class="highlight"><pre><span></span><code><span class="n">score</span> <span class="o">=</span> <span class="n">evaluation_result</span><span class="o">.</span><span class="n">get_metric</span><span class="p">(</span>
+    <span class="s2">"predictability"</span><span class="p">,</span> <span class="s2">"label"</span><span class="p">,</span> <span class="s2">"probes"</span><span class="p">,</span> <span class="s2">"linear"</span><span class="p">,</span> <span class="s2">"scores"</span><span class="p">,</span> <span class="s2">"f1_macro"</span>
+<span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">score</span><span class="p">[</span><span class="s2">"fold_scores"</span><span class="p">],</span> <span class="n">score</span><span class="p">[</span><span class="s2">"mean"</span><span class="p">],</span> <span class="n">score</span><span class="p">[</span><span class="s2">"std"</span><span class="p">])</span>
+</code></pre></div>
+<p>Each score records the values in outer fold order (<code>fold_scores</code>), the number of valid folds (<code>n_valid_folds</code>), their unweighted mean (<code>mean</code>) and sample standard deviation (<code>std</code>). If a test fold has a single observation or a constant target, R² is undefined. Its place in the list is preserved as <code>null</code> in JSON and <code>NaN</code> in AnnData. The other scores remain available. A mean requires at least one valid fold and a sample standard deviation requires at least two.</p>
+<p>For tuned probes, <code>best_params_by_fold</code> records the selected hyperparameters for each outer fold. The workflow does not export a final fitted probe. See <a href="../metrics/#read-the-results">Read the results</a> for AnnData storage and JSON export.</p>
+<h3 id="per-class-metrics-and-out-of-fold-predictions">Per-class metrics and out-of-fold predictions<a class="headerlink" href="#per-class-metrics-and-out-of-fold-predictions" title="Permanent link">&para;</a></h3>
+<p>Each <strong>out-of-fold (OOF) prediction</strong> comes from the probe fitted while that observation was held out. For classification and regression, BenchRep writes two columns per successful probe to the evaluated <code>adata.obs</code>, in the original observation order.</p>
+<table>
+<thead>
+<tr>
+<th>Example column</th>
+<th>Contents</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>oof_label_linear_prediction</code></td>
+<td>Predicted class in the original label encoding, or the numeric prediction for regression</td>
+</tr>
+<tr>
+<td><code>oof_label_linear_fold</code></td>
+<td>Zero-based index of the outer test fold, corresponding to an entry in <code>fold_scores</code></td>
+</tr>
+</tbody>
+</table>
+<p>For classification, <code>metrics.json</code> and <code>adata.uns["benchrep"]["metrics"]</code> also report <strong>precision, recall, F1, and support</strong> for each class in <code>class_labels</code> order. BenchRep pools the OOF predictions across all outer folds before computing these metrics. Support counts observations with that true label. A class the probe never predicts receives zero precision and F1. Metrics computed from pooled predictions can differ from the mean of the corresponding fold scores, particularly when folds differ in size or class composition.</p>
+<p>For example, to inspect the linear probe's per-class results and find misclassified observations:</p>
+<div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+
+<span class="n">target</span> <span class="o">=</span> <span class="n">evaluation_result</span><span class="o">.</span><span class="n">get_metric</span><span class="p">(</span><span class="s2">"predictability"</span><span class="p">,</span> <span class="s2">"label"</span><span class="p">)</span>
+<span class="n">probe</span> <span class="o">=</span> <span class="n">target</span><span class="p">[</span><span class="s2">"probes"</span><span class="p">][</span><span class="s2">"linear"</span><span class="p">]</span>
+<span class="n">report</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">probe</span><span class="p">[</span><span class="s2">"per_class"</span><span class="p">],</span> <span class="n">index</span><span class="o">=</span><span class="n">target</span><span class="p">[</span><span class="s2">"class_labels"</span><span class="p">])</span>
+
+<span class="n">obs</span> <span class="o">=</span> <span class="n">evaluation_result</span><span class="o">.</span><span class="n">adata</span><span class="o">.</span><span class="n">obs</span>
+<span class="n">prediction</span><span class="p">,</span> <span class="n">fold</span> <span class="o">=</span> <span class="n">probe</span><span class="p">[</span><span class="s2">"oof_prediction_key"</span><span class="p">],</span> <span class="n">probe</span><span class="p">[</span><span class="s2">"oof_fold_key"</span><span class="p">]</span>
+<span class="n">errors</span> <span class="o">=</span> <span class="n">obs</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">obs</span><span class="p">[</span><span class="s2">"label"</span><span class="p">]</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">()</span> <span class="o">!=</span> <span class="n">obs</span><span class="p">[</span><span class="n">prediction</span><span class="p">]</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">(),</span> <span class="p">[</span><span class="s2">"label"</span><span class="p">,</span> <span class="n">prediction</span><span class="p">,</span> <span class="n">fold</span><span class="p">]]</span>
+</code></pre></div>
+<p>The two keys in <code>metrics.json</code> point to the observation columns. Setting <code>overwrite: true</code> replaces the target's previous results and removes OOF columns for probes no longer included. BenchRep preserves unrelated observation columns and reports a recoverable error if a name conflicts.</p>
+<h3 id="implementation">Implementation<a class="headerlink" href="#implementation" title="Permanent link">&para;</a></h3>
 <p>During configuration resolution, each target becomes a <code>PredictabilityTargetSpec</code> containing its task, selected probes, and resolved probe, CV, and tuning settings. These objects are collected in the shared <code>EvaluationStepSpec</code>'s <code>predictability_targets</code> field.</p>
 <p><code>compute_predictability_metrics()</code> runs as a separate AnnData pipeline step for each target. It validates the target data and calls <code>resolve_predictability_inputs()</code>, which returns a <code>PredictabilityInputSpec</code> containing feature, target, and optional group arrays. The coordinator then encodes classification labels. <code>build_predictability_cv()</code> returns a <code>PredictabilityCVSpec</code> containing the outer splitter, optional inner splitter, and whether grouping is required.</p>
 <p>Registered probe builders return a <code>PredictabilityProbeSpec</code> containing an estimator and its parameter grid. When standardization is enabled, the builder wraps the estimator in a scikit-learn pipeline and adjusts tuning parameter names to address the wrapped estimator. See the <a href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/evaluation/embeddings/predictability_probes.py">probe builders</a>.</p>
-<p><code>evaluate_predictability_probe()</code> clones the estimator for each outer fold. Without tuning, it fits on that fold's training observations and scores its test observations. With tuning, <code>GridSearchCV</code> selects parameters through inner CV and refits the best configuration on the full outer training fold before scoring the outer test fold. Grouped tuning receives only the corresponding training-fold group labels. The function returns a <code>PredictabilityProbeResult</code>, which the coordinator stores under the probe's name. See the <a href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/evaluation/embeddings/predictability.py">predictability runner</a>.</p>
-<p>Recoverable split or fitting failures and non-finite scores invalidate the affected probe's entire result, rather than retaining an incomplete set of fold scores. Successful probes are retained when another fails recoverably; if all selected probes fail, the target's step fails. Unexpected exceptions propagate. Other analyses continue after recoverable failures according to the <a href="../inputs/#implementation">pipeline's failure rules</a>.</p>
+<p><code>evaluate_predictability_probe()</code> clones the estimator for each outer fold. Without tuning, it fits on that fold's training observations and scores its test observations. With tuning, <code>GridSearchCV</code> selects parameters through inner CV and refits the best configuration on the full outer training fold before scoring the outer test fold. For grouped CV, BenchRep uses only the outer training groups to generate each set of inner splits, then passes those indices to <code>GridSearchCV</code>. The function returns a <code>PredictabilityProbeResult</code> containing the score summaries, tuning results, OOF predictions and fold indices. See the <a href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/evaluation/embeddings/predictability.py">predictability runner</a>.</p>
+<p>For k-NN, choose <code>n_neighbors</code> no larger than the smallest training set used for prediction, including inner training sets when tuning. If an outer training set contains too few observations for the fitted k-NN probe, BenchRep skips that probe.</p>
+<p>A recoverable split or fitting failure, a non-finite best inner score, or non-finite predictions invalidate the affected probe's entire result. BenchRep retains successful probes. If all selected probes fail, the target's step fails. Unexpected exceptions propagate. Other analyses continue after recoverable failures according to the <a href="../inputs/#implementation">pipeline's failure rules</a>.</p>
 
 
 
@@ -3738,7 +3863,7 @@
       <script id="__config" type="application/json">{"annotate":null,"base":"../../..","features":["navigation.tabs","navigation.indexes","navigation.footer","content.code.copy","content.action.view"],"redirect":null,"search":"../../../assets/javascripts/workers/search.719e0d91.min.js","tags":null,"translations":{"clipboard.copied":"Copied to clipboard","clipboard.copy":"Copy to clipboard","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 more on this page","search.result.more.other":"# more on this page","search.result.none":"No matching documents","search.result.one":"1 matching document","search.result.other":"# matching documents","search.result.placeholder":"Type to start searching","search.result.term.missing":"Missing","select.version":"Select version"},"version":{"provider":"mike"}}</script>
     
     
-      <script src="../../../assets/javascripts/bundle.6e080b7b.min.js"></script>
+      <script src="../../../assets/javascripts/bundle.40ef154a.min.js"></script>
       
       
         <script src="../../../javascripts/reference-navigation.js"></script>
