@@ -468,6 +468,35 @@ def test_update_config_preserves_checkpoint_monitor_presence(checkpointing):
     assert "trainer" not in base.model_fields_set
 
 
+@pytest.mark.parametrize("updates,error,match", [
+    ({"trainer..max_epochs": 2}, ValueError, "Invalid config path"),
+    ({"trainer": {}, "trainer.max_epochs": 2}, ValueError, "Overlapping"),
+    ({"trainer.max_epochs": 2, "trainer": {}}, ValueError, "Overlapping"),
+    ({"losses.reconstruction.-1.weight": 0.5}, KeyError, "zero-based"),
+    ({"losses.reconstruction.2.weight": 0.5}, KeyError, "out of range"),
+    ({"losses.reconstruction.0.weigth": 0.5}, KeyError, "weigth"),
+])
+def test_invalid_update_paths_leave_the_base_unchanged(updates, error, match):
+    base = make_training_config()
+    original = base.model_dump(exclude_unset=True)
+    # Apply a valid replacement first to check that a later error leaves no partial edit.
+    changes = {"losses.reconstruction.0.weight": 0.25, **updates}
+    with pytest.raises(error, match=match):
+        update_config(base, changes, context=_CONTEXTS[TrainingConfig])
+    assert base.model_dump(exclude_unset=True) == original
+
+
+@pytest.mark.parametrize("contents,error,match", [
+    ("# only a comment", ValueError, "empty"),
+    ("- trainer", TypeError, "mapping"),
+])
+def test_composition_requires_a_top_level_yaml_mapping(tmp_path, contents, error, match):
+    path = tmp_path / "training.yaml"
+    path.write_text(contents, encoding="utf-8")
+    with pytest.raises(error, match=match):
+        compose_effective_config(schema=TrainingConfig, context=_CONTEXTS[TrainingConfig], config=path)
+
+
 def test_update_config_preserves_presence_in_replacements_and_list_edits():
     """A whole-section replacement owns its fields. A list edit affects one item."""
     base = PredictionConfig.model_validate({
