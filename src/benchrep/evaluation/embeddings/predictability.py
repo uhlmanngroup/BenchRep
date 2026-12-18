@@ -29,6 +29,8 @@ from sklearn.model_selection import (
     StratifiedGroupKFold,
     StratifiedKFold,
 )
+from sklearn.neighbors import KNeighborsClassifier, KNeighborsRegressor
+from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import LabelEncoder
 
 from benchrep.evaluation.utils import (
@@ -54,6 +56,18 @@ class PredictabilityInputSpec:
     X: np.ndarray
     y: np.ndarray
     groups: np.ndarray | None
+
+
+_Split = tuple[np.ndarray, np.ndarray]
+
+
+@dataclass(frozen=True)
+class _PredictabilitySplits:
+    """Shared indices for one target. Inner indices are local to each training fold."""
+
+    outer: list[_Split]
+    inner: list[list[_Split]] | None = None
+    tuning_error: str | None = None
 
 
 @dataclass(frozen=True)
@@ -86,14 +100,12 @@ def build_predictability_cv(
 
     The outer CV splitter is always created and is used to estimate final probe
     performance. If hyperparameter tuning is enabled, an inner CV splitter is
-    also created and should be passed to ``GridSearchCV`` within each outer
-    training fold.
+    also created to split each outer training fold for ``GridSearchCV``.
 
     The inner splitter follows the same CV family as the outer splitter:
     non-grouped methods use KFold/StratifiedKFold, while grouped methods use
-    GroupKFold/StratifiedGroupKFold. When ``use_groups`` is True, downstream
-    fitting code must pass the corresponding training-fold groups to both outer
-    splitting and inner tuning.
+    GroupKFold/StratifiedGroupKFold. Grouped inner splits use only the group
+    labels of the corresponding outer training observations.
 
     Splits share method, shuffle, and random_state.
 
@@ -256,7 +268,7 @@ def _score_outer_fold(
     """Compute all task scores from the same held-out predictions."""
     if task == "classification":
         precision, recall, f1, support = precision_recall_fscore_support(
-            y_true, y_pred, zero_division=0,
+            y_true, y_pred, average=None, zero_division=0,
         )
         # Balanced accuracy averages recall over classes present in y_true.
         # Macro precision and F1 include classes present only in predictions.
@@ -294,88 +306,120 @@ def _summarize_fold_scores(values: list[float]) -> PredictabilityScore:
     )
 
 
-def evaluate_predictability_probe(
-    *,
+def _prepare_predictability_splits(
     input_spec: PredictabilityInputSpec,
     cv_spec: PredictabilityCVSpec,
-    probe_spec: PredictabilityProbeSpec,
-    task: PredictabilityTask,
-    tuning_scoring: str | None = None,
-) -> PredictabilityProbeResult:
-    """Score a probe on every task metric and return predictions in input order.
-
-    An inner splitter enables tuning. Only the inner search uses
-    ``tuning_scoring`` to select hyperparameters.
-    """
-
-    X = input_spec.X
-    y = input_spec.y
-    groups = input_spec.groups
-
-    tuning_enabled = cv_spec.inner_cv is not None
-
+    tuning_scoring: str | None,
+) -> _PredictabilitySplits:
+    """Draw folds once per target, including when the splitter has no fixed seed."""
+    X, y = input_spec.X, input_spec.y
+    groups = input_spec.groups if cv_spec.use_groups else None
     if cv_spec.use_groups and groups is None:
         raise ValueError(
             "Grouped predictability CV requires group labels, but groups=None."
         )
 
-    if tuning_enabled and tuning_scoring is None:
-        raise ValueError("Predictability tuning requires a resolved tuning.scoring.")
-
     try:
-        if cv_spec.use_groups:
-            outer_splits = list(
-                cv_spec.outer_cv.split(X, y, groups)
-            )
-        else:
-            outer_splits = list(
-                cv_spec.outer_cv.split(X, y)
-            )
+        outer = list(cv_spec.outer_cv.split(X, y, groups))
     except ValueError as error:
         raise RecoverableEvaluationStepError(
             "Predictability cross-validation could not split the available "
             f"data. Original error: {error}"
         ) from error
 
-    if not outer_splits:
+    if not outer:
         raise RecoverableEvaluationStepError(
             "Predictability cross-validation produced no outer folds."
         )
+    if cv_spec.inner_cv is None:
+        return _PredictabilitySplits(outer)
+
+    # A bad inner split only affects probes with a parameter grid.
+    inner = []
+    for fold_idx, (train_idx, _) in enumerate(outer):
+        train_y = y[train_idx]
+        train_groups = groups[train_idx] if groups is not None else None
+        try:
+            # These splitters need only the row count, labels and optional groups.
+            # Use row IDs to avoid copying the embedding matrix.
+            splits = list(cv_spec.inner_cv.split(train_idx, train_y, train_groups))
+        except ValueError as error:
+            return _PredictabilitySplits(
+                outer, tuning_error=f"Cannot split outer fold {fold_idx} for tuning: {error}"
+            )
+
+        if tuning_scoring == "r2":
+            for inner_idx, (_, validation_idx) in enumerate(splits):
+                values = train_y[validation_idx]
+                if values.size < 2 or np.all(values == values[0]):
+                    return _PredictabilitySplits(
+                        outer,
+                        tuning_error=(
+                            "R² tuning requires at least two distinct target values in "
+                            f"each validation fold. Check outer fold {fold_idx}, inner "
+                            f"fold {inner_idx}. Change the splits or use an error metric "
+                            "such as 'neg_mean_absolute_error'."
+                        ),
+                    )
+        inner.append(splits)
+    return _PredictabilitySplits(outer, inner)
+
+
+def evaluate_predictability_probe(
+    *,
+    input_spec: PredictabilityInputSpec,
+    cv_spec: PredictabilityCVSpec | _PredictabilitySplits,
+    probe_spec: PredictabilityProbeSpec,
+    task: PredictabilityTask,
+    tuning_scoring: str | None = None,
+) -> PredictabilityProbeResult:
+    """Score one probe and return its predictions in input order.
+
+    The target coordinator supplies shared indices. A standalone call can
+    instead supply the splitters returned by ``build_predictability_cv``.
+    """
+    X, y = input_spec.X, input_spec.y
+    splits = (
+        _prepare_predictability_splits(input_spec, cv_spec, tuning_scoring)
+        if isinstance(cv_spec, PredictabilityCVSpec)
+        else cv_spec
+    )
+    if probe_spec.param_grid and splits.tuning_error is not None:
+        raise RecoverableEvaluationStepError(splits.tuning_error)
+
+    inner_splits = splits.inner if probe_spec.param_grid else None
+    if inner_splits is not None and tuning_scoring is None:
+        raise ValueError("Predictability tuning requires a resolved tuning.scoring.")
 
     fold_scores: dict[str, list[float]] = {}
     best_params_by_fold: dict[str, dict[str, Any]] = {}
     oof_folds = np.full(len(y), -1, dtype=np.int32)
     oof_predictions = None
 
-    for fold_idx, (train_idx, test_idx) in enumerate(outer_splits):
+    for fold_idx, (train_idx, test_idx) in enumerate(splits.outer):
         estimator = clone(probe_spec.estimator)
 
-        if tuning_enabled:
+        if inner_splits is not None:
             search = GridSearchCV(
                 estimator=estimator,
                 param_grid=probe_spec.param_grid,
                 scoring=tuning_scoring,
-                cv=cv_spec.inner_cv,
+                cv=inner_splits[fold_idx],
             )
 
             try:
-                if cv_spec.use_groups:
-                    search.fit(
-                        X[train_idx],
-                        y[train_idx],
-                        groups=groups[train_idx],
-                    )
-                else:
-                    search.fit(
-                        X[train_idx],
-                        y[train_idx],
-                    )
+                search.fit(X[train_idx], y[train_idx])
             except (ValueError, np.linalg.LinAlgError) as error:
                 raise RecoverableEvaluationStepError(
                     "Predictability probe tuning failed in outer fold "
                     f"{fold_idx}. Original error: {error}"
                 ) from error
 
+            if not np.isfinite(search.best_score_):
+                raise RecoverableEvaluationStepError(
+                    f"Non-finite best inner CV score for {tuning_scoring!r} in "
+                    f"outer fold {fold_idx}. Check the parameter grid and splits."
+                )
             fitted_estimator = search.best_estimator_
             best_params_by_fold[f"fold_{fold_idx}"] = {
                 str(key): _to_h5ad_safe_scalar(value)
@@ -393,6 +437,18 @@ def evaluate_predictability_probe(
                     "Predictability probe fitting failed in outer fold "
                     f"{fold_idx}. Original error: {error}"
                 ) from error
+
+        # k-NN accepts an oversized neighborhood at fit time but cannot predict.
+        model = (
+            fitted_estimator[-1] if isinstance(fitted_estimator, Pipeline)
+            else fitted_estimator
+        )
+        if isinstance(model, (KNeighborsClassifier, KNeighborsRegressor)):
+            if model.n_neighbors > model.n_samples_fit_:
+                raise RecoverableEvaluationStepError(
+                    f"n_neighbors={model.n_neighbors} exceeds the {model.n_samples_fit_} "
+                    f"training observations in outer fold {fold_idx}."
+                )
 
         # Predict once, even for stochastic probes. The score calculation and
         # the OOF export must use the very same draws.
@@ -418,7 +474,7 @@ def evaluate_predictability_probe(
         for name, value in _score_outer_fold(task, y[test_idx], predictions).items():
             fold_scores.setdefault(name, []).append(value)
 
-    if np.any(oof_folds < 0) or sum(len(test) for _, test in outer_splits) != len(y):
+    if np.any(oof_folds < 0) or sum(len(test) for _, test in splits.outer) != len(y):
         raise RecoverableEvaluationStepError(
             "Outer CV must hold out every observation exactly once."
         )
@@ -428,12 +484,8 @@ def evaluate_predictability_probe(
             name: _summarize_fold_scores(values)
             for name, values in fold_scores.items()
         },
-        best_params_by_fold=(
-            best_params_by_fold
-            if tuning_enabled
-            else None
-        ),
-        tuned=tuning_enabled,
+        best_params_by_fold=best_params_by_fold or None,
+        tuned=inner_splits is not None,
         oof_predictions=oof_predictions,
         oof_folds=oof_folds,
     )
@@ -445,7 +497,6 @@ def _validate_predictability_data_preconditions(
     target_key: str,
     task: PredictabilityTask,
     cv_params: Mapping[str, Any],
-    tuning_params: Mapping[str, Any],
 ) -> None:
     """Validate data-dependent predictability requirements."""
 
@@ -537,17 +588,6 @@ def _validate_predictability_data_preconditions(
                 f"n_splits={n_splits} and min_class_count={min_class_count}."
             )
 
-    if tuning_params.get("enabled", False):
-        inner_cv = tuning_params.get("inner_cv", {})
-        inner_n_splits = int(inner_cv.get("n_splits", 3))
-
-        if inner_n_splits > adata.n_obs:
-            raise RecoverableEvaluationStepError(
-                "Predictability tuning inner_cv.n_splits cannot exceed "
-                "adata.n_obs, got "
-                f"inner_n_splits={inner_n_splits} and n_obs={adata.n_obs}."
-            )
-
 
 def compute_predictability_metrics(
         adata: ad.AnnData,
@@ -601,7 +641,6 @@ def compute_predictability_metrics(
         target_key=target_key,
         task=task,
         cv_params=cv_params,
-        tuning_params=tuning_params,
     )
 
     input_spec = resolve_predictability_inputs(
@@ -621,6 +660,9 @@ def compute_predictability_metrics(
             groups=input_spec.groups,
         )
         class_labels = label_encoder.classes_.tolist()
+
+    tuning_scoring = tuning_params.get("scoring")
+    splits = _prepare_predictability_splits(input_spec, cv_spec, tuning_scoring)
 
     probe_results: dict[str, PredictabilityProbeResult] = {}
     probe_failures: dict[str, str] = {}
@@ -642,10 +684,10 @@ def compute_predictability_metrics(
         try:
             probe_results[probe_name] = evaluate_predictability_probe(
                 input_spec=input_spec,
-                cv_spec=cv_spec,
+                cv_spec=splits,
                 probe_spec=probe_spec,
                 task=task,
-                tuning_scoring=tuning_params.get("scoring"),
+                tuning_scoring=tuning_scoring,
             )
         except RecoverableEvaluationStepError as error:
             probe_failures[probe_name] = str(error)
@@ -677,7 +719,7 @@ def compute_predictability_metrics(
             # cannot safely be used as HDF5 group names.
             precision, recall, f1, support = precision_recall_fscore_support(
                 input_spec.y, predictions, labels=np.arange(len(class_labels)),
-                zero_division=0,
+                average=None, zero_division=0,
             )
             summary["per_class"] = {
                 "precision": precision.tolist(),

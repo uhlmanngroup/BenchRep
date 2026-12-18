@@ -80,15 +80,17 @@ def test_nested_tuning_uses_only_outer_training_rows_and_groups(monkeypatch, met
             train, test = outer[len(calls)]
             np.testing.assert_array_equal(X, x[train])
             np.testing.assert_array_equal(y, input_spec.y[train])
+            # GridSearchCV gets the exact local splits already checked by BenchRep.
+            assert "groups" not in kwargs
+            local_groups = groups[train] if cv.use_groups else None
             if cv.use_groups:
-                np.testing.assert_array_equal(kwargs["groups"], groups[train])
                 assert set(groups[train]).isdisjoint(groups[test])
-            else:
-                assert "groups" not in kwargs
-            for inner_train, inner_test in self.cv.split(X, y, kwargs.get("groups")):
+            expected = cv.inner_cv.split(X, y, local_groups)
+            for (inner_train, inner_test), (a, b) in zip(self.cv, expected, strict=True):
+                np.testing.assert_array_equal(inner_train, a)
+                np.testing.assert_array_equal(inner_test, b)
                 assert set(X[inner_train, 0]).isdisjoint(X[inner_test, 0])
                 if cv.use_groups:
-                    local_groups = kwargs["groups"]
                     assert set(local_groups[inner_train]).isdisjoint(local_groups[inner_test])
             calls.append(train)
             return super().fit(X, y, **kwargs)
@@ -341,3 +343,145 @@ def test_overwrite_only_replaces_columns_owned_by_this_target():
         _classify(data)
     _classify(data, overwrite=True)
     assert set(data.obs) == {"phase", "oof_phase_dummy_fold", "oof_phase_dummy_prediction"}
+
+
+def test_unseeded_probes_share_both_levels_and_only_grids_are_tuned(monkeypatch, tmp_path):
+    data = ad.AnnData(np.arange(48.).reshape(24, 2))
+    data.obs["y"] = [0, 1] * 12
+    data.obs["group"] = np.repeat(np.arange(6), 4)
+    calls = []
+
+    class CheckedSearch(GridSearchCV):
+        def fit(self, X, y, **kwargs):
+            assert self.param_grid
+            calls.append((X[:, 0].tolist(), [(a.tolist(), b.tolist()) for a, b in self.cv]))
+            return super().fit(X, y, **kwargs)
+
+    monkeypatch.setattr(metrics, "GridSearchCV", CheckedSearch)
+    metrics.compute_predictability_metrics(
+        data, target_key="y", task="classification", selected=["dummy", "linear", "knn"],
+        probe_params={
+            "dummy": {"strategy": "most_frequent"},
+            "linear": {"model": "logistic_regression", "C": [0.5, 1.0]},
+            "knn": {"n_neighbors": [1, 3]},
+        },
+        cv_params=dict(method="group_kfold", group_key="group", n_splits=3,
+                       shuffle=True, random_state=None),
+        tuning_params={"enabled": True, "scoring": "accuracy", "inner_cv": {"n_splits": 2}},
+    )
+    assert len(calls) == 6
+    assert calls[:3] == calls[3:]
+    folds = data.obs["oof_y_dummy_fold"]
+    assert set(folds) == {0, 1, 2}
+    assert (folds.groupby(data.obs["group"]).nunique() == 1).all()
+    for name in ("linear", "knn"):
+        np.testing.assert_array_equal(folds, data.obs[f"oof_y_{name}_fold"])
+
+    path = save_evaluation_metrics_json(adata=data, output_dir=tmp_path)
+    data.write_h5ad(tmp_path / "tuning.h5ad")
+    saved = ad.read_h5ad(tmp_path / "tuning.h5ad")
+    for results in (json.loads(path.read_text()), saved.uns["benchrep"]["metrics"]):
+        target = results["predictability"]["y"]
+        assert target["tuning"]["enabled"]
+        assert not target["probes"]["dummy"]["tuned"]
+        assert target["probes"]["dummy"].get("best_params_by_fold") is None
+        for name in ("linear", "knn"):
+            probe = target["probes"][name]
+            assert probe["tuned"] and len(probe["best_params_by_fold"]) == 3
+
+
+def _tune_ridge(data, scoring, n_splits):
+    metrics.compute_predictability_metrics(
+        data, target_key="y", task="regression", selected=["linear", "dummy"],
+        probe_params={
+            "linear": {"model": "ridge", "alpha": [1000.0, 0.01]},
+            "dummy": {"strategy": "mean"},
+        },
+        cv_params=dict(method="kfold", n_splits=2, shuffle=False),
+        tuning_params={"enabled": True, "scoring": scoring, "inner_cv": {"n_splits": n_splits}},
+    )
+    return data.uns["benchrep"]["metrics"]["predictability"]["y"]["probes"]
+
+
+@pytest.mark.parametrize("values,inner", [
+    ([0, 1, 2, 3, 4, 5], 3),             # singleton validation folds
+    ([1, 1, 2, 2, 3, 3, 4, 4], 2),       # constant validation folds
+    ([1, 1, 2, 3, 4, 5, 6, 7], 2),       # one invalid fold in the second outer split
+])
+def test_undefined_inner_r2_skips_only_the_tuned_probe(values, inner):
+    data = ad.AnnData(np.arange(len(values) * 2.).reshape(-1, 2))
+    data.obs["y"] = values
+    other = data.copy()
+    with pytest.warns(RuntimeWarning, match="Skipped.*linear.*R².*inner fold"):
+        results = _tune_ridge(data, "r2", inner)
+    assert set(results) == {"dummy"}
+    assert set(data.obs) == {"y", "oof_y_dummy_prediction", "oof_y_dummy_fold"}
+    # The same validation targets are usable for absolute error.
+    results = _tune_ridge(other, "neg_mean_absolute_error", inner)
+    assert results["linear"]["tuned"] and not results["dummy"]["tuned"]
+
+
+def test_valid_inner_r2_selects_the_less_regularized_ridge_on_linear_data():
+    data = ad.AnnData(np.arange(12., dtype=float)[:, None])
+    data.obs["y"] = 2 * data.X[:, 0] + 1
+    result = _tune_ridge(data, "r2", 3)["linear"]
+    assert result["best_params_by_fold"] == {
+        "fold_0": {"estimator__alpha": 0.01},
+        "fold_1": {"estimator__alpha": 0.01},
+    }
+
+
+def test_impossible_inner_split_leaves_fixed_probe_available():
+    data = ad.AnnData(np.arange(16.).reshape(8, 2))
+    data.obs["y"] = np.arange(8)
+    with pytest.warns(RuntimeWarning, match="Skipped.*linear.*Cannot split outer fold"):
+        results = _tune_ridge(data, "r2", 9)
+    assert set(results) == {"dummy"}
+
+
+@pytest.mark.filterwarnings("ignore:Scoring failed")
+@pytest.mark.filterwarnings("ignore:One or more of the test scores are non-finite")
+def test_all_invalid_candidate_scores_cannot_select_a_winner():
+    data = ad.AnnData(np.arange(16.).reshape(8, 2))
+    data.obs["y"] = np.arange(8)
+    # Both candidates fit the outer training set, but neither fits an inner training set.
+    with pytest.raises(RecoverableEvaluationStepError, match="Non-finite best inner CV score"):
+        metrics.compute_predictability_metrics(
+            data, target_key="y", task="regression", selected=["knn"],
+            probe_params={"knn": {"n_neighbors": [3, 4]}},
+            cv_params=dict(method="kfold", n_splits=2, shuffle=False),
+            tuning_params={"enabled": True, "scoring": "neg_mean_absolute_error",
+                           "inner_cv": {"n_splits": 2}},
+        )
+    assert set(data.obs) == {"y"} and "benchrep" not in data.uns
+
+
+@pytest.mark.parametrize("task,standardize", [("classification", True), ("regression", False)])
+def test_infeasible_knn_leaves_successful_probes_intact(task, standardize):
+    data = ad.AnnData(np.arange(16.).reshape(8, 2))
+    data.obs["y"] = [0, 1] * 4
+    settings = dict(
+        target_key="y", task=task,
+        probe_params={
+            "knn": {"n_neighbors": 5, "standardize": standardize},
+            "dummy": {"strategy": "mean" if task == "regression" else "most_frequent"},
+        },
+        cv_params=dict(method="kfold", n_splits=2, shuffle=False), tuning_params={},
+    )
+    with pytest.raises(RecoverableEvaluationStepError, match="All selected.*n_neighbors=5"):
+        metrics.compute_predictability_metrics(data, selected=["knn"], **settings)
+    assert set(data.obs) == {"y"} and "benchrep" not in data.uns
+    with pytest.warns(RuntimeWarning, match="Skipped.*knn.*n_neighbors=5"):
+        metrics.compute_predictability_metrics(data, selected=["dummy", "knn"], **settings)
+    assert set(data.uns["benchrep"]["metrics"]["predictability"]["y"]["probes"]) == {"dummy"}
+    assert set(data.obs) == {"y", "oof_y_dummy_prediction", "oof_y_dummy_fold"}
+
+
+def test_nonfinite_predictions_skip_only_the_affected_probe(monkeypatch):
+    data = ad.AnnData(np.arange(16.).reshape(8, 2))
+    data.obs["phase"] = [0, 1] * 4
+    monkeypatch.setattr(probes.DummyClassifier, "predict", lambda self, X: np.full(len(X), np.nan))
+    with pytest.warns(RuntimeWarning, match="Skipped.*dummy.*Non-finite"):
+        result = _classify(data, selected=("dummy", "knn"))
+    assert set(result["probes"]) == {"knn"}
+    assert set(data.obs) == {"phase", "oof_phase_knn_prediction", "oof_phase_knn_fold"}

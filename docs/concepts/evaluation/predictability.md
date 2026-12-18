@@ -51,7 +51,7 @@ The Matthews correlation coefficient (MCC) measures the association between true
 
 Regression errors follow scikit-learn's higher-is-better convention. For example, a score of −0.3 for `neg_mean_absolute_error` means an MAE of 0.3. Median absolute error is less sensitive to unusually large errors than mean absolute error.
 
-Probes for a target share its configured splitting strategy. Linear, k-NN, and RBF-SVM probes standardize features by default within each training fold, using a scikit-learn pipeline to keep test observations out of preprocessing fits.
+All probes for a target use the same outer folds. With `cv.random_state: null` and shuffling enabled, these folds can change between runs but are shared within a run. Linear, k-NN, and RBF-SVM probes standardize features by default within each training fold, using a scikit-learn pipeline to keep test observations out of preprocessing fits.
 
 For related observations that should stay together, choose a grouped strategy and provide an observation column identifying the groups:
 
@@ -99,9 +99,14 @@ metrics:
 
 For each outer fold, an inner grid search selects parameters using only that fold's training observations. The inner splitter follows the outer strategy, including any group boundaries. In this example, the search chooses the value of `C` with the highest mean macro F1 across the three inner folds. BenchRep then refits the probe on the entire outer training fold and reports all classification scores on the outer test fold.
 
-`tuning.scoring` selects a single criterion for the inner search from the scores listed above. It defaults to `balanced_accuracy` for classification and `r2` for regression. It has no effect when tuning is disabled.
+`tuning.scoring` selects a single criterion for the inner search from the scores listed above. It defaults to `balanced_accuracy` for classification and `r2` for regression. If supplied, it must match the task even when tuning is disabled.
 
-Scalar parameters stay fixed; list-valued parameters define tuning candidates and require tuning to be enabled. Enabling tuning requires a candidate list for at least one selected probe. Note that the number of fits grows with the number of parameter combinations multiplied by the inner and outer fold counts.
+List-valued parameters define tuning candidates and require `tuning.enabled: true`. At least one selected probe must have a candidate list when tuning is enabled. Tuned probes share the same inner folds for each outer training set. BenchRep fits probes with only fixed parameters once per outer fold and records `tuned: false` for them.
+
+For each tuned probe, the number of inner fits is the number of candidate combinations multiplied by the inner and outer fold counts. Refitting the selected configuration adds one fit per outer fold.
+
+!!! note "Choosing R² for tuning"
+    When tuning on R², **each inner validation fold** must contain at least two distinct target values. Otherwise, BenchRep skips the probes that require tuning and still evaluates fixed probes. Adjust the splits or choose an error metric such as `neg_mean_absolute_error`.
 
 ## Results and implementation
 
@@ -153,6 +158,8 @@ During configuration resolution, each target becomes a `PredictabilityTargetSpec
 
 Registered probe builders return a `PredictabilityProbeSpec` containing an estimator and its parameter grid. When standardization is enabled, the builder wraps the estimator in a scikit-learn pipeline and adjusts tuning parameter names to address the wrapped estimator. See the [probe builders](https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/evaluation/embeddings/predictability_probes.py).
 
-`evaluate_predictability_probe()` clones the estimator for each outer fold. Without tuning, it fits on that fold's training observations and scores its test observations. With tuning, `GridSearchCV` selects parameters through inner CV and refits the best configuration on the full outer training fold before scoring the outer test fold. Grouped tuning receives only the corresponding training-fold group labels. The function returns a `PredictabilityProbeResult` containing the score summaries, tuning results, OOF predictions and fold indices. See the [predictability runner](https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/evaluation/embeddings/predictability.py).
+`evaluate_predictability_probe()` clones the estimator for each outer fold. Without tuning, it fits on that fold's training observations and scores its test observations. With tuning, `GridSearchCV` selects parameters through inner CV and refits the best configuration on the full outer training fold before scoring the outer test fold. For grouped CV, BenchRep uses only the outer training groups to generate each set of inner splits, then passes those indices to `GridSearchCV`. The function returns a `PredictabilityProbeResult` containing the score summaries, tuning results, OOF predictions and fold indices. See the [predictability runner](https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/evaluation/embeddings/predictability.py).
 
-Recoverable split or fitting failures and non-finite predictions invalidate the affected probe's entire result. Successful probes are retained when another fails recoverably; if all selected probes fail, the target's step fails. Unexpected exceptions propagate. Other analyses continue after recoverable failures according to the [pipeline's failure rules](inputs.md#implementation).
+For k-NN, choose `n_neighbors` no larger than the smallest training set used for prediction, including inner training sets when tuning. If an outer training set contains too few observations for the fitted k-NN probe, BenchRep skips that probe.
+
+A recoverable split or fitting failure, a non-finite best inner score, or non-finite predictions invalidate the affected probe's entire result. BenchRep retains successful probes. If all selected probes fail, the target's step fails. Unexpected exceptions propagate. Other analyses continue after recoverable failures according to the [pipeline's failure rules](inputs.md#implementation).

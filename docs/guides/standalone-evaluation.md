@@ -153,12 +153,13 @@ metrics:
           linear:
             model: logistic_regression
             C: [0.1, 1.0, 10.0]
+            class_weight: balanced
         overwrite: false
 ```
 
 At the target level, `selected` names the probes to run, `task` sets classification or regression, and `cv` defines the outer folds. Every probe reports all scores for its task. `overwrite: false` protects existing results for this target in `adata.uns["benchrep"]["metrics"]["predictability"]`.
 
-Under `params`, each probe in `selected` has its own settings. Here, `params.dummy.strategy` makes the baseline predict the most frequent batch in each training fold, and `params.linear.model` selects logistic regression.
+The dummy baseline predicts the most frequent batch in each outer training fold and skips the inner search. For logistic regression, `class_weight: balanced` gives observations from less frequent batches more weight during fitting.
 
 With `tuning.enabled: true`, BenchRep uses lists under tunable probe settings as search candidates and keeps scalar settings fixed. For each outer fold, a three-fold search within its training data picks the `C` with the highest mean balanced accuracy (`tuning.scoring`). Both probes then report all [classification scores](../concepts/evaluation/predictability.md#estimate-performance-on-held-out-observations) on the held-out observations. To use a fixed `C`, disable tuning and set `params.linear.C` to a scalar such as `1.0`.
 
