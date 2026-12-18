@@ -123,13 +123,13 @@ Most analyses use `adata.X`. In this YAML, UMAP and Leiden explicitly use `X`, w
 
 Configure predictability one target at a time under `metrics.predictability.targets`. Each key names a column in `adata.obs` that the probes try to predict from the saved embeddings. All three targets include a dummy baseline that predicts without using the embeddings.
 
-| Target | Task and score | Five-fold split | Probes                                                                  |
+| Target | Task | Five-fold split | Probes                                                                  |
 | --- | --- | --- |-------------------------------------------------------------------------|
-| `digit_label` | Classification, balanced accuracy | `stratified_group_kfold` holds out entire acquisition batches while aiming for similar digit proportions across folds. | Dummy, logistic regression, k-nearest neighbors, random forest, RBF-SVM |
-| `mean_stroke_width` | Regression, R² | `group_kfold` holds out entire acquisition batches. | Dummy, regression counterparts of the digit probes, plus XGBoost        |
-| `acquisition_batch` | Classification, balanced accuracy | `stratified_kfold` distributes examples from each batch across folds. | Dummy and logistic regression                                           |
+| `digit_label` | Classification | `stratified_group_kfold` holds out entire acquisition batches while aiming for similar digit proportions across folds. | Dummy, logistic regression, k-nearest neighbors, random forest, RBF-SVM |
+| `mean_stroke_width` | Regression | `group_kfold` holds out entire acquisition batches. | Dummy, regression counterparts of the digit probes, plus XGBoost        |
+| `acquisition_batch` | Classification | `stratified_kfold` distributes examples from each batch across folds. | Dummy and logistic regression                                           |
 
-The first two targets use `cv.group_key: acquisition_batch` to test whether digit identity and stroke width are predictable on unseen batches. The batch target asks whether batch identity itself is predictable. Its configuration also shows how a baseline and a tuned probe can share the same splits and scoring:
+The first two targets use `cv.group_key: acquisition_batch` to test whether digit identity and stroke width are predictable on unseen batches. The batch target asks whether batch identity itself is predictable. Its configuration pairs a dummy baseline with a tuned linear probe on the same outer folds.
 
 ```yaml
 metrics:
@@ -142,9 +142,9 @@ metrics:
         cv:
           method: stratified_kfold
           n_splits: 5
-          scoring: balanced_accuracy
         tuning:
           enabled: true
+          scoring: balanced_accuracy
           inner_cv:
             n_splits: 3
         params:
@@ -156,11 +156,11 @@ metrics:
         overwrite: false
 ```
 
-At the target level, `selected` names the probes to run, `task` sets classification or regression, and `cv` sets the splits and scoring shared by those probes. `overwrite: false` protects existing results for this target in `adata.uns["benchrep"]["metrics"]["predictability"]`.
+At the target level, `selected` names the probes to run, `task` sets classification or regression, and `cv` defines the outer folds. Every probe reports all scores for its task. `overwrite: false` protects existing results for this target in `adata.uns["benchrep"]["metrics"]["predictability"]`.
 
 Under `params`, each probe in `selected` has its own settings. Here, `params.dummy.strategy` makes the baseline predict the most frequent batch in each training fold, and `params.linear.model` selects logistic regression.
 
-With `tuning.enabled: true`, BenchRep uses lists under tunable probe settings as search candidates and keeps scalar settings fixed. For each outer fold, a three-fold search within its training data picks `C`. The resulting logistic regression is then scored on the outer fold’s held-out data. To use a fixed `C`, disable tuning and set `params.linear.C` to a scalar such as `1.0`.
+With `tuning.enabled: true`, BenchRep uses lists under tunable probe settings as search candidates and keeps scalar settings fixed. For each outer fold, a three-fold search within its training data picks the `C` with the highest mean balanced accuracy (`tuning.scoring`). Both probes then report all [classification scores](../concepts/evaluation/predictability.md#estimate-performance-on-held-out-observations) on the held-out observations. To use a fixed `C`, disable tuning and set `params.linear.C` to a scalar such as `1.0`.
 
 Use `inspect_registry("predictability_probe")` to list probe names. For the settings each probe accepts, see the [evaluation schema reference](../reference/schemas/evaluation.md). For split strategies and tuning options, see [Predictability probes](../concepts/evaluation/predictability.md).
 
@@ -243,17 +243,18 @@ If an expected output is missing, check `evaluation_result.status_report.status`
 | K-means silhouette score | `clustering.internal.kmeans.metrics.silhouette.value` |
 | K-means adjusted Rand index against digit labels | `clustering.external.kmeans.metrics.adjusted_rand_index.value` |
 | Mean of each embedding dimension | `embedding.metrics.mean.values` |
-| Digit-label linear probe scores | `predictability.digit_label.probes.linear` |
+| Digit-label linear probe, mean balanced accuracy | `predictability.digit_label.probes.linear.scores.balanced_accuracy.mean` |
 | Global reconstruction MAE | `reconstruction.metrics.global.mae.value` |
 | Reconstruction MAE for the morphology channel | `reconstruction.metrics.per_channel.morphology.mae.value` |
 
-The probe entry contains `fold_scores`, `mean_score`, and `std_score`. For a tuned probe, it also records the selected parameters in `best_params_by_fold`.
+Each entry under `scores` contains `fold_scores`, `mean`, `std` and `n_valid_folds`. A tuned probe also records the selected parameters in `best_params_by_fold`.
 
 To retrieve the digit-label linear probe’s mean balanced accuracy from Python, pass the same keys in order to [`get_metric()`][benchrep.workflows.evaluate.EvaluationWorkflowResult.get_metric]:
 
 ```python
 score = evaluation_result.get_metric(
-    "predictability", "digit_label", "probes", "linear", "mean_score"
+    "predictability", "digit_label", "probes", "linear",
+    "scores", "balanced_accuracy", "mean",
 )
 print(f"Linear-probe balanced accuracy: {score:.1%}")
 ```

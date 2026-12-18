@@ -229,7 +229,7 @@ The script passes each prediction manifest to [`evaluate()`][benchrep.evaluate] 
 
 | Analysis | Configuration used here |
 | --- | --- |
-| [Predictability](../concepts/evaluation/predictability.md) | Five-fold balanced accuracy for a dummy baseline, logistic regression, cosine-distance k-NN, and a random forest |
+| [Predictability](../concepts/evaluation/predictability.md) | Five-fold classification scores for a dummy baseline, logistic regression, cosine-distance k-NN, and a random forest |
 | [Clustering](../concepts/evaluation/reductions-clustering.md) | K-means and Leiden, with internal metrics and agreement with class labels |
 | [Embedding metrics](../concepts/evaluation/metrics.md) | Feature standard deviations and quantiles |
 | [Figure exports](../concepts/evaluation/figures.md) | PCA, UMAP, and t-SNE projections colored by class label, saved as PNG and SVG |
@@ -270,7 +270,7 @@ See [Evaluate external outputs](standalone-evaluation.md) for a broader demonstr
 
 ### Compare the scores
 
-The script uses [`get_metric()`][benchrep.workflows.evaluate.EvaluationWorkflowResult.get_metric] to retrieve each probe's mean balanced accuracy and fold standard deviation, then writes them alongside the run manifest paths to the comparison CSV. See [Inspect the result](first-workflow-chain.md#inspect-the-result) for metric retrieval.
+BenchRep reports all six classification scores for each probe in `metrics.json`. Here, we use balanced accuracy to compare the two initializations. The script uses [`get_metric()`][benchrep.workflows.evaluate.EvaluationWorkflowResult.get_metric] to retrieve `mean` and `std` from each probe's `scores.balanced_accuracy` entry, then writes them alongside the run manifest paths to the comparison CSV. See [Inspect the result](first-workflow-chain.md#inspect-the-result) for metric retrieval.
 
 The table shows balanced accuracy from one run (mean ± standard deviation across five folds). The comparison CSV also includes the dummy baseline.
 

@@ -38,7 +38,18 @@ As with [metric groups](metrics.md#select-metrics-and-parameters), probe setting
 
 ## Estimate performance on held-out observations
 
-Probes are scored on held-out cross-validation folds. Defaults are 5 outer folds, stratified for classification and ordinary K-fold for regression, with seeded shuffling. The default scores are balanced accuracy and R², respectively.
+BenchRep uses five outer folds with seeded shuffling by default. It stratifies the folds for classification and uses ordinary K-fold for regression. Each probe predicts the held-out observations once per outer fold. BenchRep uses those predictions to compute **all scores for the task**, even when tuning is disabled.
+
+| Task | Scores reported per outer fold |
+| --- | --- |
+| Classification | `accuracy`, `balanced_accuracy`, `matthews_corrcoef`, `precision_macro`, `f1_macro`, `f1_weighted` |
+| Regression | `r2`, `neg_mean_absolute_error`, `neg_median_absolute_error`, `neg_root_mean_squared_error` |
+
+Balanced accuracy averages recall across classes present in the test fold. Macro precision and macro F1 give equal weight to each class present in the true or predicted labels. A class with no predictions receives zero precision. Weighted F1 weights each class by its number of true observations in that fold.
+
+The Matthews correlation coefficient (MCC) measures the association between true and predicted labels for binary and multiclass targets. A score of 1 indicates perfect classification. If the probe predicts a single class throughout a fold, scikit-learn returns 0.
+
+Regression errors follow scikit-learn's higher-is-better convention. For example, a score of −0.3 for `neg_mean_absolute_error` means an MAE of 0.3. Median absolute error is less sensitive to unusually large errors than mean absolute error.
 
 Probes for a target share its configured splitting strategy. Linear, k-NN, and RBF-SVM probes standardize features by default within each training fold, using a scikit-learn pipeline to keep test observations out of preprocessing fits.
 
@@ -77,6 +88,7 @@ metrics:
         selected: [linear]
         tuning:
           enabled: true
+          scoring: f1_macro
           inner_cv:
             n_splits: 3
         params:
@@ -85,15 +97,55 @@ metrics:
             C: [0.1, 1.0, 10.0]
 ```
 
-For each outer fold, an inner grid search selects parameters using only that outer fold's training observations. The chosen estimator then scores the untouched outer test observations. The inner splitter follows the outer strategy, including group boundaries when applicable, and uses the same scoring rule.
+For each outer fold, an inner grid search selects parameters using only that fold's training observations. The inner splitter follows the outer strategy, including any group boundaries. In this example, the search chooses the value of `C` with the highest mean macro F1 across the three inner folds. BenchRep then refits the probe on the entire outer training fold and reports all classification scores on the outer test fold.
+
+`tuning.scoring` selects a single criterion for the inner search from the scores listed above. It defaults to `balanced_accuracy` for classification and `r2` for regression. It has no effect when tuning is disabled.
 
 Scalar parameters stay fixed; list-valued parameters define tuning candidates and require tuning to be enabled. Enabling tuning requires a candidate list for at least one selected probe. Note that the number of fits grows with the number of parameter combinations multiplied by the inner and outer fold counts.
 
 ## Results and implementation
 
-For the target `label`, `evaluation_result.get_metric("predictability", "label")` returns its results. The target's `probes` mapping records each probe's fold scores, mean, sample standard deviation across folds, and selected parameters per fold when tuned. See [Read the results](metrics.md#read-the-results) for AnnData storage and JSON export.
+In both `metrics.json` and `adata.uns["benchrep"]["metrics"]`, each target has a `probes` mapping. For example, the linear probe's macro F1 for the target `label` is available at `predictability.label.probes.linear.scores.f1_macro`. You can also read it from the workflow result.
 
-Negated error scorers follow scikit-learn's higher-is-better convention. The workflow does not export a final fitted probe.
+```python
+score = evaluation_result.get_metric(
+    "predictability", "label", "probes", "linear", "scores", "f1_macro"
+)
+print(score["fold_scores"], score["mean"], score["std"])
+```
+
+Each score records the values in outer fold order (`fold_scores`), the number of valid folds (`n_valid_folds`), their unweighted mean (`mean`) and sample standard deviation (`std`). If a test fold has a single observation or a constant target, R² is undefined. Its place in the list is preserved as `null` in JSON and `NaN` in AnnData. The other scores remain available. A mean requires at least one valid fold and a sample standard deviation requires at least two.
+
+For tuned probes, `best_params_by_fold` records the selected hyperparameters for each outer fold. The workflow does not export a final fitted probe. See [Read the results](metrics.md#read-the-results) for AnnData storage and JSON export.
+
+### Per-class metrics and out-of-fold predictions
+
+Each **out-of-fold (OOF) prediction** comes from the probe fitted while that observation was held out. For classification and regression, BenchRep writes two columns per successful probe to the evaluated `adata.obs`, in the original observation order.
+
+| Example column | Contents |
+| --- | --- |
+| `oof_label_linear_prediction` | Predicted class in the original label encoding, or the numeric prediction for regression |
+| `oof_label_linear_fold` | Zero-based index of the outer test fold, corresponding to an entry in `fold_scores` |
+
+For classification, `metrics.json` and `adata.uns["benchrep"]["metrics"]` also report **precision, recall, F1, and support** for each class in `class_labels` order. BenchRep pools the OOF predictions across all outer folds before computing these metrics. Support counts observations with that true label. A class the probe never predicts receives zero precision and F1. Metrics computed from pooled predictions can differ from the mean of the corresponding fold scores, particularly when folds differ in size or class composition.
+
+For example, to inspect the linear probe's per-class results and find misclassified observations:
+
+```python
+import pandas as pd
+
+target = evaluation_result.get_metric("predictability", "label")
+probe = target["probes"]["linear"]
+report = pd.DataFrame(probe["per_class"], index=target["class_labels"])
+
+obs = evaluation_result.adata.obs
+prediction, fold = probe["oof_prediction_key"], probe["oof_fold_key"]
+errors = obs.loc[obs["label"].to_numpy() != obs[prediction].to_numpy(), ["label", prediction, fold]]
+```
+
+The two keys in `metrics.json` point to the observation columns. Setting `overwrite: true` replaces the target's previous results and removes OOF columns for probes no longer included. BenchRep preserves unrelated observation columns and reports a recoverable error if a name conflicts.
+
+### Implementation
 
 During configuration resolution, each target becomes a `PredictabilityTargetSpec` containing its task, selected probes, and resolved probe, CV, and tuning settings. These objects are collected in the shared `EvaluationStepSpec`'s `predictability_targets` field.
 
@@ -101,6 +153,6 @@ During configuration resolution, each target becomes a `PredictabilityTargetSpec
 
 Registered probe builders return a `PredictabilityProbeSpec` containing an estimator and its parameter grid. When standardization is enabled, the builder wraps the estimator in a scikit-learn pipeline and adjusts tuning parameter names to address the wrapped estimator. See the [probe builders](https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/evaluation/embeddings/predictability_probes.py).
 
-`evaluate_predictability_probe()` clones the estimator for each outer fold. Without tuning, it fits on that fold's training observations and scores its test observations. With tuning, `GridSearchCV` selects parameters through inner CV and refits the best configuration on the full outer training fold before scoring the outer test fold. Grouped tuning receives only the corresponding training-fold group labels. The function returns a `PredictabilityProbeResult`, which the coordinator stores under the probe's name. See the [predictability runner](https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/evaluation/embeddings/predictability.py).
+`evaluate_predictability_probe()` clones the estimator for each outer fold. Without tuning, it fits on that fold's training observations and scores its test observations. With tuning, `GridSearchCV` selects parameters through inner CV and refits the best configuration on the full outer training fold before scoring the outer test fold. Grouped tuning receives only the corresponding training-fold group labels. The function returns a `PredictabilityProbeResult` containing the score summaries, tuning results, OOF predictions and fold indices. See the [predictability runner](https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/evaluation/embeddings/predictability.py).
 
-Recoverable split or fitting failures and non-finite scores invalidate the affected probe's entire result, rather than retaining an incomplete set of fold scores. Successful probes are retained when another fails recoverably; if all selected probes fail, the target's step fails. Unexpected exceptions propagate. Other analyses continue after recoverable failures according to the [pipeline's failure rules](inputs.md#implementation).
+Recoverable split or fitting failures and non-finite predictions invalidate the affected probe's entire result. Successful probes are retained when another fails recoverably; if all selected probes fail, the target's step fails. Unexpected exceptions propagate. Other analyses continue after recoverable failures according to the [pipeline's failure rules](inputs.md#implementation).
