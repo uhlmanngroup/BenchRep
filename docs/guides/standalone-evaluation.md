@@ -9,7 +9,7 @@ One runnable example uses embeddings and reconstructions from a VAE trained on a
 [:material-file-cog-outline: View config](https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/examples/configs/09_standalone_evaluation_workflow/evaluation.yaml){ .md-button }
 {: .br-tutorial-resources }
 
-The [artifact generation scripts](https://github.com/uhlmanngroup/BenchRep/tree/main/src/benchrep/examples/artifact_generation/09_standalone_evaluation_workflow) use a separate `EnrichedMNISTDataset` implementation with the same enrichment procedure as the one in [Build a composite model](multitask-composite.md).
+The [artifact generation scripts](https://github.com/uhlmanngroup/BenchRep/tree/main/src/benchrep/examples/artifact_generation/09_standalone_evaluation_workflow) use a separate `EnrichedMNISTDataset` implementation with the same enrichment procedure as the one in [Build a composite model](multitask-composite.md). Here, the VAE receives the digit image and its skeleton as two channels of a single input tensor (`x`).
 
 ## Run the example
 

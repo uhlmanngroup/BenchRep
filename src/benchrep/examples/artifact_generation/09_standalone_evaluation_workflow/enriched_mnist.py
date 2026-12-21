@@ -1,4 +1,4 @@
-"""Define the enriched two-view MNIST dataset used by Example 08."""
+"""Define the two-channel MNIST dataset used to generate the artifacts for Example 09."""
 
 from __future__ import annotations
 
@@ -261,11 +261,12 @@ class EnrichedMNISTDataset(BaseDataset):
         batch_id = int(self.batch_ids[index])
 
         sample = {
-            "morphology": self.images[index, 0:1].clone(),
-            "skeleton": self.images[index, 1:2].clone(),
-            "digit_label": torch.tensor(label, dtype=torch.long),
-            "mean_stroke_width": self.mean_stroke_widths[index].clone(),
+            "x": self.images[index].clone(),
             "sample_id": f"{self.split}_{index:05d}",
-            "acquisition_batch": f"batch_{batch_id:02d}",
+            "metadata": {
+                "digit_label": str(label),
+                "mean_stroke_width": self.mean_stroke_widths[index].clone(),
+                "acquisition_batch": f"batch_{batch_id:02d}",
+            },
         }
         return self.validate_sample(sample)
