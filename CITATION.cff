@@ -1,0 +1,36 @@
+cff-version: 1.2.0
+message: "If you use BenchRep in your research, please cite the software and include the version or Git commit you used."
+type: software
+title: BenchRep
+authors:
+  - family-names: Hamid
+    given-names: Ahmad Kamal
+    alias: akmhamid
+    affiliation: BioImage Representations and Data analysis (BIRD) group, University of Zurich
+    orcid: https://orcid.org/0000-0003-4835-5807
+  - family-names: Uhlmann
+    given-names: Virginie
+    alias: vuhlmann
+    affiliation: BioImage Representations and Data analysis (BIRD) group, University of Zurich
+    orcid: https://orcid.org/0000-0002-2859-9241
+repository-code: https://github.com/uhlmanngroup/BenchRep
+url: https://uhlmanngroup.github.io/BenchRep/
+abstract: >-
+  BenchRep is an extensible, configuration-driven Python workbench
+  for developing and benchmarking representation learning models
+  in microscopy and beyond. Built on PyTorch Lightning, it provides
+  configurable workflows for model training, prediction, and
+  evaluation, with support for custom architectures, objectives,
+  and datasets. BenchRep facilitates reproducible experimentation
+  through standardized evaluation methods and comprehensive
+  recording of configurations, execution environments, and results.
+keywords:
+  - representation learning
+  - deep learning
+  - bioimage analysis
+  - microscopy
+  - model benchmarking
+  - image embeddings
+  - reproducibility
+  - PyTorch Lightning
+license: BSD-3-Clause
