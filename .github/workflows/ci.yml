@@ -11,7 +11,7 @@ on:
     paths-ignore:
       - 'docs/**'
       - 'README.md'
-  # Mondays at 03:23 UTC; full tests also catch changes in dependencies.
+  # Mondays at 01:37 UTC to catch changes in dependencies.
   schedule:
     - cron: '37 1 * * 1'
   workflow_dispatch:

@@ -63,8 +63,6 @@ def test_scanpy_parameters_outputs_provenance_and_overwrite(scanpy_stub, method)
 
     np.testing.assert_array_equal(data.obsm["custom"], np.arange(16).reshape(8, 2))
 
-
-
     with pytest.raises(RecoverableEvaluationStepError, match="already contains"):
         _run_scanpy(data, method)
     assert call.call_count == 1
