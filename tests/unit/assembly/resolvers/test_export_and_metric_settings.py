@@ -32,6 +32,25 @@ def _resolve(**settings):
     return resolve_step_spec(config, has_embeddings=True, has_reconstructions=False)
 
 
+@pytest.mark.parametrize("section,method,params,option", [
+    ("reductions", "pca", {"copy": False}, "copy"),
+    ("clustering", "kmeans", {"n_clusters": 2, "copy_x": False}, "copy_x"),
+    ("clustering", "hdbscan", {"metric": "precomputed", "copy": False}, "copy"),
+])
+def test_only_enabled_methods_reject_unsafe_copy_settings(section, method, params, option):
+    step = {"enabled": True, "params": params}
+    with pytest.raises(ValueError, match=rf"{section}\.{method}\.params\.{option}.*adata\.X"):
+        _resolve(**{section: {method: step}})
+
+    step["enabled"] = False
+    _resolve(**{section: {method: step}})
+
+
+def test_automatic_pca_also_protects_the_input_matrix():
+    with pytest.raises(ValueError, match=r"pca\.params\.copy"):
+        _resolve(reductions={"pca": {"params": {"copy": False}}})
+
+
 @pytest.mark.parametrize("kind", ["internal", "external"])
 def test_explicit_cluster_metrics_need_a_clusterer_and_a_metric(kind):
     request = {"enabled": True}

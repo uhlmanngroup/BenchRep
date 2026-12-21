@@ -29,10 +29,13 @@ def test_invalid_embedding_matrix(matrix, error, message):
     "run, params, key",
     [
         (clustering.run_kmeans, {"n_clusters": 0}, "n_clusters"),
+        (clustering.run_kmeans, {"n_clusters": 2, "copy_x": False}, "copy_x"),
+        (clustering.run_hdbscan, {"metric": "precomputed", "copy": False}, "copy"),
         (clustering.run_hdbscan, {"min_cluster_size": 1}, "min_cluster_size"),
         (clustering.run_hdbscan, {"min_samples": 0}, "min_samples"),
         (clustering.run_hdbscan, {"cluster_selection_epsilon": -1}, "epsilon"),
         (reductions.run_pca, {"n_components": 0}, "n_components"),
+        (reductions.run_pca, {"copy": False}, "copy"),
         (reductions.run_umap, {"n_neighbors": 0}, "n_neighbors"),
         (reductions.run_tsne, {"perplexity": 0}, "perplexity"),
     ],
@@ -58,6 +61,45 @@ def test_insufficient_data_is_recoverable_and_leaves_no_results(run, n_obs, para
     with pytest.raises(RecoverableEvaluationStepError, match=message):
         run(data, **params)
     assert data.obs.empty and not data.obsm and not data.uns
+
+
+@pytest.mark.parametrize(
+    "run, params",
+    [
+        (reductions.run_pca, {"svd_solver": "full"}),
+        (reductions.run_pca, {"copy": True}),
+        (clustering.run_kmeans, {"n_clusters": 2}),
+        (clustering.run_kmeans, {"n_clusters": 2, "copy_x": True}),
+    ],
+)
+def test_pca_and_kmeans_preserve_the_original_features(run, params):
+    features = np.random.default_rng(137).normal(size=(12, 3)).astype(np.float32)
+    data = ad.AnnData(features.copy())
+    run(data, **params)
+    np.testing.assert_array_equal(data.X, features)
+
+
+@pytest.mark.parametrize("params", [{}, {"copy": True}])
+def test_hdbscan_preserves_precomputed_distances(params):
+    points = np.array([0., 1., 2., 10., 11., 12.])
+    distances = np.abs(points[:, None] - points)
+    data = ad.AnnData(distances.copy())
+    clustering.run_hdbscan(
+        data, metric="precomputed", min_cluster_size=2, min_samples=3, **params,
+    )
+    np.testing.assert_array_equal(data.X, distances)
+    metadata = data.uns["benchrep"]["clustering"]["hdbscan"]
+    assert metadata["params"]["copy"] is True
+
+
+@pytest.mark.parametrize("params", [{}, {"copy": False}, {"copy": True}])
+def test_hdbscan_accepts_either_copy_setting_for_features(params):
+    features = np.array([[0.], [1.], [2.], [10.], [11.], [12.]])
+    data = ad.AnnData(features.copy())
+    clustering.run_hdbscan(data, min_cluster_size=2, **params)
+    np.testing.assert_array_equal(data.X, features)
+    metadata = data.uns["benchrep"]["clustering"]["hdbscan"]
+    assert metadata["params"]["copy"] is params.get("copy", False)
 
 
 def test_default_pca_is_bounded_by_input_shape_and_protects_existing_coordinates():

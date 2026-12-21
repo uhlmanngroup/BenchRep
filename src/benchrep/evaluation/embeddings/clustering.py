@@ -15,6 +15,7 @@ from benchrep.evaluation.anndata_keys import (
 from benchrep.evaluation.utils import (
     RecoverableEvaluationStepError,
     validate_adata_x,
+    validate_input_copy,
     load_clustering_plugin,
 )
 
@@ -51,12 +52,15 @@ def run_kmeans(
         ``True``, replace existing entries.
     **kmeans_kwargs:
         Additional keyword arguments passed to ``sklearn.cluster.KMeans``.
+        ``copy_x=False`` is rejected because centering and restoring
+        ``adata.X`` in place can introduce rounding errors.
 
     Returns
     -------
     AnnData
         The input AnnData object, modified in place and returned for convenience.
     """
+    validate_input_copy("kmeans", kmeans_kwargs)
     validate_adata_x(adata)
     check_obs_key_available(adata, key_added=key_added, overwrite=overwrite)
 
@@ -262,12 +266,16 @@ def run_hdbscan(
         replace existing outputs.
     **hdbscan_kwargs:
         Additional keyword arguments passed to ``sklearn.cluster.HDBSCAN``.
+        With ``metric="precomputed"``, ``copy`` defaults to ``True`` and
+        ``False`` is rejected to preserve the distances in ``adata.X``.
+        For feature matrices, ``copy`` defaults to ``False``.
 
     Returns
     -------
     AnnData
         The input AnnData object, modified in place and returned for convenience.
     """
+    validate_input_copy("hdbscan", {"metric": metric, **hdbscan_kwargs})
     validate_adata_x(adata)
 
     probability_key = hdbscan_probability_key(key_added)
@@ -318,9 +326,8 @@ def run_hdbscan(
             f"min_samples={resolved_min_samples} and n_obs={adata.n_obs}."
         )
 
-    # Preserve scikit-learn's original HDBSCAN behavior and suppress its
-    # copy-default transition warning while still allowing an explicit override.
-    hdbscan_kwargs.setdefault("copy", False)
+    # HDBSCAN modifies its distance matrix in place.
+    hdbscan_kwargs.setdefault("copy", metric == "precomputed")
 
     hdbscan = HDBSCAN(
         min_cluster_size=min_cluster_size,

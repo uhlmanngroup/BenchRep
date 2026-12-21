@@ -78,6 +78,27 @@ def load_scanpy_backend(*, feature: str) -> Any:
     return scanpy
 
 
+def validate_input_copy(
+    method: Literal["pca", "kmeans", "hdbscan"],
+    params: Mapping[str, Any],
+) -> None:
+    """Reject scikit-learn settings that can modify the shared input matrix.
+
+    HDBSCAN computes its own distances from features. Only precomputed
+    distances can share storage with ``adata.X``.
+    """
+    if method == "hdbscan" and params.get("metric") != "precomputed":
+        return
+
+    option = "copy_x" if method == "kmeans" else "copy"
+    if not params.get(option, True):
+        section = "reductions" if method == "pca" else "clustering"
+        raise ValueError(
+            f"{section}.{method}.params.{option}={params[option]!r} can modify "
+            f"adata.X in place. Omit {option} or set it to True."
+        )
+
+
 def validate_adata_x(adata: ad.AnnData) -> None:
     """Validate that adata.X is present and 2D."""
 

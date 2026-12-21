@@ -33,6 +33,7 @@ from benchrep.assembly.schemas.evaluation_config_schema import (
     EvaluationRidgeProbeConfig,
 )
 from benchrep.evaluation.anndata_keys import validate_anndata_key_collisions
+from benchrep.evaluation.utils import validate_input_copy
 from benchrep.runtime.status import ACCEPTABLE_PREDICTION_STATUSES
 
 
@@ -862,6 +863,8 @@ def resolve_step_spec(
         name="PCA",
     )
     pca_params = params_to_dict(evaluation_config.reductions.pca.params)
+    if pca_enabled:
+        validate_input_copy("pca", pca_params)
 
     umap_enabled = resolve_enabled_if_explicit_and_available(
         configured=evaluation_config.reductions.umap.enabled,
@@ -883,6 +886,8 @@ def resolve_step_spec(
         name="KMeans",
     )
     kmeans_params = params_to_dict(evaluation_config.clustering.kmeans.params)
+    if kmeans_enabled:
+        validate_input_copy("kmeans", kmeans_params)
 
     leiden_enabled = resolve_enabled_if_explicit_and_available(
         configured=evaluation_config.clustering.leiden.enabled,
@@ -897,6 +902,8 @@ def resolve_step_spec(
         name="HDBSCAN",
     )
     hdbscan_params = params_to_dict(evaluation_config.clustering.hdbscan.params)
+    if hdbscan_enabled:
+        validate_input_copy("hdbscan", hdbscan_params)
 
     # Prep for guard to prevent clustering metric computation if no clustering is enabled.
     clustering_enabled = kmeans_enabled or leiden_enabled or hdbscan_enabled

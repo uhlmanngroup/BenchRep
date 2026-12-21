@@ -10,6 +10,7 @@ from benchrep.evaluation.anndata_keys import check_scanpy_keys_available
 from benchrep.evaluation.utils import (
     RecoverableEvaluationStepError,
     validate_adata_x,
+    validate_input_copy,
     load_scanpy_backend,
 )
 
@@ -51,6 +52,7 @@ def run_pca(
         If ``True``, replace existing entries.
     **pca_kwargs:
         Additional keyword arguments passed to ``sklearn.decomposition.PCA``.
+        ``copy=False`` is rejected because PCA can center ``adata.X`` in place.
 
     Returns
     -------
@@ -58,6 +60,7 @@ def run_pca(
        The input AnnData object, modified in place and returned for convenience.
     """
 
+    validate_input_copy("pca", pca_kwargs)
     validate_adata_x(adata)
 
     if key_added in adata.obsm and not overwrite:

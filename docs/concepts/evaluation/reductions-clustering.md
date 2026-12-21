@@ -51,6 +51,12 @@ PCA, t-SNE, KMeans, and HDBSCAN forward additional non-null fields in their `par
 - UMAP's `params.umap_kwargs`: passed to `scanpy.tl.umap()`.
 - Leiden's `params.leiden_kwargs`: passed to `scanpy.tl.leiden()`.
 
+To preserve `adata.X` for later analyses and export, BenchRep rejects settings that let an enabled method modify the matrix in place.
+
+- **PCA** can center the input in place. Leave `reductions.pca.params.copy` at its default of `true`.
+  - **KMeans** can introduce rounding errors when it restores the original values after centering. Leave `clustering.kmeans.params.copy_x` at its default of `true`.
+- **HDBSCAN** modifies its distance matrix during fitting. With `metric: precomputed`, leave `clustering.hdbscan.params.copy` at its default of `true`. When HDBSCAN computes distances from features, `copy` defaults to `false` and either setting is allowed.
+
 ???+ warning "UMAP and Leiden own separate neighbor graphs"
     Both methods construct a graph and default to the neighbor key `neighbors`. If both are enabled, give them distinct `params.neighbors_key` values, such as `umap_neighbors` and `leiden_neighbors`, to preserve both graphs. Otherwise, the resolver rejects their shared key unless Leiden explicitly permits overwriting it. Matching graph parameters do not make the two steps share a computed graph.
 

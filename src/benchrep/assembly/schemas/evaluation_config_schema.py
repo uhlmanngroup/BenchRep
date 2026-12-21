@@ -495,8 +495,9 @@ class EvaluationPCAParams(BaseModel):
     `adata.obsm[key_added]`, with explained-variance summaries and provenance
     stored under `adata.uns["benchrep"]["reductions"][key_added]`.
 
-    Additional non-null fields are forwarded to
-    `sklearn.decomposition.PCA`.
+    Additional non-null fields are forwarded to `sklearn.decomposition.PCA`.
+    Enabling PCA with `copy=False` is invalid because PCA can center `adata.X`
+    in place.
     """
 
     n_components: PositiveInt | None = Field(
@@ -952,6 +953,8 @@ class EvaluationKMeansParams(BaseModel):
     stored under `adata.uns["benchrep"]["clustering"][key_added]`.
 
     Additional non-null fields are forwarded to `sklearn.cluster.KMeans`.
+    Enabling KMeans with `copy_x=False` is invalid because centering and
+    restoring `adata.X` in place can introduce rounding errors.
     """
 
     n_clusters: PositiveInt | None = Field(
@@ -1284,7 +1287,9 @@ class EvaluationHDBSCANParams(BaseModel):
     provenance under `adata.uns["benchrep"]["clustering"][key_added]`.
 
     Additional non-null fields are forwarded to `sklearn.cluster.HDBSCAN`.
-    BenchRep uses `copy=False` unless overridden.
+    With `metric="precomputed"`, BenchRep defaults to `copy=True` and rejects
+    `copy=False` to preserve the distances in `adata.X`. For feature matrices,
+    `copy` defaults to `False` and either setting is allowed.
     """
 
     min_cluster_size: Annotated[int, Field(ge=2)] | None = Field(
