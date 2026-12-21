@@ -138,6 +138,7 @@ nav:
     - Losses: reference/components/losses.md
     - Loss-weight schedules: reference/components/schedules.md
   - Example and artifact helpers: reference/helpers.md
+- Contributing: contributing.md
 markdown_extensions:
 - toc:
     permalink: true
