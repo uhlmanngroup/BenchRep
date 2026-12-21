@@ -36,6 +36,17 @@ def test_invalid_saved_reconstruction_artifacts(artifacts, field, value, error, 
         load_reconstruction_evaluation_input(**artifacts)
 
 
+def test_bfloat16_reconstruction_bundle_preserves_values(artifacts):
+    images = torch.arange(64, dtype=torch.bfloat16).reshape(2, 2, 4, 4)
+    torch.save(images, artifacts["input_path"])
+    torch.save(images + 2, artifacts["reconstruction_path"])
+
+    pair = load_reconstruction_evaluation_input(**artifacts)
+    np.testing.assert_array_equal(pair.inputs, images.float().numpy())
+    result = metrics.compute_reconstruction_metrics(pair, selected=["mse"])
+    assert result["metrics"]["global"]["mse"]["value"] == 4
+
+
 def test_reconstruction_loading_checks_count_and_required_files(artifacts, tmp_path):
     batch = load_reconstruction_evaluation_input(**artifacts, n_examples=10)
     assert batch.n_examples == 2

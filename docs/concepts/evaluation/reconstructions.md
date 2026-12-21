@@ -23,7 +23,7 @@ BenchRep uses channel names as keys for per-channel scores. By default it genera
 
 ## Measure reconstruction error
 
-Reconstruction metrics are enabled automatically when a bundle is available. The default metrics are MAE, MSE, RMSE, and maximum absolute error. They operate on the saved numerical values, with no automatic intensity normalization.
+Reconstruction metrics are enabled automatically when a bundle is available. The default metrics are MAE, MSE, RMSE, and maximum absolute error. BenchRep converts both arrays to `float32` for evaluation, including tensors saved as `bfloat16`. It preserves the original intensity scale.
 
 ```yaml
 metrics:

@@ -163,9 +163,13 @@ def validate_obs_key(adata: ad.AnnData, key: str) -> None:
 
 
 def to_numpy(array: ArrayLike) -> np.ndarray:
-    """Convert a tensor/array to a CPU NumPy array without modifying shape."""
+    """Convert to a CPU NumPy array, preserving shape and promoting bfloat16 to float32."""
     if isinstance(array, torch.Tensor):
-        return array.detach().cpu().numpy()
+        tensor = array.detach().cpu()
+        # NumPy cannot represent bfloat16 directly. All its values fit in float32.
+        if tensor.dtype == torch.bfloat16:
+            tensor = tensor.float()
+        return tensor.numpy()
 
     if isinstance(array, np.ndarray):
         return array

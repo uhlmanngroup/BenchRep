@@ -121,3 +121,21 @@ def test_stratification_fills_budget_after_rare_groups_run_out():
     assert len(indices) == 5 and {4, 5} <= indices
     assert selected.n_represented_strata == 3 and selected.n_omitted_strata == 0
     torch.testing.assert_close(selected.indices, _select_reconstruction_indices(**args).indices)
+
+
+@pytest.mark.parametrize("dtype", [torch.bfloat16, torch.float64])
+def test_anndata_export_preserves_prediction_values_and_precision(tmp_path, dtype):
+    embedding = torch.tensor([[1.5, -2.], [4., 0.25]], dtype=dtype)
+    spec = PredictionAnnDataExportSpec(
+        enabled=True, mode="custom", keys=("embedding", "projection", "score"),
+        output_structures_by_key={}, primary_key="embedding", observations=(),
+    )
+    batch = {"embedding": embedding, "projection": -embedding, "score": embedding[:, 0]}
+    path = _export_anndata(
+        predictions=[batch], anndata_spec=spec, tensor_keys=set(spec.keys), output_dir=tmp_path,
+    )
+    data = read_h5ad(path)
+    expected = embedding.float().numpy() if dtype == torch.bfloat16 else embedding.numpy()
+    np.testing.assert_array_equal(data.X, expected, strict=True)
+    np.testing.assert_array_equal(data.obsm["projection"], -expected, strict=True)
+    np.testing.assert_array_equal(data.obs["score"].to_numpy(), expected[:, 0], strict=True)

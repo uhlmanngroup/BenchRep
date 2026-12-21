@@ -22,7 +22,7 @@ Exports collect selected prediction outputs into reusable artifacts: AnnData for
 
 ## Select representations for AnnData
 
-AnnData export is enabled by default and collects selected vector and scalar model outputs. The figure above shows where these outputs and their annotations are stored.
+AnnData export is enabled by default and collects selected vector and scalar model outputs. BenchRep converts `bfloat16` tensors to `float32` for AnnData export. This preserves their values exactly.
 
 Under `exports.anndata`, `primary_key` defaults to `embedding` for canonical models; Composite and YOYO require it explicitly. It must identify a selected vector output, included in `keys` when using `mode: custom`. That output is stored in `X` without being duplicated in `obsm`.
 

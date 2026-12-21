@@ -18,6 +18,7 @@ from benchrep.assembly.resolvers.prediction_config_resolver import (
     PredictionReconstructionPairSpec,
     PredictionReconstructionsExportSpec,
 )
+from benchrep.evaluation.utils import to_numpy
 from benchrep.records.logs import get_run_logger
 from benchrep.records.anndata_io import (
     package_matrix_as_anndata,
@@ -557,14 +558,14 @@ def _export_anndata(
                 )
             if adata.obs.index.name == key:
                 adata.obs.index.name = None
-            adata.obs[key] = values.numpy()
+            adata.obs[key] = to_numpy(values)
         else:
             if values.ndim != 2:
                 raise ValueError(
                     f"AnnData vector output {key!r} must provide "
                     f"[samples, features]; got {tuple(values.shape)}."
                 )
-            adata.obsm[key] = values.numpy()
+            adata.obsm[key] = to_numpy(values)
 
     benchrep_uns = adata.uns.setdefault("benchrep", {})
     benchrep_uns["prediction_export"] = {
