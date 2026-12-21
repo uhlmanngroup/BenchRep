@@ -33,6 +33,7 @@ from sklearn.neighbors import KNeighborsClassifier, KNeighborsRegressor
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import LabelEncoder
 
+from benchrep.evaluation.anndata_keys import oof_keys, owned_oof_keys
 from benchrep.evaluation.utils import (
     PredictabilityTask,
     RecoverableEvaluationStepError,
@@ -705,7 +706,7 @@ def compute_predictability_metrics(
     summaries = {}
     columns = {}
     for name, probe in probe_results.items():
-        prediction_key, fold_key = _oof_keys(target_key, name)
+        prediction_key, fold_key = oof_keys(target_key, name)
         summary = {
             "scores": {metric: asdict(score) for metric, score in probe.scores.items()},
             "best_params_by_fold": probe.best_params_by_fold,
@@ -791,11 +792,6 @@ def _finalize_recoverable_predictability_probe_failures(
         )
 
 
-def _oof_keys(target_key: str, probe_name: str) -> tuple[str, str]:
-    prefix = f"oof_{target_key}_{probe_name}"
-    return f"{prefix}_prediction", f"{prefix}_fold"
-
-
 def _check_predictability_metric_result_available(
     adata: ad.AnnData,
     *,
@@ -819,14 +815,10 @@ def _check_predictability_metric_result_available(
         )
 
     previous = predictability_results.get(target_key, {}).get("probes", {})
-    owned = set()
-    for name, summary in previous.items():
-        keys = _oof_keys(target_key, name)
-        if (summary.get("oof_prediction_key"), summary.get("oof_fold_key")) == keys:
-            owned.update(keys)
+    owned = owned_oof_keys(previous, target_key)
 
     for name in selected:
-        for key in _oof_keys(target_key, name):
+        for key in oof_keys(target_key, name):
             if key in adata.obs and key not in owned:
                 raise RecoverableEvaluationStepError(
                     f"Cannot store out-of-fold results in existing adata.obs[{key!r}]."

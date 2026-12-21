@@ -32,6 +32,7 @@ from benchrep.assembly.schemas.evaluation_config_schema import (
     EvaluationLogisticRegressionProbeConfig,
     EvaluationRidgeProbeConfig,
 )
+from benchrep.evaluation.anndata_keys import validate_anndata_key_collisions
 from benchrep.runtime.status import ACCEPTABLE_PREDICTION_STATUSES
 
 
@@ -998,26 +999,6 @@ def resolve_step_spec(
         external_clustering_label_key=evaluation_config.metrics.clustering.external.label_key,
     )
 
-    # Guard against key collision for kNNs of UMAP and Leiden.
-    # Each step owns its neighbor graph. Null parameters use backend defaults.
-    umap_neighbors_key = umap_params.get("neighbors_key", "neighbors")
-    leiden_neighbors_key = leiden_params.get("neighbors_key", "neighbors")
-
-    if (
-        umap_enabled
-        and leiden_enabled
-        and umap_neighbors_key == leiden_neighbors_key
-        and not leiden_params.get("overwrite", False)
-    ):
-        raise ValueError(
-            "UMAP and Leiden are both enabled and both resolve to the same "
-            f"neighbors_key: {umap_neighbors_key!r}. "
-            "BenchRep evaluation steps currently own their own kNN graphs. "
-            "Use distinct neighbors_key values, or set "
-            "clustering.leiden.params.overwrite=True if you intentionally want "
-            "Leiden to overwrite the existing graph."
-        )
-
     predictability_config = evaluation_config.metrics.predictability
     predictability_enabled = resolve_enabled_if_explicit_and_available(
         configured=predictability_config.enabled,
@@ -1174,6 +1155,7 @@ def resolve_step_spec(
         plot_params=plot_params,
     )
 
+    validate_anndata_key_collisions(step_spec)
     _validate_has_enabled_evaluation_work(
         step_spec=step_spec,
         has_reconstructions=has_reconstructions,

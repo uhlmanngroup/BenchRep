@@ -282,9 +282,9 @@ class EvaluationSourceConfig(_EvaluationConfigBaseModel):
                 "metrics, and predictability probes consume it directly.",
                 "`adata.obs` may provide labels, predictability targets, "
                 "cross-validation groups, and plotting metadata.",
-                "`adata.obsm` entries are preserved. UMAP, t-SNE, and Leiden "
-                "can consume them through `use_rep`; automatic Scanpy "
-                "representation selection may also reuse or compute PCA.",
+                "UMAP, t-SNE, and Leiden can read `adata.obsm` entries through "
+                "`use_rep`. Scanpy may also reuse or compute PCA when selecting "
+                "a representation automatically.",
                 "Selecting `use_rep` changes only the corresponding step's "
                 "input representation; it does not change `adata.X` or the "
                 "representation used by other evaluation steps.",
@@ -543,7 +543,8 @@ class EvaluationPCAParams(BaseModel):
             "omit_behavior": "Does not overwrite an existing entry.",
             "null_behavior": "Equivalent to omission.",
             "notes": [
-                "A key collision without overwrite is a recoverable step failure."
+                "Without overwrite, an existing result causes a recoverable step failure. "
+                "Enabled reductions must have distinct output keys."
             ],
         },
     )
@@ -738,7 +739,8 @@ class EvaluationUMAPParams(_EvaluationConfigBaseModel):
             "omit_behavior": "Does not overwrite existing outputs.",
             "null_behavior": "Equivalent to omission.",
             "notes": [
-                "A key collision without overwrite is a recoverable step failure."
+                "Without overwrite, an existing result causes a recoverable step failure. "
+                "Enabled reductions must have distinct output keys."
             ],
         },
     )
@@ -850,14 +852,14 @@ class EvaluationTSNEParams(BaseModel):
     overwrite: bool | None = Field(
         default=False,
         description=(
-            "Whether BenchRep may replace an existing "
-            "`adata.obsm[key_added]` entry."
+            "Whether BenchRep may replace existing t-SNE coordinates and metadata."
         ),
         json_schema_extra={
             "omit_behavior": "Does not overwrite an existing entry.",
             "null_behavior": "Equivalent to omission.",
             "notes": [
-                "A key collision without overwrite is a recoverable step failure."
+                "Without overwrite, an existing result causes a recoverable step failure. "
+                "Enabled reductions must have distinct output keys."
             ],
         },
     )
@@ -1008,7 +1010,9 @@ class EvaluationKMeansParams(BaseModel):
             "omit_behavior": "Does not overwrite an existing entry.",
             "null_behavior": "Equivalent to omission.",
             "notes": [
-                "A key collision without overwrite is a recoverable step failure."
+                "Without overwrite, an existing result causes a recoverable step failure. "
+                "Cluster outputs must be distinct and cannot replace active reference "
+                "labels, probe targets, or grouping columns."
             ],
         },
     )
@@ -1225,7 +1229,9 @@ class EvaluationLeidenParams(_EvaluationConfigBaseModel):
             "omit_behavior": "Does not overwrite existing outputs.",
             "null_behavior": "Equivalent to omission.",
             "notes": [
-                "A key collision without overwrite is a recoverable step failure."
+                "Without overwrite, an existing result causes a recoverable step failure. "
+                "Cluster outputs must be distinct and cannot replace active reference "
+                "labels, probe targets, or grouping columns."
             ],
         },
     )
@@ -1372,7 +1378,9 @@ class EvaluationHDBSCANParams(BaseModel):
             "omit_behavior": "Does not overwrite existing entries.",
             "null_behavior": "Equivalent to omission.",
             "notes": [
-                "A key collision without overwrite is a recoverable step failure."
+                "Without overwrite, an existing result causes a recoverable step failure. "
+                "Cluster outputs must be distinct and cannot replace active reference "
+                "labels, probe targets, or grouping columns."
             ],
         },
     )
@@ -2724,7 +2732,9 @@ class EvaluationPredictabilityTargetConfig(_EvaluationConfigBaseModel):
             "omit_behavior": "Does not replace existing results.",
             "null_behavior": "Equivalent to omission.",
             "notes": [
-                "A result collision without overwrite is a recoverable step failure."
+                "Without overwrite, an existing result causes a recoverable step failure. "
+                "Replacing a result can remove old OOF columns. BenchRep rejects "
+                "changes to columns needed as reference labels, targets, or CV groups."
             ],
         },
     )

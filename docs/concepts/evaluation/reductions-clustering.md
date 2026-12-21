@@ -60,7 +60,16 @@ Reductions add coordinates to `obsm`; clustering adds categorical labels to `obs
 
 HDBSCAN's label `-1` means noise. BenchRep's clustering metrics exclude these observations when the cluster metadata identifies the result as HDBSCAN. A good score on assigned observations should therefore be considered together with how many observations were excluded.
 
-Existing output keys are preserved unless that step's `params.overwrite` allows replacement. An output collision is a recoverable step failure; it does not silently rename the result. Choose distinct `key_added` values when retaining several analyses in the same artifact.
+## Choose output keys
+
+Suppose `adata.obs["cell_type"]` holds your reference labels. Set `clustering.kmeans.params.key_added` to a distinct name such as `kmeans`. Otherwise, writing the cluster assignments to `cell_type` would overwrite the reference labels, causing the clustering metrics to compare the assignments with themselves.
+
+BenchRep checks for conflicts between all output keys of enabled analyses, including default and automatically generated keys. For example, setting `key_added: density` for HDBSCAN stores cluster assignments in `adata.obs["density"]` and automatically stores membership strengths in `adata.obs["density_probability"]`.
+
+For UMAP, t-SNE, and Leiden, `key_added` also determines where Scanpy stores method-specific metadata in `adata.uns`. Consequently, UMAP and Leiden cannot share the same `key_added`, even though their primary outputs are stored in different locations (`obsm` and `obs`, respectively). The key `adata.uns["benchrep"]` is reserved for BenchRep.
+
+- **Within a run**, conflicting destinations stop evaluation before the pipeline starts, even with `overwrite: true`. The exception for UMAP and Leiden applies only to their neighbor graph. UMAP and t-SNE can read an earlier result through `use_rep` as long as they write to a different key. For example, UMAP can read `X_pca` and write `X_umap`.
+- **When reusing an input file**, an existing result normally causes a recoverable failure of the affected step. Set that step's `params.overwrite: true` to replace it. BenchRep still protects input columns used as reference labels, [probe targets](predictability.md), or CV groups.
 
 ## Implementation
 

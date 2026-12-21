@@ -52,6 +52,8 @@ Most analysis groups have an `enabled` field. `true` requests the analysis and r
 
 Automatic activation uses the available inputs and enabled analyses; it does not enable additional analyses to satisfy dependencies. For example, explicitly requesting clustering metrics without an enabled clustering method is rejected.
 
+The resolver checks [output keys](reductions-clustering.md#choose-output-keys) across enabled analyses. The evaluation wizard runs the same check during review. Conflicts that depend on the contents of the AnnData file are checked when evaluation loads the input.
+
 ## Implementation
 
 `resolve_evaluation_config()` creates an `EvaluationRunSpec` containing artifact paths, upstream provenance, and resolved evaluation settings. Its `step_spec` field holds an `EvaluationStepSpec` describing analysis activation, parameters, and metric selections. `prepare_evaluate_source_inputs()` then loads and validates the artifacts and checks required dependencies. Once the AnnData columns are known, `finalize_evaluation_step_spec()` resolves unspecified external clustering-metric activation from the available annotations. See the [evaluation resolver](https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/assembly/resolvers/evaluation_config_resolver.py) and [source-input validation](https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/runtime/evaluate_run_validation.py).
@@ -102,4 +104,4 @@ After computation, `export_evaluation_outputs()` packages the results. It writes
 
 The workflow combines analysis and export outcomes into its status report and records them in the evaluation manifest. Inspect [`evaluation_result.status_report`](../../reference/results.md) alongside its [export paths](../../reference/results.md#evaluation-export-paths); [Statuses and failures](../results/statuses.md) explains how incomplete results are reported.
 
-The original input files are not rewritten. Step-level `overwrite` settings permit replacing existing results inside the in-memory AnnData; exported files belong to the new evaluation run.
+The original input files are not rewritten. Step-level `overwrite` settings apply to the in-memory AnnData. Exported files belong to the new evaluation run.

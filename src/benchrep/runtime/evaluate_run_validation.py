@@ -11,6 +11,7 @@ import numpy as np
 from scipy import sparse
 
 from benchrep.assembly.resolvers.evaluation_config_resolver import EvaluationStepSpec
+from benchrep.evaluation.anndata_keys import validate_anndata_input_keys
 from benchrep.evaluation.reconstructions.data import (
     ReconstructionEvaluationInput,
     load_reconstruction_evaluation_input,
@@ -47,6 +48,7 @@ def prepare_evaluate_source_inputs(
     if anndata_spec is not None:
         adata = _load_evaluation_anndata(anndata_spec.path)
         _validate_embedding_adata_basic_contract(adata)
+        validate_anndata_input_keys(run_spec.step_spec, adata)
 
     _validate_enabled_step_preconditions(run_spec=run_spec)
 

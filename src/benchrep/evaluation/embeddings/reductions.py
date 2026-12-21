@@ -6,6 +6,7 @@ import anndata as ad
 import numpy as np
 from sklearn.decomposition import PCA
 
+from benchrep.evaluation.anndata_keys import check_scanpy_keys_available
 from benchrep.evaluation.utils import (
     RecoverableEvaluationStepError,
     validate_adata_x,
@@ -191,11 +192,9 @@ def run_umap(
             "Pass overwrite=True to replace it."
         )
 
-    if neighbors_key in adata.uns and not overwrite:
-        raise RecoverableEvaluationStepError(
-            f"adata.uns already contains {neighbors_key!r}. "
-            "Pass overwrite=True to replace it."
-        )
+    check_scanpy_keys_available(
+        adata, key_added=key_added, neighbors_key=neighbors_key, overwrite=overwrite,
+    )
 
     if n_neighbors < 1:
         raise ValueError(f"n_neighbors must be >= 1, got {n_neighbors}.")
@@ -302,7 +301,7 @@ def run_tsne(
     random_state:
         Random seed passed to ``scanpy.tl.tsne()``.
     overwrite:
-        Whether an existing ``adata.obsm[key_added]`` entry may be replaced.
+        Whether existing t-SNE coordinates and metadata may be replaced.
     **tsne_kwargs:
         Additional keyword arguments passed to ``scanpy.tl.tsne()``.
 
@@ -321,6 +320,8 @@ def run_tsne(
             f"adata.obsm already contains {key_added!r}. "
             "Pass overwrite=True to replace it."
         )
+
+    check_scanpy_keys_available(adata, key_added=key_added, overwrite=overwrite)
 
     if perplexity <= 0:
         raise ValueError(f"perplexity must be > 0, got {perplexity}.")

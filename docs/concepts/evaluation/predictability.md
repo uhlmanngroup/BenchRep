@@ -148,7 +148,9 @@ prediction, fold = probe["oof_prediction_key"], probe["oof_fold_key"]
 errors = obs.loc[obs["label"].to_numpy() != obs[prediction].to_numpy(), ["label", prediction, fold]]
 ```
 
-The two keys in `metrics.json` point to the observation columns. Setting `overwrite: true` replaces the target's previous results and removes OOF columns for probes no longer included. BenchRep preserves unrelated observation columns and reports a recoverable error if a name conflicts.
+The two keys in `metrics.json` point to the observation columns. Setting `overwrite: true` replaces the target's previous results and removes OOF columns for probes no longer included. If an unrelated column already has the name of an OOF output, the predictability step for that target fails recoverably.
+
+BenchRep rejects [conflicts between enabled analyses](reductions-clustering.md#choose-output-keys) before the pipeline runs. For example, replacing a probe result cannot delete a fold column used to group another target’s CV splits.
 
 ### Implementation
 

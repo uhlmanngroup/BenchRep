@@ -107,6 +107,7 @@ Expand a directory to see its main responsibilities. Links open the source repos
         <summary><code>evaluation/</code>: analysis computation and plotting.</summary>
         <div class="br-branch">
           <a class="br-browse" href="https://github.com/uhlmanngroup/BenchRep/tree/main/src/benchrep/evaluation">Browse directory</a>
+          <p class="br-leaf"><a href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/evaluation/anndata_keys.py"><code>anndata_keys.py</code></a> checks AnnData output keys and protects input annotations.</p>
           <p class="br-leaf"><a href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/evaluation/pipelines.py"><code>pipelines.py</code></a>: step objects, dependencies, pipeline construction, and execution.</p>
           <p class="br-leaf"><a href="https://github.com/uhlmanngroup/BenchRep/tree/main/src/benchrep/evaluation/embeddings"><code>embeddings/</code></a>: reductions, clustering, metrics, predictability probes, and plots.</p>
           <p class="br-leaf"><a href="https://github.com/uhlmanngroup/BenchRep/tree/main/src/benchrep/evaluation/reconstructions"><code>reconstructions/</code></a>: bundle loading, reconstruction metrics, error maps, and grids.</p>

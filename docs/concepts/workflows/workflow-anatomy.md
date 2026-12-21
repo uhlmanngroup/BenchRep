@@ -85,7 +85,7 @@ The returned `PreconditionResult` carries any compatibility warnings and the inf
 
 Source preparation checks the inputs that must be loaded. Prediction uses `prepare_predict_source_inputs()` to load the selected checkpoint and validate its state-dictionary structure before calling `model.load_state_dict()`. Evaluation uses `prepare_evaluate_source_inputs()` to load and validate its AnnData and reconstruction inputs.
 
-Some evaluation decisions require those loaded inputs. `finalize_evaluation_step_spec()` determines automatic external-clustering-metric enablement from the available AnnData observation columns. The workflow uses `dataclasses.replace()` to put the completed step specification into a new run specification before constructing the evaluation pipeline.
+The evaluation resolver checks [AnnData output keys](../evaluation/reductions-clustering.md#choose-output-keys) using the resolved settings. Once the file is loaded, source validation checks whether an analysis could replace an annotation needed for scoring or grouped cross-validation. `finalize_evaluation_step_spec()` determines automatic external-clustering-metric enablement from the available AnnData observation columns. The workflow uses `dataclasses.replace()` to put the completed step specification into a new run specification before constructing the evaluation pipeline.
 
 Runtime checks live in the stage-specific validation modules under [`runtime`](https://github.com/uhlmanngroup/BenchRep/tree/main/src/benchrep/runtime). Before execution, `write_runtime_environment()` also records the software and hardware environment together with workflow context, including trainer settings where applicable.
 

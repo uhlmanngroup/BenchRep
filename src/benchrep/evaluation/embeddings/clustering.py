@@ -8,6 +8,10 @@ import numpy as np
 import pandas as pd
 from sklearn.cluster import KMeans, HDBSCAN
 
+from benchrep.evaluation.anndata_keys import (
+    check_scanpy_keys_available,
+    hdbscan_probability_key,
+)
 from benchrep.evaluation.utils import (
     RecoverableEvaluationStepError,
     validate_adata_x,
@@ -189,6 +193,10 @@ def run_leiden(
     AnnData
         The input AnnData object, modified in place and returned.
     """
+    check_scanpy_keys_available(
+        adata, key_added=key_added, neighbors_key=neighbors_key, overwrite=overwrite,
+    )
+
     runner = load_clustering_plugin("leiden")
 
     return runner(
@@ -262,7 +270,7 @@ def run_hdbscan(
     """
     validate_adata_x(adata)
 
-    probability_key = f"{key_added}_probability"
+    probability_key = hdbscan_probability_key(key_added)
 
     check_obs_key_available(
         adata,

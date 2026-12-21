@@ -329,6 +329,23 @@ def test_final_checks_and_export_without_loading_large_artifacts(
     assert session.result.overrides.config_components is None
 
 
+def test_review_rejects_colliding_outputs_without_loading_anndata(
+    context, artifacts, tmp_path, monkeypatch
+):
+    monkeypatch.setattr(ad, "read_h5ad", lambda *a, **kw: pytest.fail("full AnnData read"))
+    draft = source_draft(artifacts)
+    draft["clustering"] = {
+        "kmeans": {"enabled": True, "params": {"n_clusters": 2, "key_added": "clusters"}},
+        "hdbscan": {"enabled": True, "params": {"key_added": "clusters", "overwrite": True}},
+    }
+    report = rules.evaluation_review_session(context=context).check(
+        draft, str(tmp_path / "exports"), "evaluation.yaml", {}
+    )
+    assert not report["ready"]
+    assert report["rows"][1]["status"] == "failed"
+    assert "clusters" in str(report["rows"][1])
+
+
 def test_source_change_after_check_blocks_save(context, artifacts, tmp_path):
     draft = source_draft(artifacts)
     session = rules.evaluation_review_session(context=context)
