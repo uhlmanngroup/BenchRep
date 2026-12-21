@@ -17,7 +17,9 @@ Input and reconstruction arrays must be aligned by sample, channel, and pixel, w
 
 Prediction produces a bundle for each selected input–reconstruction pair. Evaluation selects **one** pair from a prediction manifest or loads a compatible bundle through `source.reconstructions_path`, including bundles created outside BenchRep; see [Choose the source](inputs.md#choose-the-source). Naturally, only the images in the selected bundle are evaluated.
 
-Observation mappings or table-like annotations provide identifiers for filenames, grid labels, and stratified grid selection. Channel names from the optional metadata label per-channel metric results; otherwise BenchRep generates names such as `channel_0`.
+Observation mappings or table-like annotations provide identifiers for filenames, grid labels, and stratified grid selection.
+
+BenchRep uses channel names as keys for per-channel scores. By default it generates names such as `channel_0`. To supply your own, set `channel_names` in the bundle metadata to a list of names in channel order, e.g. `["DAPI", "PI"]`. Each channel needs a unique name after conversion to strings, so `[1, "1"]` is invalid.
 
 ## Measure reconstruction error
 

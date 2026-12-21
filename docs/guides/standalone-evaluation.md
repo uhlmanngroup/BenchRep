@@ -95,7 +95,7 @@ Put the following files in one directory and write each with `torch.save`, inclu
 | `input.pt` | Yes | Original images as a PyTorch tensor or NumPy array. |
 | `reconstruction.pt` | Yes | Reconstructed images in the same sample and channel order as `input.pt`. |
 | `obs.pt` | Yes | A dictionary mapping annotation names, such as `label` or `sample_id`, to lists with one value per image pair. |
-| `reconstruction_export_metadata.pt` | No | BenchRep’s prediction workflow writes this file. To name channels in your own bundle, save a dictionary with a `channel_names` list in channel order. |
+| `reconstruction_export_metadata.pt` | No | BenchRep’s prediction workflow writes this file. To name channels in your own bundle, supply one unique name per channel in order. Use a list even for a single channel, e.g. `{"channel_names": ["PI"]}`. |
 
 Both image arrays must have the same shape, either `(B, H, W)` or `(B, C, H, W)`. In `obs.pt`, the value at index `i` in each field describes the pair `inputs[i]` and `reconstructions[i]`. If you have no annotations, use `{"sample_id": list(range(len(inputs)))}`.
 

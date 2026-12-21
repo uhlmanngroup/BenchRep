@@ -325,9 +325,10 @@ class EvaluationSourceConfig(_EvaluationConfigBaseModel):
                 "`sample_id` or `source_index` for reconstruction-grid row labels, "
                 "and any field selected through reconstruction-grid `stratify_by`.",
                 "`reconstruction_export_metadata.pt`, when present, must contain a "
-                "mapping. Its optional `channel_names` sequence must contain exactly "
-                "`C` names and labels per-channel reconstruction metric results; "
-                "otherwise names such as `channel_0` are generated.",
+                "mapping. If provided, `channel_names` must be a flat sequence of "
+                "one name per channel, in channel order. These names must be "
+                "unique after conversion to strings. If omitted, BenchRep "
+                "generates names such as `channel_0`.",
                 "A directly configured directory overrides reconstruction paths "
                 "recorded in the prediction manifest.",
                 "An incomplete directly configured bundle raises an error. An "

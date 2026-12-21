@@ -1,4 +1,4 @@
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Mapping, Sequence
 from pathlib import Path
 from typing import Any, Literal
 import inspect
@@ -317,7 +317,12 @@ def resolve_reconstruction_channel_names(
     metadata: Mapping[str, Any] | None,
     n_channels: int,
 ) -> list[str]:
-    """Resolve reconstruction channel names from metadata or fallback names."""
+    """Return one unique string key per channel, in image channel order.
+
+    Generate positional names when the metadata omits channel names.
+    Per-channel metrics use these keys directly, so duplicates would
+    silently replace earlier results.
+    """
 
     metadata = metadata or {}
     channel_names = metadata.get("channel_names")
@@ -325,12 +330,25 @@ def resolve_reconstruction_channel_names(
     if channel_names is None:
         return [f"channel_{index}" for index in range(n_channels)]
 
+    if isinstance(channel_names, (str, bytes, bytearray)) or not isinstance(
+        channel_names, (Sequence, np.ndarray)
+    ):
+        raise TypeError("channel_names must be a sequence of names in channel order.")
+
+    if (isinstance(channel_names, np.ndarray) and channel_names.ndim != 1) or any(
+        not np.isscalar(name) for name in channel_names
+    ):
+        raise ValueError("channel_names must be a one-dimensional sequence of scalar names.")
+
     channel_names = [str(channel_name) for channel_name in channel_names]
 
     if len(channel_names) != n_channels:
         raise ValueError(
             f"Expected {n_channels} channel names, got {len(channel_names)}."
         )
+
+    if len(set(channel_names)) != n_channels:
+        raise ValueError("channel_names must be unique after conversion to strings.")
 
     return channel_names
 

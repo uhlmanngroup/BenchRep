@@ -83,3 +83,36 @@ def test_constant_channel_does_not_discard_valid_results(monkeypatch):
     constant = ReconstructionEvaluationInput(images * 0, images, None, metadata)
     with pytest.raises(RecoverableEvaluationStepError, match="All requested.*global.normalized_mae"):
         metrics.compute_reconstruction_metrics(constant, reduction="both")
+
+
+@pytest.mark.parametrize("names,error", [
+    (["DNA", "DNA"], ValueError),
+    ([1, "1"], ValueError),
+    ("PI", TypeError),
+    (b"PI", TypeError),
+    ({"DNA": 0, "protein": 1}, TypeError),
+    ({"DNA", "protein"}, TypeError),
+    ([["DNA"], ["protein"]], ValueError),
+    (np.array([["DNA"], ["protein"]]), ValueError),
+])
+def test_invalid_channel_names_cannot_hide_per_channel_scores(names, error):
+    images = np.zeros((1, 2, 2, 2))
+    reconstructed = images.copy()
+    reconstructed[:, 1] = 3
+    pair = ReconstructionEvaluationInput(
+        images, reconstructed, None, {"channel_names": names},
+    )
+    with pytest.raises(error, match="channel_names"):
+        metrics.compute_reconstruction_metrics(pair, selected=["mse"], reduction="per_channel")
+
+
+@pytest.mark.parametrize("metadata,expected", [
+    (None, "channel_0"),
+    ({"channel_names": ["PI"]}, "PI"),
+    ({"channel_names": np.array(["PI"])}, "PI"),
+])
+def test_single_channel_name_is_kept_intact(metadata, expected):
+    images = np.zeros((1, 2, 2))
+    pair = ReconstructionEvaluationInput(images, images + 2, None, metadata)
+    result = metrics.compute_reconstruction_metrics(pair, selected=["mse"], reduction="per_channel")
+    assert result["metrics"]["per_channel"][expected]["mse"]["value"] == 4
