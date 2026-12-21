@@ -374,6 +374,22 @@
   
 
       
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../../contributing/" class="md-tabs__link">
+        
+  
+  Contributing
+
+      </a>
+    </li>
+  
+
+      
     </ul>
   </div>
 </nav>
@@ -3500,6 +3516,32 @@
   
 
     
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../contributing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Contributing
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
   </ul>
 </nav>
                   </div>
@@ -3729,7 +3771,7 @@
 <p>For a model override, they perform a <strong>nominal check</strong>: the model must inherit from the expected family base class. They also perform a <strong>structural check</strong> on the <code>predict_step()</code> return annotation: the declared output must be a dataclass with the required fields and matching field annotations, but need not inherit from BenchRep’s output dataclass. If the datamodule comes from configuration, equivalent structural checks apply to the relevant hooks’ batch annotations. When only the datamodule is overridden, they instead record the batch structure expected by the model, so later execution errors can include that information.</p>
 <p>The returned <code>PreconditionResult</code> carries any compatibility warnings and the information needed for those error messages. These functions inspect types and annotations without fetching a test batch. Checks on actual batches and predictions happen later, when those values are consumed or produced.</p>
 <p>Source preparation checks the inputs that must be loaded. Prediction uses <code>prepare_predict_source_inputs()</code> to load the selected checkpoint and validate its state-dictionary structure before calling <code>model.load_state_dict()</code>. Evaluation uses <code>prepare_evaluate_source_inputs()</code> to load and validate its AnnData and reconstruction inputs.</p>
-<p>Some evaluation decisions require those loaded inputs. <code>finalize_evaluation_step_spec()</code> determines automatic external-clustering-metric enablement from the available AnnData observation columns. The workflow uses <code>dataclasses.replace()</code> to put the completed step specification into a new run specification before constructing the evaluation pipeline.</p>
+<p>The evaluation resolver checks <a href="../../evaluation/reductions-clustering/#choose-output-keys">AnnData output keys</a> using the resolved settings. Once the file is loaded, source validation checks whether an analysis could replace an annotation needed for scoring or grouped cross-validation. <code>finalize_evaluation_step_spec()</code> determines automatic external-clustering-metric enablement from the available AnnData observation columns. The workflow uses <code>dataclasses.replace()</code> to put the completed step specification into a new run specification before constructing the evaluation pipeline.</p>
 <p>Runtime checks live in the stage-specific validation modules under <a href="https://github.com/uhlmanngroup/BenchRep/tree/main/src/benchrep/runtime"><code>runtime</code></a>. Before execution, <code>write_runtime_environment()</code> also records the software and hardware environment together with workflow context, including trainer settings where applicable.</p>
 <h2 id="vi-execute-the-prepared-workflow">VI. Execute the prepared workflow<a class="headerlink" href="#vi-execute-the-prepared-workflow" title="Permanent link">&para;</a></h2>
 <p>Training calls <code>trainer.fit()</code> and prediction calls <code>trainer.predict()</code>. Lightning manages the loops and invokes the model and datamodule hooks, including <code>training_step()</code>, <code>predict_step()</code>, and <code>configure_optimizers()</code> on the model as appropriate. The model implements the forward computation, objective, and optimizer configuration; the workflow coordinates the call and collects its outcome. The boundaries between those implementations are described in <a href="../../../reference/interfaces/">Extension interfaces</a>.</p>

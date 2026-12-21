@@ -374,6 +374,22 @@
   
 
       
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../../contributing/" class="md-tabs__link">
+        
+  
+  Contributing
+
+      </a>
+    </li>
+  
+
+      
     </ul>
   </div>
 </nav>
@@ -2177,6 +2193,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#choose-output-keys" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Choose output keys
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#implementation" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -3428,6 +3455,32 @@
   
 
     
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../contributing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Contributing
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
   </ul>
 </nav>
                   </div>
@@ -3483,6 +3536,17 @@
     <span class="md-ellipsis">
       <span class="md-typeset">
         Interpret and retain the outputs
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#choose-output-keys" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Choose output keys
       </span>
     </span>
   </a>
@@ -3610,6 +3674,12 @@
 <li>UMAP's <code>params.umap_kwargs</code>: passed to <code>scanpy.tl.umap()</code>.</li>
 <li>Leiden's <code>params.leiden_kwargs</code>: passed to <code>scanpy.tl.leiden()</code>.</li>
 </ul>
+<p>To preserve <code>adata.X</code> for later analyses and export, BenchRep rejects settings that let an enabled method modify the matrix in place.</p>
+<ul>
+<li><strong>PCA</strong> can center the input in place. Leave <code>reductions.pca.params.copy</code> at its default of <code>true</code>.</li>
+<li><strong>KMeans</strong> can introduce rounding errors when it restores the original values after centering. Leave <code>clustering.kmeans.params.copy_x</code> at its default of <code>true</code>.</li>
+<li><strong>HDBSCAN</strong> modifies its distance matrix during fitting. With <code>metric: precomputed</code>, leave <code>clustering.hdbscan.params.copy</code> at its default of <code>true</code>. When HDBSCAN computes distances from features, <code>copy</code> defaults to <code>false</code> and either setting is allowed.</li>
+</ul>
 <details class="warning" open="open">
 <summary>UMAP and Leiden own separate neighbor graphs</summary>
 <p>Both methods construct a graph and default to the neighbor key <code>neighbors</code>. If both are enabled, give them distinct <code>params.neighbors_key</code> values, such as <code>umap_neighbors</code> and <code>leiden_neighbors</code>, to preserve both graphs. Otherwise, the resolver rejects their shared key unless Leiden explicitly permits overwriting it. Matching graph parameters do not make the two steps share a computed graph.</p>
@@ -3617,7 +3687,14 @@
 <h2 id="interpret-and-retain-the-outputs">Interpret and retain the outputs<a class="headerlink" href="#interpret-and-retain-the-outputs" title="Permanent link">&para;</a></h2>
 <p>Reductions add coordinates to <code>obsm</code>; clustering adds categorical labels to <code>obs</code>. Method parameters and diagnostic metadata are recorded under <code>adata.uns["benchrep"]</code>. PCA includes explained-variance information, KMeans includes inertia, and HDBSCAN also writes membership strengths to <code>&lt;key_added&gt;_probability</code>.</p>
 <p>HDBSCAN's label <code>-1</code> means noise. BenchRep's clustering metrics exclude these observations when the cluster metadata identifies the result as HDBSCAN. A good score on assigned observations should therefore be considered together with how many observations were excluded.</p>
-<p>Existing output keys are preserved unless that step's <code>params.overwrite</code> allows replacement. An output collision is a recoverable step failure; it does not silently rename the result. Choose distinct <code>key_added</code> values when retaining several analyses in the same artifact.</p>
+<h2 id="choose-output-keys">Choose output keys<a class="headerlink" href="#choose-output-keys" title="Permanent link">&para;</a></h2>
+<p>Suppose <code>adata.obs["cell_type"]</code> holds your reference labels. Set <code>clustering.kmeans.params.key_added</code> to a distinct name such as <code>kmeans</code>. Otherwise, writing the cluster assignments to <code>cell_type</code> would overwrite the reference labels, causing the clustering metrics to compare the assignments with themselves.</p>
+<p>BenchRep checks for conflicts between all output keys of enabled analyses, including default and automatically generated keys. For example, setting <code>key_added: density</code> for HDBSCAN stores cluster assignments in <code>adata.obs["density"]</code> and automatically stores membership strengths in <code>adata.obs["density_probability"]</code>.</p>
+<p>For UMAP, t-SNE, and Leiden, <code>key_added</code> also determines where Scanpy stores method-specific metadata in <code>adata.uns</code>. Consequently, UMAP and Leiden cannot share the same <code>key_added</code>, even though their primary outputs are stored in different locations (<code>obsm</code> and <code>obs</code>, respectively). The key <code>adata.uns["benchrep"]</code> is reserved for BenchRep.</p>
+<ul>
+<li><strong>Within a run</strong>, conflicting destinations stop evaluation before the pipeline starts, even with <code>overwrite: true</code>. The exception for UMAP and Leiden applies only to their neighbor graph. UMAP and t-SNE can read an earlier result through <code>use_rep</code> as long as they write to a different key. For example, UMAP can read <code>X_pca</code> and write <code>X_umap</code>.</li>
+<li><strong>When reusing an input file</strong>, an existing result normally causes a recoverable failure of the affected step. Set that step's <code>params.overwrite: true</code> to replace it. BenchRep still protects input columns used as reference labels, <a href="../predictability/">probe targets</a>, or CV groups.</li>
+</ul>
 <h2 id="implementation">Implementation<a class="headerlink" href="#implementation" title="Permanent link">&para;</a></h2>
 <p>The <code>run_pca()</code>, <code>run_umap()</code>, and <code>run_tsne()</code> functions adapt their estimators to AnnData. For clustering, <code>run_kmeans()</code> and <code>run_hdbscan()</code> do the same. They validate inputs and output keys, run the estimator, and attach results and method metadata. See <a href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/evaluation/embeddings/reductions.py">embeddings/reductions.py</a> and <a href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/evaluation/embeddings/clustering.py">embeddings/clustering.py</a>.</p>
 <p>When Leiden clustering is enabled, BenchRep loads the <code>benchrep-leiden</code> plugin during input validation. It finds the plugin through the <code>leiden</code> entry point in the <code>benchrep.clustering</code> group. During evaluation, <code>run_leiden()</code> delegates graph construction and clustering to the plugin.</p>

@@ -374,6 +374,22 @@
   
 
       
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../../contributing/" class="md-tabs__link">
+        
+  
+  Contributing
+
+      </a>
+    </li>
+  
+
+      
     </ul>
   </div>
 </nav>
@@ -3467,6 +3483,32 @@
   
 
     
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../contributing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Contributing
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
   </ul>
 </nav>
                   </div>
@@ -3630,7 +3672,7 @@
 </figure>
 
 <h2 id="select-representations-for-anndata">Select representations for AnnData<a class="headerlink" href="#select-representations-for-anndata" title="Permanent link">&para;</a></h2>
-<p>AnnData export is enabled by default and collects selected vector and scalar model outputs. The figure above shows where these outputs and their annotations are stored.</p>
+<p>AnnData export is enabled by default and collects selected vector and scalar model outputs. BenchRep converts <code>bfloat16</code> tensors to <code>float32</code> for AnnData export. This preserves their values exactly.</p>
 <p>Under <code>exports.anndata</code>, <code>primary_key</code> defaults to <code>embedding</code> for canonical models; Composite and YOYO require it explicitly. It must identify a selected vector output, included in <code>keys</code> when using <code>mode: custom</code>. That output is stored in <code>X</code> without being duplicated in <code>obsm</code>.</p>
 <h3 id="available-keys-depend-on-the-model">Available keys depend on the model<a class="headerlink" href="#available-keys-depend-on-the-model" title="Permanent link">&para;</a></h3>
 <table>

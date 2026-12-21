@@ -374,6 +374,22 @@
   
 
       
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../../contributing/" class="md-tabs__link">
+        
+  
+  Contributing
+
+      </a>
+    </li>
+  
+
+      
     </ul>
   </div>
 </nav>
@@ -3456,6 +3472,32 @@
   
 
     
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../contributing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Contributing
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
   </ul>
 </nav>
                   </div>
@@ -3757,7 +3799,8 @@
 <span class="n">prediction</span><span class="p">,</span> <span class="n">fold</span> <span class="o">=</span> <span class="n">probe</span><span class="p">[</span><span class="s2">"oof_prediction_key"</span><span class="p">],</span> <span class="n">probe</span><span class="p">[</span><span class="s2">"oof_fold_key"</span><span class="p">]</span>
 <span class="n">errors</span> <span class="o">=</span> <span class="n">obs</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">obs</span><span class="p">[</span><span class="s2">"label"</span><span class="p">]</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">()</span> <span class="o">!=</span> <span class="n">obs</span><span class="p">[</span><span class="n">prediction</span><span class="p">]</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">(),</span> <span class="p">[</span><span class="s2">"label"</span><span class="p">,</span> <span class="n">prediction</span><span class="p">,</span> <span class="n">fold</span><span class="p">]]</span>
 </code></pre></div>
-<p>The two keys in <code>metrics.json</code> point to the observation columns. Setting <code>overwrite: true</code> replaces the target's previous results and removes OOF columns for probes no longer included. BenchRep preserves unrelated observation columns and reports a recoverable error if a name conflicts.</p>
+<p>The two keys in <code>metrics.json</code> point to the observation columns. Setting <code>overwrite: true</code> replaces the target's previous results and removes OOF columns for probes no longer included. If an unrelated column already has the name of an OOF output, the predictability step for that target fails recoverably.</p>
+<p>BenchRep rejects <a href="../reductions-clustering/#choose-output-keys">conflicts between enabled analyses</a> before the pipeline runs. For example, replacing a probe result cannot delete a fold column used to group another target’s CV splits.</p>
 <h3 id="implementation">Implementation<a class="headerlink" href="#implementation" title="Permanent link">&para;</a></h3>
 <p>During configuration resolution, each target becomes a <code>PredictabilityTargetSpec</code> containing its task, selected probes, and resolved probe, CV, and tuning settings. These objects are collected in the shared <code>EvaluationStepSpec</code>'s <code>predictability_targets</code> field.</p>
 <p><code>compute_predictability_metrics()</code> runs as a separate AnnData pipeline step for each target. It validates the target data and calls <code>resolve_predictability_inputs()</code>, which returns a <code>PredictabilityInputSpec</code> containing feature, target, and optional group arrays. The coordinator then encodes classification labels. <code>build_predictability_cv()</code> returns a <code>PredictabilityCVSpec</code> containing the outer splitter, optional inner splitter, and whether grouping is required.</p>

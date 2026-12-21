@@ -374,6 +374,22 @@
   
 
       
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../../contributing/" class="md-tabs__link">
+        
+  
+  Contributing
+
+      </a>
+    </li>
+  
+
+      
     </ul>
   </div>
 </nav>
@@ -3428,6 +3444,32 @@
   
 
     
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../contributing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Contributing
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
   </ul>
 </nav>
                   </div>
@@ -3563,9 +3605,10 @@
 </table>
 <p>Input and reconstruction arrays must be aligned by sample, channel, and pixel, with identical nonempty shapes of <code>(N, H, W)</code> or <code>(N, C, H, W)</code> and finite real values.</p>
 <p>Prediction produces a bundle for each selected input–reconstruction pair. Evaluation selects <strong>one</strong> pair from a prediction manifest or loads a compatible bundle through <code>source.reconstructions_path</code>, including bundles created outside BenchRep; see <a href="../inputs/#choose-the-source">Choose the source</a>. Naturally, only the images in the selected bundle are evaluated.</p>
-<p>Observation mappings or table-like annotations provide identifiers for filenames, grid labels, and stratified grid selection. Channel names from the optional metadata label per-channel metric results; otherwise BenchRep generates names such as <code>channel_0</code>.</p>
+<p>Observation mappings or table-like annotations provide identifiers for filenames, grid labels, and stratified grid selection.</p>
+<p>BenchRep uses channel names as keys for per-channel scores. By default it generates names such as <code>channel_0</code>. To supply your own, set <code>channel_names</code> in the bundle metadata to a list of names in channel order, e.g. <code>["DAPI", "PI"]</code>. Each channel needs a unique name after conversion to strings, so <code>[1, "1"]</code> is invalid.</p>
 <h2 id="measure-reconstruction-error">Measure reconstruction error<a class="headerlink" href="#measure-reconstruction-error" title="Permanent link">&para;</a></h2>
-<p>Reconstruction metrics are enabled automatically when a bundle is available. The default metrics are MAE, MSE, RMSE, and maximum absolute error. They operate on the saved numerical values, with no automatic intensity normalization.</p>
+<p>Reconstruction metrics are enabled automatically when a bundle is available. The default metrics are MAE, MSE, RMSE, and maximum absolute error. BenchRep converts both arrays to <code>float32</code> for evaluation, including tensors saved as <code>bfloat16</code>. It preserves the original intensity scale.</p>
 <div class="highlight"><pre><span></span><code><span class="nt">metrics</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">reconstruction</span><span class="p">:</span>
 <span class="w">    </span><span class="nt">selected</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">mae</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">mse</span><span class="p p-Indicator">]</span>

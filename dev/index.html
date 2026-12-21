@@ -372,6 +372,22 @@
   
 
       
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="./contributing/" class="md-tabs__link">
+        
+  
+  Contributing
+
+      </a>
+    </li>
+  
+
+      
     </ul>
   </div>
 </nav>
@@ -530,6 +546,17 @@
     <span class="md-ellipsis">
       <span class="md-typeset">
         Explore the docs
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#credits-and-licensing" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Credits and licensing
       </span>
     </span>
   </a>
@@ -3428,6 +3455,32 @@
   
 
     
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./contributing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Contributing
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
   </ul>
 </nav>
                   </div>
@@ -3511,6 +3564,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#credits-and-licensing" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Credits and licensing
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -3553,7 +3617,7 @@
   </h1>
 </div>
 
-<p>BenchRep is a configuration-driven, Lightning-based, extensible Python workbench for representation learning.</p>
+<p>Built on PyTorch Lightning, BenchRep is an extensible, configuration-driven Python workbench for developing and benchmarking representation learning models in microscopy and beyond.</p>
 <div class="br-intents">
   <div>
     <strong class="br-intent-title"><svg class="br-icon " aria-hidden="true"><use href="assets/interface-icons.svg#sliders"></use></svg> Experiment</strong>
@@ -3571,7 +3635,7 @@
 
 <h2 id="design-philosophy">Design philosophy<a class="headerlink" href="#design-philosophy" title="Permanent link">&para;</a></h2>
 <blockquote>
-<p>BenchRep provides infrastructure for representation-learning experiments, supporting beginners and experienced researchers. It offers structure through extensive configurability and multiple layers of validation, while leaving room for users to define or bring their own methods and bypass some guardrails when needed. Its design prioritizes flexibility, reproducibility, and traceability, to make experiments easier to design, run, understand, compare, and reproduce.</p>
+<p>BenchRep provides infrastructure for representation-learning experiments, supporting beginners and experienced researchers. It offers structure through extensive configurability and multiple layers of validation, while leaving room for users to define or bring their own methods and bypass some guardrails when needed. Its design prioritizes flexibility, reproducibility, and traceability to make experiments easier to design, run, understand, compare, and reproduce.</p>
 </blockquote>
 <h2 id="get-started">Get started<a class="headerlink" href="#get-started" title="Permanent link">&para;</a></h2>
 <nav class="br-start" aria-label="Getting started">
@@ -3608,7 +3672,7 @@
 <p>Each workflow takes a config, returns a Python result, and saves run records, including a manifest, resolved configuration, runtime environment, logs, and status information. To link runs, pass the previous run’s manifest path to the next workflow.</p>
 <h2 id="configure-and-customize">Configure and customize<a class="headerlink" href="#configure-and-customize" title="Permanent link">&para;</a></h2>
 <p>Write a workflow config in <strong>YAML</strong>, build it in <strong>Python</strong>, or use the <strong>browser wizard</strong> to explore the available fields and export a YAML file.</p>
-<p>Configs select registered components by name. Inspect the registries to see what’s available or, where supported, register your own datasets, losses, or other components and select them the same way.</p>
+<p>Configs select registered components by name. Inspect the registries to see what’s available or, where supported, register your own datasets, losses, or other components and select them the same way. <a href="concepts/data/datasets/#built-in-datasets">Built-in datasets</a> range from classic toy datasets such as MNIST to microscopy datasets from the Broad Bioimage Benchmark Collection (BBBC) and OpenCell.</p>
 <p>BenchRep has 4 model families. Each defines how you configure or supply a model, what interface it must follow, and how BenchRep interprets its outputs.</p>
 <figure style="width: 480px; max-width: 100%; margin-inline: auto;">
   <a class="br-image-light" href="assets/model-family-flexibility-light.svg">
@@ -3640,7 +3704,7 @@ Use it as a starting point for fine-tuning, or <a href="guides/bring-your-own-mo
 <nav class="br-doc-routes" aria-label="Documentation sections">
   <a class="br-doc-route" href="guides/">
     <svg class="br-icon " aria-hidden="true"><use href="assets/interface-icons.svg#route"></use></svg>
-    <span><strong>Tutorials</strong><small>Worked examples for configuring workflows; building, tuning, and benchmarking models; and evaluating results.</small></span>
+    <span><strong>Tutorials</strong><small>Worked examples for configuring workflows, training and tuning models, and evaluating results.</small></span>
     <svg class="br-icon br-route-arrow" aria-hidden="true"><use href="assets/interface-icons.svg#arrow"></use></svg>
   </a>
   <a class="br-doc-route" href="concepts/">
@@ -3653,8 +3717,17 @@ Use it as a starting point for fine-tuning, or <a href="guides/bring-your-own-mo
     <span><strong>Reference</strong><small>Lookup pages for public APIs, configuration fields, and registered components.</small></span>
     <svg class="br-icon br-route-arrow" aria-hidden="true"><use href="assets/interface-icons.svg#arrow"></use></svg>
   </a>
+  <a class="br-doc-route" href="contributing/">
+    <svg class="br-icon " aria-hidden="true"><use href="assets/interface-icons.svg#layers"></use></svg>
+    <span><strong>Contributing</strong><small>Report a bug, propose a fix, or extend BenchRep's built-in functionality.</small></span>
+    <svg class="br-icon br-route-arrow" aria-hidden="true"><use href="assets/interface-icons.svg#arrow"></use></svg>
+  </a>
 </nav>
 
+<h2 id="credits-and-licensing">Credits and licensing<a class="headerlink" href="#credits-and-licensing" title="Permanent link">&para;</a></h2>
+<p>BenchRep is an open-source project developed and maintained by <a href="https://github.com/akmhamid">Kamal Hamid</a> in <a href="https://github.com/vuhlmann">Prof. Virginie Uhlmann</a>’s <a href="https://www.mls.uzh.ch/en/research/uhlmann.html">BioImage Representations and Data analysis (BIRD) group</a> at the University of Zurich. We thank <a href="https://github.com/lorenzocerrone">Lorenzo Cerrone</a> for his valuable technical feedback and discussions throughout development.</p>
+<p><strong>Citation.</strong> If BenchRep contributes to your research, please cite the software using <strong>Cite this repository</strong> on <a href="https://github.com/uhlmanngroup/BenchRep">GitHub</a> or the metadata in <a href="https://github.com/uhlmanngroup/BenchRep/blob/main/CITATION.cff"><code>CITATION.cff</code></a>. Include the version or Git commit used. Your run’s <a href="concepts/results/reproducibility/#runtime-environment-records">runtime environment record</a> includes the installed version and, when available, the Git commit.</p>
+<p><strong>Licensing.</strong> BenchRep is available under the <a href="https://github.com/uhlmanngroup/BenchRep/blob/main/LICENSE">BSD-3-Clause license</a>. The optional <a href="guides/installation/#optional-dependencies"><code>benchrep-leiden</code> plugin</a> is distributed separately under <a href="https://github.com/uhlmanngroup/benchrep-leiden/blob/main/LICENSE">GPL-3.0-or-later</a>. <a href="concepts/data/datasets/#built-in-datasets">Built-in datasets</a> are subject to their respective licenses and attribution requirements.</p>
 <p class="br-development-note">BenchRep is under active development. Its public interfaces and configuration schemas may change before version 1.0.</p>
 
   
