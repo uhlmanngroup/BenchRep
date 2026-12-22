@@ -47,6 +47,8 @@ Register external transforms with [`TRANSFORMS.register()`][benchrep.assembly.re
 
 ## Route fields through pipelines
 
+Before batching, pipelines read and write only **top-level fields in the sample dictionary**. They never look inside `metadata`. After batching, [Composite models](../models/composite.md#how-composite-reads-a-batch) can read non-image fields such as class labels from `metadata`.
+
 Canonical AE/VAE workflows use the fixed route `x` to `x`. Omit both `input` and `output`, as above, or explicitly set both to `x`.
 
 Composite workflows can route between fields whose [declared roles](../models/composite.md) are image-valued under `composite_model_declarations.expects`. If exactly 1 input has the role `sample_image`, an omitted pipeline input resolves to that field. Otherwise, specify `input`. An omitted `output` uses the effective input name.
@@ -64,7 +66,7 @@ transform_pipelines:
         apply_to: [training, validation]
 ```
 
-The resolver checks that both route names are declared and image-valued. At runtime, the input field must already exist; the output can create a new field or <strong class="highlight">overwrite an existing one without warning</strong>. Routing does not currently apply to arbitrary scalar targets or metadata fields.
+The resolver checks that both route names are declared and image-valued. At runtime, `image` must already exist. The pipeline can create `augmented_image` or <strong class="highlight">overwrite an existing top-level field of that name without warning</strong>. If `metadata` already contains `augmented_image`, [sample validation](datasets.md#where-validation-happens) rejects the duplicate name.
 
 <strong class="highlight">Pipelines and their steps run in their configured list order against the current sample state, so later pipelines read values written by earlier ones.</strong> When input and output differ, BenchRep clones the input tensor before transforming it, preserving the source field. Other fields remain in the sample dictionary.
 

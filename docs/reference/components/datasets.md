@@ -1,6 +1,6 @@
 # Built-in datasets
 
-Each dataset returns a sample dictionary containing `x`, `label` and `sample_id`. The biological datasets also return `metadata`. Shapes below describe the image tensor before configured transforms.
+Each dataset returns a sample dictionary containing `x`, `label`, and `sample_id`. The biological datasets also return `metadata`. Shapes below describe the image tensor before configured transforms.
 
 Import these classes from `benchrep.architecture.data`. Their implementations live in [`architecture/data/builtins/`](https://github.com/uhlmanngroup/BenchRep/tree/main/src/benchrep/architecture/data/builtins).
 

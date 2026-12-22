@@ -8,7 +8,7 @@ BenchRep separates reading samples, transforming their contents, and organizing 
 | Transform pipelines | Apply ordered transforms to selected sample fields | `transform_pipelines` |
 | Datamodule | Prepare subsets and provide dataloaders | Training: `datamodule`; prediction: `data` and inherited training settings |
 
-The consuming model determines both the batch structure and its required fields. Canonical models expect `x`; composite models use declared input names and roles; YOYO models consume whichever batch format their implementation expects. A [datamodule override](../workflows/overrides.md#supply-an-implementation) can replace this data preparation and loading machinery while still supplying batches that satisfy the model's contract.
+The model family determines [how the model uses the fields in a batch](datasets.md#fields-have-different-roles). The built-in AE and VAE read images from `x`, Composite uses the fields you declare, and YOYO leaves the batch format to your implementation. A [datamodule override](../workflows/overrides.md#supply-an-implementation) can replace this data preparation and loading machinery while still supplying batches that satisfy the model's contract.
 
 The sequence below shows how these layers turn your configuration into batches for training.
 
@@ -39,7 +39,7 @@ The sequence below shows how these layers turn your configuration into batches f
 
 Explore each layer in more detail:
 
-- **[Datasets and sample structure](datasets.md):** dataset selection, sample fields, batching, and the distinction between model inputs and metadata.
+- **[Datasets and sample structure](datasets.md):** dataset selection, sample dictionaries, batching, and field validation.
 - **[Transform pipelines](transforms.md):** field routing, execution order, split-specific steps, and prediction inheritance.
 - **[Splits and dataloaders](datamodules.md):** validation partitioning, loading settings, and when to supply a datamodule yourself.
 

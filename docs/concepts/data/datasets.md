@@ -1,14 +1,14 @@
 # Datasets and sample structure
 
-BenchRep datasets follow the standard PyTorch `Dataset` interface with `__len__()` and `__getitem__()` methods. [`BaseDataset`][benchrep.architecture.data.datasets.BaseDataset] subclasses PyTorch’s `Dataset` and requires dictionary samples, with a static [`validate_sample()`][benchrep.architecture.data.datasets.BaseDataset.validate_sample] helper to check this format.
+BenchRep datasets follow the PyTorch `Dataset` interface. [`__len__()`][benchrep.architecture.data.datasets.BaseDataset.__len__] returns the number of samples, and [`__getitem__()`][benchrep.architecture.data.datasets.BaseDataset.__getitem__] returns one sample as a dictionary. The [model family](../workflows/workflows.md#model-families) determines which fields are required and how the model uses them.
 
-To use your own data through configuration, implement or adapt your dataset as a `BaseDataset` subclass, register it, and select its name in your config. The built-in datasets use the same mechanism. See [Register external components](../../guides/register-components.md#adapt-an-external-dataset) for an example.
+To use your own data through configuration, implement or adapt your dataset as a [`BaseDataset`][benchrep.architecture.data.datasets.BaseDataset] subclass, register it, and select its name in your config. The built-in datasets use the same mechanism. See [Register external components](../../guides/register-components.md#adapt-an-external-dataset) for an example.
 
 ## Built-in datasets
 
 BenchRep includes toy datasets from torchvision for prototyping workflows and biological images from the [Broad Bioimage Benchmark Collection (BBBC)](https://bbbc.broadinstitute.org/) and [OpenCell](https://opencell.sf.czbiohub.org/) for benchmarking microscopy representations.
 
-Every built-in dataset returns an image tensor (`x`), an integer `label` and a `sample_id`. The biological datasets also return a `metadata` dictionary. Select a dataset name to see its class reference.
+Every built-in dataset returns an image tensor (`x`), an integer `label`, and a `sample_id`. The biological datasets also return a `metadata` dictionary. Select a dataset name to see its class reference.
 
 | Dataset | One sample                                                             | Samples | Default label                       |
 | --- |------------------------------------------------------------------------| ---: |-------------------------------------|
@@ -21,13 +21,20 @@ Every built-in dataset returns an image tensor (`x`), an integer `label` and a `
 | [BBBC051][benchrep.architecture.data.builtins.bbbc051.BBBC051Dataset] | Renal tissue nuclear crop (DAPI)<br>Confocal microscopy<br>1 × 32 × 32 | 232,429 | 8 cell types                        |
 | [OpenCell][benchrep.architecture.data.builtins.opencell.OpenCellDataset] | HEK293T FOV<br>2 × 600 × 600 | 4,162 | 17 protein localizations |
 
-*<sup>1</sup> The term "pathway" follows the terminology of the original dataset and encompasses signaling pathways (e.g. MAPK), cellular processes (e.g. autophagy), metabolic processes (e.g. oxidative phosphorylation), stress responses (e.g. ER stress) and functional protein classes (e.g. transcription factors).*
+*<sup>1</sup> The term "pathway" follows the terminology of the original dataset and encompasses signaling pathways (e.g. MAPK), cellular processes (e.g. autophagy), metabolic processes (e.g. oxidative phosphorylation), stress responses (e.g. ER stress), and functional protein classes (e.g. transcription factors).*
 
 Shapes are channels × height × width with default settings, before [transforms](transforms.md). Counts cover all available splits. For BBBC037, counts reflect the default selection of fields with pathway annotations. For BBBC051, each nucleus is counted once, provided both masked and contextual crops are available. OpenCell counts include fields with one grade 3 localization. Download sizes below exclude extracted files.
 
+**Choose a split that matches your question.** The toy datasets and BBBC048 provide predefined training and test splits, selectable through `dataset.params.split`. For the remaining [biological datasets](#biological-datasets), use dataset-specific filters to define your own splits. For example, to assess generalization to unseen wells, specimens, or genes, exclude entire groups during training and select them during prediction.
+
+Reserving a subset of the training data for validation is a separate [datamodule operation](datamodules.md#dataset-splits-and-validation-subsets).
+
+!!! note "Unlabeled samples"
+    STL-10 and BBBC037 use `label=-1` for samples without a class annotation. When you use `label` as the target or reference, classification probes and external clustering metrics treat `-1` as a class. Exclude these samples if you want to score only the annotated classes.
+
 ### Toy datasets
 
-The torchvision adapters return `uint8` images. Use a transform pipeline for conversion to floating point, scaling and normalization. The first download includes all splits.
+The torchvision adapters return `uint8` images. Use a transform pipeline for conversion to floating point, scaling, and normalization. The first download includes all splits.
 
 - **[MNIST](https://keras.io/api/datasets/mnist/)** (11 MiB) has 60,000 training and 10,000 test images. [LeCun et al. (1998)](https://doi.org/10.1109/5.726791) · [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/)
 - **[CIFAR-10](https://www.cs.toronto.edu/~kriz/cifar.html)** (163 MiB) has 50,000 training and 10,000 test images. [Krizhevsky (2009)](https://www.cs.toronto.edu/~kriz/learning-features-2009-TR.pdf)
@@ -42,7 +49,7 @@ For CIFAR-10 and STL-10, consult the linked dataset sources for usage and attrib
 Compare whole wells or individual worms after exposure to *Enterococcus faecalis*. The default `sample_level: image` returns one brightfield image per well. Set `sample_level: worm` for masked single-worm crops. To include the fluorescence readout used in the original survival assay, set `channels: [brightfield, sytox]`.
 
 - BenchRep assigns **well-level labels** from the control layout. The 52 ampicillin-treated wells (columns 1–12) are labeled `mostly_live` (1) and the 48 untreated wells (columns 13–24) are labeled `mostly_dead` (0).
-- `metadata` includes `well`, `treatment` and `well_label`. Each crop also carries its source `worm_id`.
+- `metadata` includes `well`, `treatment`, and `well_label`. Each crop also carries its source `worm_id`.
 - There is **no predefined split**. Use `filters.wells.exclude` to hold out wells during training and `filters.wells.include` to select those wells for prediction.
 - The image archive is about **66 MiB**. Worm samples also require the individual masks (**2.7 MiB**). BenchRep extracts only the selected wells and channels.
 
@@ -63,7 +70,7 @@ Compare whole wells or individual worms after exposure to *Enterococcus faecalis
 Use five-channel Cell Painting images to compare **morphological responses to genetic perturbations**. The default selection covers 205 constructs and 148 genes across five 384-well replicate plates, imaged over up to nine FOVs per well.
 
 - Each FOV inherits the **pathway label** of the construct in its well. Individual cells have no separate labels.
-- `metadata` includes the plate, well, well ID, site, well role, gene, construct, Broad sample ID and pathway.
+- `metadata` includes the plate, well, well ID, site, well role, gene, construct, Broad sample ID, and pathway.
 - There is **no predefined split**. Depending on the benchmarking objective, you could, for example, hold out plates to assess generalization across experimental replicates or genes to assess generalization to unseen perturbations.
 - BenchRep downloads only the selected fields and channels. The default selection requires about **101 GiB**.
 
@@ -74,7 +81,7 @@ Use five-channel Cell Painting images to compare **morphological responses to ge
 Use brightfield and darkfield images from imaging flow cytometry to assess how well a representation captures **cell-cycle progression**.
 
 - The researchers assigned **cell-cycle labels** using propidium iodide (PI) to measure DNA content and MPM2 staining to identify mitotic cells. For label-free prediction, keep the default channels. Adding `PI` gives the model access to a signal used to establish ground truth. MPM2 is not available.
-- `metadata` retains the original `phase` and the `class_name` for the chosen `label_mode`. The default `seven_class` preserves all phases. Use `five_class` to collapse G1, S and G2 into Interphase or `four_class` to collapse the mitotic stages into Mitosis.
+- `metadata` retains the original `phase` and the `class_name` for the chosen `label_mode`. The default `seven_class` preserves all phases. Use `five_class` to collapse G1, S, and G2 into Interphase or `four_class` to collapse the mitotic stages into Mitosis.
 - The authors' [DeepFlow lists](https://github.com/theislab/deepflow/tree/bf8477c0b94477c5df394169e45242d1d524348d/records) define the **training and test splits**. Select `train` for 29,039 cells or `test` for 3,227. The default `all` includes both. BenchRep counts each ID once, even when the training list repeats it.
 - BenchRep downloads the [authors' copy of `CellCycle.zip`](https://github.com/theislab/deepflow#access-the-data) (about **172 MiB**), plus the requested split list, if any. It extracts only selected cells and channels.
 
@@ -90,7 +97,7 @@ Use brightfield and darkfield images from imaging flow cytometry to assess how w
 Test how well **nuclear morphology predicts cell type**. By default, BenchRep returns a maximum intensity projection of each seven-plane DAPI z-stack. Set `context: false` to use masked crops in which signal outside the target nucleus has been removed. The source provides both masked and contextual crops. BenchRep includes only nuclei for which both are available. The sample contains no separate mask.
 
 - The study used cell-type markers and tissue location to identify cells. BenchRep maps the source annotations to **eight cell types** across three tissue specimens.
-- `metadata` includes the tissue ID, cell type and the original tissue-specific annotation (`fine_label`).
+- `metadata` includes the tissue ID, cell type, and the original tissue-specific annotation (`fine_label`).
 - There is **no predefined split**. Use tissue filters to hold out samples.
 - BenchRep downloads the full **2.9 GiB** archive and extracts only selected nuclei and the requested view.
 
@@ -101,7 +108,7 @@ Test how well **nuclear morphology predicts cell type**. By default, BenchRep re
 Set `dataset.name: opencell` to assess whether embeddings group **different proteins with similar subcellular localization**. Each field shows a cell line expressing one endogenously tagged protein. The default channels, `[DNA, protein]`, show Hoechst-stained nuclei and the tagged protein in a 2D maximum intensity projection.
 
 - OpenCell researchers manually annotated localizations for each protein. BenchRep retains 4,162 FOVs from 868 genes with **exactly one grade 3 (very prominent) localization**. A protein can still have weaker localizations. Of the 6,301 source fields, 2,112 have multiple grade 3 annotations and 27 have none.
-- Each FOV inherits its protein's label. `metadata` includes `gene`, `ensembl_id`, `fov_id` and `localization`. The 17 label IDs follow alphabetical order in `dataset.classes` and stay fixed across subsets.
+- Each FOV inherits its protein's label. `metadata` includes `gene`, `ensembl_id`, `fov_id`, and `localization`. The 17 label IDs follow alphabetical order in `dataset.classes` and stay fixed across subsets.
 - There is **no predefined split**. Use `filters.genes.exclude` during training and `filters.genes.include` during prediction to hold out proteins. The default `val_fraction` splits FOVs, so fields from the same gene can occur on both sides. For validation by gene, supply [separate datasets](datamodules.md#supply-your-own-partitions-or-loaders).
 - For [predictability probes](../evaluation/predictability.md#estimate-performance-on-held-out-observations), use `stratified_group_kfold` with `group_key: gene`. Check how many distinct genes each class retains after filtering and sampling. For example, the full `cell_contact` class contains 24 FOVs from just 5 genes. A class with fewer genes than folds will be absent from at least one test fold.
 - BenchRep uses the [SubCell evaluation metadata](https://github.com/czi-ai/subcell-evaluation-data) (21.5 MiB) to identify each FOV once across all its cell crops. It downloads the **original OpenCell projections** for the selected fields (1.37 MiB each, about 5.6 GiB for all eligible fields). Each TIFF contains both channels.
@@ -132,7 +139,7 @@ See the [dataset catalogue](../../reference/components/datasets.md) for built-in
 
 ## A sample becomes a batch
 
-A canonical image sample might contain:
+In the sample dictionary below, `x` is an image of a single cell, `label` encodes the cell type, and `patient` identifies the donor.
 
 ```python
 sample = {
@@ -143,38 +150,54 @@ sample = {
 }
 ```
 
-The dataset returns an individual sample, without a batch dimension. PyTorch’s default dataloader collation combines samples field by field: image tensors are stacked into a batch of shape `(B, C, H, W)`, numeric labels become a tensor, and strings become a list. Dictionary keys are preserved, and nested dictionaries follow the same rules. For details, see PyTorch’s [default collation documentation](https://docs.pytorch.org/docs/stable/data.html#torch.utils.data.default_collate).
+<strong class="highlight">BenchRep reserves the optional `metadata` field for a flat mapping of annotations.</strong> Its keys must be strings distinct from all top-level keys. For example, `patient` can appear at the top level or inside `metadata`, but never in both places.
 
-Samples therefore need compatible fields and values for batching. Variable image sizes, missing fields, or arbitrary Python objects may require preprocessing or a custom collation function. A valid sample dictionary alone does not guarantee a valid batch.
+[Transform pipelines](transforms.md#route-fields-through-pipelines) operate on top-level fields before batching. A pipeline can create a field, such as a second augmented view of `x`, so the dataset itself can omit that field.
 
-## Fields have different roles
+[PyTorch’s default collation](https://docs.pytorch.org/docs/stable/data.html#torch.utils.data.default_collate) preserves the dictionary structure. For a batch of `B` samples like the one above, it stacks the images into a tensor of shape `(B, C, H, W)` and combines the integer labels into a tensor of shape `(B,)`. The sample IDs and patient IDs become lists of strings under `batch["sample_id"]` and `batch["metadata"]["patient"]`, respectively.
 
-| Consumer                  | Required input | Annotations and other fields |
-|---------------------------| --- | --- |
-| Built-in canonical AE/VAE | A tensor under `x`, used as the input and reconstruction target | `label`, `sample_id`, and a `metadata` mapping are supported by the standard prediction contract; custom objectives can access additional batch fields |
-| External canonical AE/VAE<sup>1</sup> | Standard dictionary batch containing `x` with BenchRep-managed data; may use a custom batch format when also overriding the datamodule | Prediction outputs must still satisfy the canonical family’s output and annotation contract |
-| Composite model           | Tensor fields named under `composite_model_declarations.expects` |Optional `batch_metadata` declarations identify observation annotations for prediction. Any fields declared there must be present in each batch. |
-| YOYO model                | Fields expected by the supplied implementation | No declared roles; prediction exports inspect explicitly selected outputs |
-
-*<sup>1</sup> "External" refers to models supplied through [whole-model runtime overrides](../extensibility/runtime-implementations.md#supply-a-model).*
-
-
-For composite models, distinguish values used for computation from annotations. For example, a class label used by a classification loss must be declared under `expects` with the appropriate target role and connected to that loss. A patient identifier retained for grouping or annotating predictions belongs under `batch_metadata`. See [Composite models](../models/composite.md) and [Losses and objectives](../models/losses.md).
-
-!!! info "Roles also guide behavior"
-    Roles describe what a field represents, but can also affect validation, defaults, and exports. Some distinctions are descriptive for a particular operation; others change its behavior. For example, a unique `sample_image` input becomes the default transform input, while metadata with the `index` role supplies the AnnData observation index. See [Composite models](../models/composite.md) for the individual roles and their effects.
-
-The model receives samples **after transformation**. Your dataset therefore does not need to supply fields that a transform pipeline creates, such as a second augmented image derived from the original. By the time samples reach the model, however, all fields declared under `expects` and `batch_metadata` must be present.
-
-Prediction exports contain the fields supported by the model's prediction interface. For example, canonical models support `label`, `sample_id`, and `metadata` annotations. Adding another field to your dataset does not automatically include it in the exported AnnData; see [Selecting prediction exports](../prediction/exports.md).
+Variable image sizes, missing fields, or arbitrary Python objects may require preprocessing or a custom collation function.
 
 !!! warning "Sample identity"
     The torchvision adapters number samples within each split. For example, MNIST's training and test sets both contain a sample with `sample_id=0`, but these are different images. When combining outputs, keep track of which dataset and split they came from.
 
     BBBC010 uses the well ID for images and the full worm ID for crops. BBBC037 identifies an FOV by plate, well, and site. BBBC048 uses the source cell ID. BBBC051 combines the tissue ID and source filename stem. OpenCell uses the original FOV ID (`fov_id`). These IDs stay fixed when you select a subset. For your own dataset, you can use identifiers such as filenames or cell IDs.
 
+## Fields have different roles
+
+In Composite models, distinguish between `metadata`, an optional field in the sample dictionary, and `batch_metadata`, a configuration field that declares which annotations to retain during prediction. A field stored in `metadata` can be declared under either `expects` or `batch_metadata`, depending on its intended use.
+
+| Model family | Fields used for computation | Prediction annotations |
+| --- | --- | --- |
+| [Built-in AE/VAE](../models/canonical.md) | `x` supplies both the input image and the reconstruction target. | The model automatically forwards `sample_id`, `label`, and `metadata` when present. |
+| [External AE/VAE](../extensibility/runtime-implementations.md#supply-a-model) | BenchRep-managed data must supply `x`. If you also supply your own datamodule, you can use a custom batch format. | Prediction outputs must still follow the canonical family’s annotation contract. |
+| [Composite](../models/composite.md#how-composite-reads-a-batch) | `expects` declares tensors available to components and ordinary losses. Non-image inputs may also come from `metadata`. | `batch_metadata` selects identifiers and annotations from top-level fields or `metadata`. Declared scalar inputs are also exported. |
+| [YOYO](../models/yoyo.md#choose-the-data-interface) | The supplied model determines how to read the batch. | The model chooses which annotations to return from `predict_step()`. |
+
+[Custom objectives](../models/losses.md#custom-objectives) in the canonical and Composite families receive the complete batch, including nested metadata and any additional fields.
+
+### Declaring sample fields in Composite
+
+To classify cells by type and retain patient IDs for evaluation, you can use the [sample above](#a-sample-becomes-a-batch) unchanged. In the training config, declare the relevant fields by name.
+
+```yaml
+composite_model_declarations:
+  expects:
+    x: sample_image
+    label: categorical_prediction_target_scalar
+  batch_metadata:
+    sample_id: index
+    patient: group
+```
+
+[Composite](../models/composite.md#how-composite-reads-a-batch) finds `label` at the top level and `patient` inside `metadata`. The [classification loss](../models/losses.md#wire-composite-losses) can use `expects.label`. On [AnnData export](../prediction/exports.md#observation-annotations), `sample_id` supplies the observation index and `patient` becomes `adata.obs["patient"]`.
+
+Assigning the `group` role to a field does not automatically group samples into folds. For instance, to evaluate a probe on held-out BBBC037 plates, declare `plate: group` under `batch_metadata` in training, then set `group_key: plate` when configuring [grouped cross-validation](../evaluation/predictability.md#estimate-performance-on-held-out-observations) in evaluation.
+
 ## Where validation happens
 
-[`BaseDataset`][benchrep.architecture.data.datasets.BaseDataset] defines [`__len__()`][benchrep.architecture.data.datasets.BaseDataset.__len__] and [`__getitem__()`][benchrep.architecture.data.datasets.BaseDataset.__getitem__]; its [`validate_sample()`][benchrep.architecture.data.datasets.BaseDataset.validate_sample] helper checks that a sample is a dictionary. More specific checks belong to the consumers: routed transforms require tensor inputs and outputs, built-in canonical models require tensor-valued `x`, and composite execution checks declared fields and component tensor contracts.
+When implementing a [custom dataset](../../reference/interfaces.md#datasets-and-transforms), call [`self.validate_sample(sample)`][benchrep.architecture.data.datasets.BaseDataset.validate_sample] in `__getitem__()` before returning the sample. The helper checks that the sample is a dictionary and validates the structure and keys of `metadata`, if present. Inheriting from `BaseDataset` alone does not run this check.
 
-Configuration validation cannot inspect every real sample. A schema-valid dataset configuration can still fail when data is read, collated, or passed to a model. The [extension reference](../../reference/interfaces.md#datasets-and-transforms) documents the dataset interface; [Architecture component contracts](../models/component-contracts.md) explains model-side expectations.
+When transforms are enabled, `BenchRepDataModule` wraps the dataset in `TransformedDataset`, which automatically calls `validate_sample()` before and after applying the pipelines. This catches cases where a pipeline creates a top-level field whose name already exists in `metadata`.
+
+Composite also checks the collated batch, including batches supplied by an external datamodule. It validates `metadata`, looks up the declared fields, and checks that input tensors have the [structure required by their roles](../models/component-contracts.md#supported-tensor-structures). During prediction, each `batch_metadata` field must supply one value per sample. Tensor annotations must have shape `(B,)` or `(B, 1)`.

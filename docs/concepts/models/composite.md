@@ -90,9 +90,24 @@ Unlike canonical construction, **Composite does not infer feature widths or deco
 
 Names such as `x`, `z`, or `class_logits` are yours to choose, but assembly and loss wiring must refer to them by those exact names. Their **roles** must come from BenchRep's predefined set: they describe what the values represent and let BenchRep check or guide their use. A role also determines the expected [tensor structure](component-contracts.md#supported-tensor-structures).
 
+### How Composite reads a batch
+
+The optional `metadata` field in the [sample dictionary](../data/datasets.md#a-sample-becomes-a-batch) and the `batch_metadata` section of the training config serve different purposes. The former determines where fields are stored, while the latter determines which fields to retain as prediction annotations.
+
+Composite lets you use fields from either the top level of the sample dictionary or its `metadata` mapping for different purposes:
+
+- Declare a field under `expects` to make it available to components and ordinary losses. After batching, its value must be a tensor.
+- Declare a field under `batch_metadata` to retain it as an identifier or annotation for [prediction export](../prediction/exports.md#observation-annotations).
+
+For example, a cell type label stored in `metadata` can serve as a classification target or simply accompany the exported embeddings.
+
+**Declare each field by name.** Use `label` whether the value is in `batch["label"]` or `batch["metadata"]["label"]`. The name `metadata` itself is reserved for the optional flat mapping and cannot appear under `expects` or `batch_metadata`. Its keys must be strings distinct from every top-level key, even for fields you leave undeclared.
+
+**Image inputs must be top-level fields.** [Transform pipelines](../data/transforms.md#route-fields-through-pipelines) can create these fields before batching. All declared inputs and annotations must be present in the resulting batch during training, validation, and prediction.
+
 ### Inputs: images, targets, and conditions
 
-All fields declared under `expects` must be available in the batch after [transforms](../data/transforms.md). A field can be consumed by an architecture component, a loss, or both.
+Choose a role for each field under `expects` according to how the model or loss will use it.
 
 | Role | Description                                                                                                                                                                 |
 | --- |-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
@@ -138,7 +153,7 @@ Architecture ports check **structure**, ordinary loss ports check **supported ro
 | `index` | Sample identifiers used as the AnnData observation index. At most one field can have this role. |
 | `group` | Observation annotations, such as labels or experimental groups. It does not cause grouped splitting or sampling. |
 
-Declared metadata fields are required during training, validation, and prediction, but cannot feed ordinary components or losses. A classification target belongs in `expects`; a label used only to annotate predictions belongs in `batch_metadata`. Custom objectives receive the complete batch and can access both.
+For example, use `label: group` if you only want to annotate predictions with cell types. If you train a classifier, declare `label: categorical_prediction_target_scalar` under `expects` and [wire it to the loss](losses.md#wire-composite-losses). Scalar inputs already become AnnData observation columns, so omit `label` from `batch_metadata` in this case.
 
 ### Making sense of declarations
 
@@ -240,7 +255,9 @@ Assembly steps reference component IDs, so repeated calls share one module's wei
 
 ### Execute one batch
 
-During training, validation, and prediction, `_extract_model_inputs_from_batch()` requires every declared input and metadata field, but extracts only the `expects` tensors into `model_inputs` for the forward executor.
+During training, validation, and prediction, `extract_composite_batch_fields()` validates `metadata` and looks up the declared names across both levels of the batch. It collects the `expects` tensors in a flat `model_inputs` dictionary and the `batch_metadata` fields in a separate dictionary for prediction. Only `model_inputs` goes to `forward()`. The original batch retains its structure for [custom objectives](losses.md#custom-objectives). Field extraction neither copies nor detaches tensors, preserving the autograd graph.
+
+For [Torchview](../training/inspection.md#inspect-model-structure), `prepare_composite_torchview_input_data()` uses the same lookup with `inputs_only=True`. It takes the first sample from each input tensor and skips the annotation declarations.
 
 [`CompositeModel.forward()`][benchrep.architecture.models.composite.CompositeModel.forward] validates input tensor structures and batch sizes, initializes an empty `model_output`, and executes steps in dependency order. Each step gathers keyword arguments from `model_inputs` and existing `model_output` entries, then calls the module identified in `self.components_by_id`.
 
@@ -267,7 +284,7 @@ Branches arise when several steps read the same value; joins arise when one comp
 
 ## Prediction behavior
 
-Prediction reconstructs the composite model from the training run's recorded configuration and checkpoint. Its declared inputs are still required in the batch, even if unused. Export selection chooses which results to save, not which assembly steps to execute.
+Prediction reconstructs the composite model from the training run's recorded configuration and checkpoint. The batch must still supply every declared input and annotation, including targets used only by training losses. The model executes every assembly step regardless of which results you choose to export.
 
 Prediction configuration can override selected assembly input connections. For example, a composite VAE can reroute its decoder from the sampled latent to the posterior mean:
 
