@@ -79,7 +79,9 @@ Each pipeline independently applies random cropping and flipping, color jitter a
 The datamodule reserves 12.5% of the unlabeled split for validation. `trainer.limit_train_batches` and `trainer.limit_val_batches` cap the number of batches processed per epoch. Shuffling changes which training samples fall within that limit. `apply_to: [training, validation]` applies the transforms to both subsets. See [Transform pipelines](../concepts/data/transforms.md) and [Splits and dataloaders](../concepts/data/datamodules.md) for configuration details.
 
 ??? tip "What about natural pairs of images?"
-    For natural pairs, have your dataset return both related images in each sample. Declare their fields as image inputs, route them through the appropriate transform pipelines and assembly steps, and wire the resulting representations to the contrastive loss. Field names are arbitrary, and both inputs can use the `sample_image` role. See [Datasets and sample structure](../concepts/data/datasets.md) and [Composite models](../concepts/models/composite.md).
+    If your dataset already provides paired images, return them together in each sample under distinct field names, such as `view_a` and `view_b`. For a positive pair, assign `view_a` the `sample_image` role and `view_b` the `positive_image` role. Route both images through the appropriate transform pipelines and assembly steps, and wire the resulting representations to the contrastive loss.
+
+    Keep both images at the top level of the sample dictionary. Composite requires this for all image-valued inputs, and transform pipelines cannot access fields inside `metadata`. See [Datasets and sample structure](../concepts/data/datasets.md) and [How Composite reads a batch](../concepts/models/composite.md#how-composite-reads-a-batch). 
 
 ## Configure the shared model
 

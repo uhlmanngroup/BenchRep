@@ -1,6 +1,6 @@
 # Build a composite model
 
-<strong class="highlight">How can I combine multiple inputs and objectives in one config-built model?</strong> Here we build a dual-input, multitask VAE in the Composite family. An enriched [MNIST](http://yann.lecun.com/exdb/mnist/) dataset supplies two image representations of each digit. The model combines them to reconstruct both images and predict digit identity and stroke width.
+<strong class="highlight">How can I combine multiple inputs and objectives in one config-built model?</strong> Here we build a dual-input, multitask VAE in the Composite family. An enriched [MNIST](../concepts/data/datasets.md#toy-datasets) dataset supplies two image representations of each digit. The model combines them to reconstruct both images and predict digit identity and stroke width.
 
 The main script defines and registers the custom `EnrichedMNISTDataset` and a small fusion component, then calls [`train_composite()`][benchrep.train_composite], [`predict_composite()`][benchrep.predict_composite], and [`evaluate()`][benchrep.evaluate]. The walkthrough uses YAML to configure the model's connections and objectives. A [second script](#configure-the-same-model-interactively) uses those YAMLs as starting points in the browser wizard.
 
@@ -12,13 +12,13 @@ The main script defines and registers the custom `EnrichedMNISTDataset` and a sm
 
 Both the YAML and wizard examples use the following extras for dataset preparation, evaluation, and model diagrams. Their shared evaluation config also requires the `benchrep-leiden` plugin for Leiden clustering.
 
+!!! warning "XGBoost on macOS"
+    Example 08A uses the packaged YAML, which selects XGBoost. Replace `xgboost` with `gui` in the first installation command below and run the [wizard example (08B)](#configure-the-same-model-interactively). In the evaluation wizard, remove `xgboost` from `metrics.predictability.targets.mean_stroke_width.selected` before saving. See [XGBoost on macOS](../known-issues.md#xgboost-on-macos).
+
 ```bash
 python -m pip install "benchrep[artifact_generation,scverse,xgboost,model_graph] @ git+https://github.com/uhlmanngroup/BenchRep.git"
 python -m pip install "benchrep-leiden @ git+https://github.com/uhlmanngroup/benchrep-leiden.git@main"
 ```
-
-!!! warning "XGBoost on macOS"
-    Omit the `xgboost` extra and remove `xgboost` from `metrics.predictability.targets.mean_stroke_width.selected` before evaluation. You can make that change in the [evaluation wizard](#configure-the-same-model-interactively). See [XGBoost on macOS](../known-issues.md#xgboost-on-macos).
 
 Graph export also requires the Graphviz system executable. If a graph dependency is missing, BenchRep logs the reason and skips the export so the workflow can continue. See [Installation](installation.md) for Graphviz setup.
 
@@ -37,7 +37,7 @@ The script downloads MNIST if needed and prints each workflow's output directory
 
 ## Define the inputs and outputs
 
-The custom dataset enriches [MNIST](http://yann.lecun.com/exdb/mnist/) with a skeleton image, an estimated stroke width, and simulated acquisition effects. Each sample contains the following fields.
+The custom dataset enriches [MNIST](../concepts/data/datasets.md#toy-datasets) with a skeleton image, an estimated stroke width, and simulated acquisition effects. Each sample contains the following fields.
 
 | Field | Use in this example |
 | --- | --- |
@@ -63,6 +63,8 @@ composite_model_declarations:
     sample_id: index
     acquisition_batch: group
 ```
+
+Here, `acquisition_batch` is a top-level sample field. If your dataset stores it in `metadata` instead, the declaration `acquisition_batch: group` stays the same. [Composite looks up non-image fields by name](../concepts/models/composite.md#how-composite-reads-a-batch) in either location.
 
 ### Route the image transforms
 
@@ -313,6 +315,8 @@ The evaluation YAML runs reductions, clustering, and predictability probes on th
 </figure>
 
 ??? note "What can linear probes predict from the embeddings?"
+    The VAE learned to predict digit identity and stroke width during training. The probes test how well those targets can be recovered from the embeddings of new images. Acquisition batch was recorded as metadata and was never a training target.
+
     Scores come from five-fold cross-validation on the full `z_mu` vectors. The digit and stroke-width probes hold out whole acquisition batches in each fold. The acquisition-batch logistic regression probe uses [nested cross-validation](../concepts/evaluation/predictability.md#tune-inside-the-training-folds) to tune regularization with three inner folds.
 
     | Target | Metric | Linear probe | Mean ± SD | Dummy mean |

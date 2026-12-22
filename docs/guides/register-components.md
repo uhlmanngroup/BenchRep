@@ -64,6 +64,8 @@ class FashionMNISTDataset(BaseDataset):
 
 `ToImage()` converts the image to a tensor and preserves its pixel values. The configured [transform pipeline](../concepts/data/transforms.md) converts those values to floating point in `[0, 1]`.
 
+The call to [`self.validate_sample(sample)`](../concepts/data/datasets.md#where-validation-happens) checks that the sample is a dictionary and validates the optional `metadata` mapping. <strong class="highlight">Subclassing `BaseDataset` alone does not run this check.</strong>
+
 Register the dataset class as `fashion_mnist`, with `fashionmnist` as an optional alias.
 
 ```python
