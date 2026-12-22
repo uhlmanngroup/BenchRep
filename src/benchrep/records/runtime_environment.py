@@ -37,8 +37,6 @@ RuntimeEnvironmentStage = Literal[
     "evaluation",
 ]
 
-RUNTIME_ENVIRONMENT_FORMAT_VERSION = 1
-
 
 class _LiteralString(str):
     """String serialized using YAML literal-block style."""
@@ -87,7 +85,6 @@ def collect_runtime_environment(
     collection_warnings.extend(accelerator_warnings)
 
     return {
-        "format_version": RUNTIME_ENVIRONMENT_FORMAT_VERSION,
         "captured_at": now_isoformat(),
         "run": {
             "stage": stage,
