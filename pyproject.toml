@@ -6,7 +6,7 @@ build-backend = "setuptools.build_meta"
 name = "benchrep"
 version = "1.0.0a1"
 description = "Configuration-driven training, prediction, and evaluation for representation learning."
-readme = "README.md"
+readme = "PYPI.md"
 requires-python = ">=3.12"
 classifiers = ["Development Status :: 3 - Alpha"]
 license = "BSD-3-Clause"
