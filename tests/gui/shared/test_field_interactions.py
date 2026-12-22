@@ -94,10 +94,7 @@ def test_help_opens_on_first_click_and_dismisses_natively(page):
     playwright.expect(popup).to_have_count(0)
     button.click()
     page.set_viewport_size({"width": 550, "height": 600})
-    page.wait_for_timeout(100)
-    box = popup.bounding_box()
-    assert 0 <= box["x"] and box["x"] + box["width"] <= 550
-    assert 0 <= box["y"] and box["y"] + box["height"] <= 600
+    playwright.expect(popup).to_be_in_viewport(ratio=1)
 
 
 def test_collapse_preserves_fast_edits_and_survives_navigation(page):

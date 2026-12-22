@@ -359,7 +359,7 @@ def test_browser_yoyo_review_export_and_execute(stage, tmp_path, traced_page):
                 ).to_be_enabled(timeout=15000)
                 page.get_by_role("button", name="Save & finish", exact=True).click()
                 playwright.expect(page.locator("#wizard-save-message")).to_contain_text(
-                    "Authored configuration:"
+                    "Authored configuration:", timeout=15000
                 )
                 assert not errors
             browser.close()

@@ -27,8 +27,8 @@ permissions:
   id-token: write
 
 concurrency:
-  # Ordinary pushes must not cancel a weekly/manual full run.
-  group: ${{ github.workflow }}-${{ github.ref }}-${{ (github.event_name == 'schedule' || inputs.run_usage) && 'full' || 'regular' }}
+  # Keep pushes separate from manual runs even when usage examples are off.
+  group: ${{ github.workflow }}-${{ github.ref }}-${{ (github.event_name == 'schedule' || inputs.run_usage) && 'full' || github.event_name }}
   cancel-in-progress: true
 
 jobs:
@@ -99,15 +99,19 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os:
-          - ubuntu-24.04
-          - ubuntu-26.04
-          - windows-2025
-          - macos-15
-          - macos-26
-          # macOS 27 is currently provided by the Xcode 27 preview runner.
-          - xcode-27
+        # Reserve the full macOS matrix (including the macOS 27 preview)
+        # for manual and weekly runs to limit runner demand on pushes and PRs.
+        os: >-
+          ${{ fromJSON(
+            (github.event_name == 'push' || github.event_name == 'pull_request')
+            && '["ubuntu-24.04", "ubuntu-26.04", "windows-2025"]'
+            || '["ubuntu-24.04", "ubuntu-26.04", "windows-2025", "macos-15", "macos-26", "xcode-27"]'
+          ) }}
         python: ["3.12", "3.13", "3.14"]
+        # This pair is already present in the full matrix.
+        include:
+          - os: macos-26
+            python: "3.13"
     timeout-minutes: 90
 
     # Git Bash is available on the Windows runner too.
