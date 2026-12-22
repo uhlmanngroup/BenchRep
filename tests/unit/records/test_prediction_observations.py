@@ -27,9 +27,22 @@ def test_anndata_roundtrip_preserves_order_and_protects_existing_file(tmp_path):
         write_h5ad(data[:1].copy(), path)
     restored = read_h5ad(path)
     assert list(restored.obs_names) == ["b", "a"]
+    assert restored.obs.index.name == "sample_id"
     assert restored.obs["well"].tolist() == ["B2", "A1"]
     assert restored.obs["label"].tolist() == [9, 1]
     assert frame.index.tolist() == [7, 3] and "label" not in frame
+
+
+def test_sample_id_label_column_preserves_supplied_row_ids(tmp_path):
+    data = package_matrix_as_anndata(
+        np.eye(2), sample_ids=["a", "b"], labels=[7, 7], label_key="sample_id",
+    )
+    path = tmp_path / "data.h5ad"
+    write_h5ad(data, path)
+    restored = read_h5ad(path)
+    assert restored.obs.index.name is None
+    assert list(restored.obs_names) == ["a", "b"]
+    assert restored.obs["sample_id"].tolist() == [7, 7]
 
 
 @pytest.mark.parametrize("fields,error,message", [
@@ -54,6 +67,21 @@ def _export(directory, predictions, observations=()):
     )
     return _export_anndata(predictions=predictions, anndata_spec=spec,
                            tensor_keys=set(spec.keys), output_dir=directory)
+
+
+def test_composite_sample_id_group_preserves_generated_row_ids(tmp_path):
+    predictions = [
+        CompositePredictionOutput(
+            model_inputs={},
+            model_outputs={"embedding": torch.eye(2), "projection": torch.ones(2, 1)},
+            batch_metadata={"sample_id": ["patient_A", "patient_A"]},
+        )
+    ]
+    observations = (PredictionAnnDataObservationSpec("sample_id", "batch_metadata"),)
+    data = read_h5ad(_export(tmp_path, predictions, observations))
+    assert data.obs.index.name is None
+    assert list(data.obs_names) == ["sample_0", "sample_1"]
+    assert data.obs["sample_id"].tolist() == ["patient_A", "patient_A"]
 
 
 def test_composite_column_vectors_become_aligned_scalar_observations(tmp_path):

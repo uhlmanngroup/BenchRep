@@ -74,6 +74,8 @@ def package_matrix_as_anndata(
     sample_ids
         Unique identifiers, converted to strings and used as obs.index.
         If omitted, generate sample_0, sample_1, and so on.
+        The index is named ``sample_id`` unless an observation column
+        already uses that name, in which case the index is unnamed.
     labels
         Optional one-dimensional labels aligned to matrix rows.
     label_key
@@ -112,7 +114,6 @@ def package_matrix_as_anndata(
         raise ValueError("sample_ids must be unique.")
 
     obs = _metadata_to_obs(metadata, n_samples=n_samples)
-    obs.index = pd.Index(obs_index, name="sample_id")
 
     if labels is not None:
         if isinstance(labels, (np.ndarray, torch.Tensor)):
@@ -133,6 +134,9 @@ def package_matrix_as_anndata(
 
         obs[label_key] = label_array
 
+    # H5AD stores the index and observation columns in the same group.
+    index_name = None if "sample_id" in obs.columns else "sample_id"
+    obs.index = pd.Index(obs_index, name=index_name)
     return ad.AnnData(X=matrix_array, obs=obs)
 
 
