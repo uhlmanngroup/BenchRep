@@ -4,10 +4,11 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "benchrep"
-version = "0.1.0.dev1"
+version = "1.0.0a1"
 description = "Configuration-driven training, prediction, and evaluation for representation learning."
 readme = "README.md"
 requires-python = ">=3.12"
+classifiers = ["Development Status :: 3 - Alpha"]
 license = "BSD-3-Clause"
 license-files = ["LICENSE"]
 dependencies = [
@@ -27,6 +28,11 @@ dependencies = [
     "tifffile>=2024.0",
     "pillow",
 ]
+
+[project.urls]
+Documentation = "https://uhlmanngroup.github.io/BenchRep/"
+Repository = "https://github.com/uhlmanngroup/BenchRep"
+Issues = "https://github.com/uhlmanngroup/BenchRep/issues"
 
 [project.optional-dependencies]
 optuna = [
