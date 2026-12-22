@@ -16,9 +16,10 @@ from benchrep.architecture.composite_model_roles import (
     TENSOR_STRUCTURE_BY_ROLE,
     TensorStructure,
 )
-from benchrep.interfaces.contracts import CompositePredictionOutput
+from benchrep.architecture.data.datasets import validate_sample_metadata
 from benchrep.architecture.losses.base import LossTerm
 from benchrep.architecture.models.utils import validate_loss_weights
+from benchrep.interfaces.contracts import CompositePredictionOutput, PredictionMetadata
 
 if TYPE_CHECKING:
     from benchrep.assembly.resolvers.composite_model_resolver import (
@@ -272,21 +273,12 @@ class CompositeModel(L.LightningModule):
     ) -> CompositePredictionOutput:
         """Return every declared input, output, and batch-metadata field."""
 
-        model_inputs = _extract_model_inputs_from_batch(
+        model_inputs, batch_metadata = extract_composite_batch_fields(
             batch=batch,
             model_spec=self.model_spec,
         )
 
         model_outputs = self(model_inputs)
-
-        batch_metadata = {
-            metadata_name: batch[metadata_name]
-            for metadata_name in (
-                self.model_spec
-                .declarations
-                .batch_metadata_roles_by_name
-            )
-        }
 
         return CompositePredictionOutput(
             model_inputs=model_inputs,
@@ -320,7 +312,7 @@ class CompositeModel(L.LightningModule):
 
         # Check that the batch contains all declared fields, then extract
         # the model inputs declared under `expects`.
-        model_inputs = _extract_model_inputs_from_batch(
+        model_inputs, _ = extract_composite_batch_fields(
             batch=batch,
             model_spec=self.model_spec,
         )
@@ -349,8 +341,9 @@ class CompositeModel(L.LightningModule):
 
             loss_runtime_inputs: dict[str, Any] = {}
 
-            # Get this loss module's inputs from model inputs declared
-            # under `expects`.
+            # Get this loss module's inputs from `model_inputs`, a flat mapping
+            # containing only the tensors declared under `expects`, including
+            # those retrieved from the batch's nested metadata field.
             for (
                 loss_forward_parameter_name,
                 model_input_name,
@@ -369,8 +362,9 @@ class CompositeModel(L.LightningModule):
                     model_output[model_output_name]
                 )
 
-            # Custom objectives receive the complete batch and model output
-            # mappings instead of individually wired tensors.
+            # Custom objectives receive the complete, original batch (including
+            # nested metadata and undeclared fields) and the model output mapping
+            # instead of individually wired tensors.
             for (
                 loss_forward_parameter_name,
                 context_source,
@@ -794,12 +788,27 @@ def _get_sample_image_input_name(
     return sample_image_input_names[0]
 
 
-def _extract_model_inputs_from_batch(
+def extract_composite_batch_fields(
     *,
     batch: Mapping[str, Any],
     model_spec: CompositeModelSpec,
-) -> dict[str, torch.Tensor]:
-    """Extract declared model inputs from one complete runtime batch."""
+    inputs_only: bool = False,
+) -> tuple[dict[str, torch.Tensor], PredictionMetadata]:
+    """Extract declared model inputs and prediction annotations from a batch.
+
+    Resolve fields by name across the top-level batch and its optional
+    ``metadata`` mapping. Field names must be unique across both locations,
+    and image-valued inputs must reside at the top level.
+
+    Return two flat dictionaries containing the tensors declared under
+    ``expects`` and the annotations declared under ``batch_metadata``,
+    respectively. The original batch retains its structure and remains
+    available to custom objectives, including any undeclared fields.
+
+    When ``inputs_only=True``, skip annotation extraction and return an
+    empty second dictionary. This supports Torchview graph generation,
+    which requires only the inputs to ``forward()``.
+    """
 
     if not isinstance(batch, Mapping):
         raise TypeError(
@@ -807,31 +816,33 @@ def _extract_model_inputs_from_batch(
             f"{type(batch).__name__}."
         )
 
-    required_batch_field_names = set(
-        model_spec.declarations.model_input_roles_by_name
-    )
-    required_batch_field_names.update(
-        model_spec.declarations.batch_metadata_roles_by_name
-    )
+    metadata = validate_sample_metadata(batch)
+    fields = {**batch, **metadata}
+    fields.pop("metadata", None)
 
-    missing_batch_field_names = sorted(
-        required_batch_field_names - set(batch),
-        key=repr,
-    )
+    declarations = model_spec.declarations
+    input_roles = declarations.model_input_roles_by_name
+    metadata_roles = {} if inputs_only else declarations.batch_metadata_roles_by_name
+    required_names = input_roles.keys() | metadata_roles.keys()
+    missing_batch_field_names = sorted(required_names - fields.keys())
 
     if missing_batch_field_names:
         raise KeyError(
             "CompositeModel batch is missing declared fields "
             f"{missing_batch_field_names}. Available batch fields: "
-            f"{tuple(batch)}."
+            f"{tuple(fields)}."
         )
 
     model_inputs: dict[str, torch.Tensor] = {}
 
-    for model_input_name in (
-        model_spec.declarations.model_input_roles_by_name
-    ):
-        model_input = batch[model_input_name]
+    for model_input_name, role in input_roles.items():
+        if TENSOR_STRUCTURE_BY_ROLE[role] == "image" and model_input_name in metadata:
+            raise ValueError(
+                f"Composite image input {model_input_name!r} must be a top-level "
+                "batch field. Transform pipelines only operate on top-level images."
+            )
+
+        model_input = fields[model_input_name]
 
         if not isinstance(model_input, torch.Tensor):
             raise TypeError(
@@ -841,7 +852,8 @@ def _extract_model_inputs_from_batch(
 
         model_inputs[model_input_name] = model_input
 
-    return model_inputs
+    batch_metadata = {name: fields[name] for name in metadata_roles}
+    return model_inputs, batch_metadata
 
 
 def _validate_scalar_loss_result(

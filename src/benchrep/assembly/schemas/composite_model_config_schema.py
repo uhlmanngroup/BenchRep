@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from benchrep.architecture.composite_model_roles import (
     CompositeModelInputRole,
@@ -56,14 +56,25 @@ class CompositeModelNamedConfig(_CompositeModelConfigBaseModel):
 # Composite model declarations
 # -------------------------
 class CompositeModelDeclarationsConfig(_CompositeModelConfigBaseModel):
-    """Declares named model inputs, contextual metadata, and model outputs.
+    """Declare named model inputs, contextual metadata, and model outputs.
 
     Each mapping associates user-defined names with semantic roles. Roles
     determine the expected data structure and inform graph compatibility,
     transform routing, loss wiring, and prediction export.
 
-    Declarations describe the data contract; they do not create tensors or
-    architecture components. Assembly steps generate the declared outputs.
+    Fields declared under ``expects`` and ``batch_metadata`` are resolved
+    by name across the top-level batch and its optional ``metadata``
+    mapping. For example, declare ``patient`` to retrieve either
+    ``batch["patient"]`` or ``batch["metadata"]["patient"]``.
+    Names must be unique across both locations, and image-valued inputs
+    must reside at the top level.
+
+    All declared inputs and annotations must be present in the batch
+    after any configured dataset transforms.
+
+    Declarations describe the data contract. They do not create tensors
+    or architecture components. Assembly steps generate the declared
+    outputs.
     """
 
     expects: dict[str, CompositeModelInputRole] = Field(
@@ -82,6 +93,10 @@ class CompositeModelDeclarationsConfig(_CompositeModelConfigBaseModel):
                 "using `expects.<name>`.",
                 "Multiple inputs may share a role; features relying on a "
                 "unique input may then require explicit field selection.",
+                "Image-valued inputs must be top-level batch fields. Other "
+                "inputs may also reside in the batch's `metadata` mapping.",
+                "Declare fields by name regardless of their location. Metadata "
+                "keys must be distinct from all top-level batch keys.",
             ],
         },
     )
@@ -102,6 +117,9 @@ class CompositeModelDeclarationsConfig(_CompositeModelConfigBaseModel):
                 "These declarations are not valid sources for assembly "
                 "inputs or ordinary loss wiring; those use `expects` "
                 "and `produces` references.",
+                "Annotations may reside at the top level of the batch or within "
+                "its `metadata` mapping. Declare them by name in either case.",
+                "Metadata keys must be distinct from all top-level batch keys.",
             ],
         },
     )
@@ -126,6 +144,23 @@ class CompositeModelDeclarationsConfig(_CompositeModelConfigBaseModel):
             ],
         },
     )
+
+    @field_validator("expects", "batch_metadata")
+    @classmethod
+    def validate_batch_field_names(
+        cls,
+        fields: dict[str, Any] | None,
+    ) -> dict[str, Any] | None:
+        if fields is not None and "metadata" in fields:
+            raise ValueError(
+                "'metadata' is reserved for a flat mapping in dataset sample "
+                "dictionaries. Composite automatically looks up non-image fields "
+                "within this mapping. Declare individual fields by name "
+                "(e.g. 'patient' instead of 'metadata.patient'). Metadata keys "
+                "must be distinct from all top-level sample keys."
+            )
+        return fields
+
 
 # -------------------------
 # Component configuration

@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from pathlib import Path
-from collections.abc import Mapping, Sequence
+from collections.abc import Sequence
 from collections import Counter
 from html import escape
 from typing import Any, Final, TYPE_CHECKING, TypeAlias
@@ -10,6 +10,8 @@ import textwrap
 
 import lightning as L
 import torch
+
+from benchrep.architecture.models.composite import extract_composite_batch_fields
 
 if TYPE_CHECKING:
     from graphviz import Digraph
@@ -206,48 +208,16 @@ def prepare_composite_torchview_input_data(
     train_loader = datamodule.train_dataloader()
     batch = next(iter(train_loader))
 
-    if not isinstance(batch, Mapping):
-        raise TypeError(
-            "Could not prepare Composite Torchview input because the "
-            "training batch is not a mapping; got "
-            f"{type(batch).__name__}."
-        )
-
-    expected_input_names = tuple(
-        model_spec.declarations.model_input_roles_by_name
+    model_inputs, _ = extract_composite_batch_fields(
+        batch=batch,
+        model_spec=model_spec,
+        inputs_only=True,
     )
-    missing_input_names = [
-        input_name
-        for input_name in expected_input_names
-        if input_name not in batch
-    ]
-
-    if missing_input_names:
-        raise KeyError(
-            "Could not prepare Composite Torchview input because the "
-            f"training batch is missing declared inputs {missing_input_names}. "
-            f"Available batch fields: {tuple(batch)}."
-        )
-
-    model_inputs: dict[str, torch.Tensor] = {}
-
-    for input_name in expected_input_names:
-        model_input = batch[input_name]
-
-        if not isinstance(model_input, torch.Tensor):
-            raise TypeError(
-                f"Composite model input {input_name!r} must be a "
-                f"torch.Tensor, got {type(model_input).__name__}."
-            )
-
-        # Retain the batch dimension while limiting graph construction
-        # to one observation.
-        model_inputs[input_name] = model_input[:1]
 
     # Torchview interprets a mapping directly as keyword arguments.
     # Wrapping it makes the mapping the sole positional forward argument:
     # CompositeModel.forward(model_inputs).
-    return [model_inputs]
+    return [{name: tensor[:1] for name, tensor in model_inputs.items()}]
 
 
 # ---------------------------------------------------------------------------

@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
-from collections.abc import Sequence, Sized
+from collections.abc import Mapping, Sequence, Sized
 from typing import Any
 
 import torch
@@ -12,18 +12,66 @@ from torch.utils.data import Dataset
 from benchrep.architecture.data.transforms import TransformPipeline
 
 
+def validate_sample_metadata(fields: Mapping[str, Any]) -> Mapping[str, Any]:
+    """Validate and return the metadata mapping of a sample or collated batch.
+
+    Metadata must be a flat mapping with string keys distinct from all
+    top-level field names. Values may not themselves be mappings.
+
+    Returns the original metadata mapping, or an empty dictionary if the
+    ``"metadata"`` field is absent. The supplied fields remain unchanged.
+
+    Raises
+    ------
+    TypeError
+        If metadata is not a mapping, contains non-string keys, or
+        contains nested mappings.
+    ValueError
+        If a metadata key also exists at the top level.
+    """
+    metadata = fields.get("metadata", {})
+    if not isinstance(metadata, Mapping):
+        raise TypeError(
+            f"'metadata' must be a mapping, got {type(metadata).__name__}."
+        )
+
+    for name, value in metadata.items():
+        if not isinstance(name, str):
+            raise TypeError(f"Metadata field names must be strings, got {name!r}.")
+        if name in fields:
+            raise ValueError(
+                f"Field {name!r} appears both at the top level and in 'metadata'. "
+                "Use distinct names."
+            )
+        if isinstance(value, Mapping):
+            raise TypeError(
+                f"Metadata field {name!r} cannot contain a nested mapping."
+            )
+
+    return metadata
+
+
 class BaseDataset(Dataset[dict[str, Any]], ABC):
     """Base interface for BenchRep-compatible datasets.
 
     Subclasses follow the standard PyTorch Dataset API and implement
-    `__len__` and `__getitem__`. Each sample must be a dictionary mapping field
-    names to values.
+    ``__len__`` and ``__getitem__``. Each sample must be a dictionary
+    mapping field names to values.
 
-    Required fields are determined by the consuming model family. Canonical
-    autoencoders and VAEs require a tensor under `"x"`. Composite models require
-    the tensor fields declared under `composite_model_declarations.expects`.
-    Samples may additionally contain labels, identifiers, metadata, paths,
-    coordinates, or other workflow-specific values.
+    Required fields and their interpretation depend on the consuming
+    model family. Built-in autoencoders and VAEs require an image tensor
+    under ``"x"`` and support additional annotations for prediction export.
+    Composite models consume fields declared under ``expects`` and
+    ``batch_metadata``. YOYO models define their own batch requirements.
+
+    The optional ``"metadata"`` field is reserved for a flat mapping of
+    additional sample annotations. Its keys must be strings distinct from
+    all top-level sample keys. Composite models can retrieve non-image
+    inputs and prediction annotations from either location. Image inputs
+    and transform pipeline fields must remain at the top level.
+
+    Call ``self.validate_sample(sample)`` before returning each sample
+    from ``__getitem__`` to validate its structure.
 
     Notes
     -----
@@ -52,11 +100,24 @@ class BaseDataset(Dataset[dict[str, Any]], ABC):
 
     @staticmethod
     def validate_sample(sample: dict[str, Any]) -> dict[str, Any]:
-        """Check the sample container and return the same dictionary unchanged.
+        """Validate the sample structure and return the original dictionary.
 
-        Raises ``TypeError`` if the sample is not a dictionary. This check
-        leaves keys, tensor shapes, dtypes and model-specific requirements
-        to the dataset and its consumers.
+        Checks that the sample is a dictionary and validates its optional
+        ``"metadata"`` mapping using ``validate_sample_metadata()``.
+
+        Required fields, tensor shapes, dtypes, and other model-specific
+        requirements are left to the dataset and its consumers.
+
+        Subclasses must explicitly call this method to validate samples
+        during retrieval.
+
+        Raises
+        ------
+        TypeError
+            If the sample is not a dictionary or its metadata has an
+            invalid structure.
+        ValueError
+            If a metadata key also exists at the top level.
         """
 
         if not isinstance(sample, dict):
@@ -65,6 +126,7 @@ class BaseDataset(Dataset[dict[str, Any]], ABC):
                 f"to values, got {type(sample).__name__}."
             )
 
+        validate_sample_metadata(sample)
         return sample
 
 
