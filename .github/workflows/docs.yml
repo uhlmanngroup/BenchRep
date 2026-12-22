@@ -68,7 +68,7 @@ jobs:
               '2d4ad799442f4592db8ad53b179bfb33db8c69ac',
           ], check=True)
 
-      - name: Point release source links at the matching tag
+      - name: Pin release links and installation commands
         if: steps.version.outputs.docs_version != 'dev'
         env:
           RELEASE_TAG: ${{ github.ref_name }}
@@ -78,7 +78,13 @@ jobs:
           from pathlib import Path
 
           tag = os.environ['RELEASE_TAG']
+          # Update this pin when adopting a new plugin release.
+          leiden_version = '1.0.0a1'
           replacements = {
+              ' @ git+https://github.com/uhlmanngroup/BenchRep.git':
+                  f'=={tag.removeprefix("v")}',
+              ' @ git+https://github.com/uhlmanngroup/benchrep-leiden.git@main':
+                  f'=={leiden_version}',
               'https://github.com/uhlmanngroup/BenchRep/blob/main':
                   f'https://github.com/uhlmanngroup/BenchRep/blob/{tag}',
               'https://github.com/uhlmanngroup/BenchRep/tree/main':
@@ -117,13 +123,8 @@ jobs:
           ))
           releases = [item['version'] for item in versions if item['version'] != 'dev']
           stable = [v for v in releases if not Version(v).is_prerelease]
-          # Prefer the latest stable release once one exists; use dev until then.
-          if stable:
-              default = max(stable, key=Version)
-          elif any(item['version'] == 'dev' for item in versions):
-              default = 'dev'
-          else:
-              default = max(releases, key=Version)
+          # Prefer stable releases, then pre-releases, then the development docs.
+          default = max(stable or releases, key=Version, default='dev')
           subprocess.run(['mike', 'set-default', default], check=True)
 
       - name: Save the archive and prepare the complete site
