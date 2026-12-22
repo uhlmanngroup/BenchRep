@@ -33,7 +33,9 @@ When a manifest contains one usable reconstruction pair, BenchRep selects it aut
 !!! note "Sparse embeddings"
     Embedding statistics and predictability probes each convert sparse `adata.X` to a dense array. Allow enough memory for this conversion, especially since embedding statistics run by default.
 
-    For PCA with the ARPACK solver, set `reductions.pca.params.n_components` below both the number of observations and the number of features. Of the three built-in internal clustering metrics, only silhouette accepts sparse input. Select it with `metrics.clustering.internal.selected: [silhouette]`.
+    PCA uses ARPACK by default for sparse input. BenchRep [limits the number of components](reductions-clustering.md#configure-reductions-and-clusters) automatically. If you set `reductions.pca.params.n_components` explicitly with ARPACK, choose a value smaller than both the number of observations and the number of features.
+
+    Of the three built-in internal clustering metrics, only silhouette accepts sparse input. Select it with `metrics.clustering.internal.selected: [silhouette]`.
 
 Most analyses use `adata.X`; some can instead use a representation from `adata.obsm`. PCA, KMeans, HDBSCAN, embedding metrics, internal clustering metrics, and predictability probes use `X`. UMAP, t-SNE, and Leiden can select a different representation through `use_rep`; that choice affects only their own computation.
 

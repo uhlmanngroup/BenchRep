@@ -4,6 +4,7 @@ from typing import Any
 
 import anndata as ad
 import numpy as np
+from scipy import sparse
 from sklearn.decomposition import PCA
 
 from benchrep.evaluation.anndata_keys import check_scanpy_keys_available
@@ -41,8 +42,11 @@ def run_pca(
     adata:
         AnnData object whose ``X`` matrix contains the representation to reduce.
     n_components:
-        Number of principal components to compute. If ``None``, compute
-        ``min(30, adata.n_obs, adata.n_vars)`` components.
+        Number of principal components to compute. If ``None``, use the
+        smaller of 30 and the solver's maximum. The maximum is
+        ``min(adata.n_obs, adata.n_vars)``, reduced by one for ARPACK
+        (the default for sparse input). An explicit count above the
+        maximum causes a recoverable step failure.
     key_added:
         Key under which PCA coordinates are stored in ``adata.obsm``.
     random_state:
@@ -69,22 +73,32 @@ def run_pca(
             "Pass overwrite=True to replace it."
         )
 
+    if n_components is not None and n_components < 1:
+        raise ValueError(f"n_components must be >= 1, got {n_components}.")
+
+    solver = pca_kwargs.get("svd_solver", "auto")
+    uses_arpack = solver == "arpack" or (
+        solver == "auto" and sparse.issparse(adata.X)
+    )
     max_components = min(adata.n_obs, adata.n_vars)
+    if uses_arpack:
+        max_components -= 1
+        if max_components < 1:
+            raise RecoverableEvaluationStepError(
+                "PCA with ARPACK requires at least two observations and two "
+                f"features, got shape {adata.X.shape}."
+            )
 
     if n_components is None:
         resolved_n_components = min(DEFAULT_PCA_N_COMPONENTS, max_components)
     else:
         resolved_n_components = n_components
 
-    if resolved_n_components < 1:
-        raise ValueError(
-            f"n_components must be >= 1, got {resolved_n_components}."
-        )
-
     if resolved_n_components > max_components:
+        method = "PCA with ARPACK" if uses_arpack else "PCA"
         raise RecoverableEvaluationStepError(
-            "n_components cannot exceed min(adata.n_obs, adata.n_vars), "
-            f"got n_components={resolved_n_components} and max={max_components}."
+            f"{method} supports at most {max_components} components for "
+            f"input shape {adata.X.shape}, got n_components={resolved_n_components}."
         )
 
     pca = PCA(

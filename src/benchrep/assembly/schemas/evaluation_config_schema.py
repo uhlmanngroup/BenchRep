@@ -508,10 +508,16 @@ class EvaluationPCAParams(BaseModel):
         ),
         json_schema_extra={
             "omit_behavior": (
-                "Uses the smallest of 30, the number of observations, and the "
-                "number of embedding dimensions."
+                "Uses up to 30 components, subject to the solver's limit."
             ),
             "null_behavior": "Equivalent to omission.",
+            "notes": [
+                "The maximum is the smaller of the observation and feature "
+                "counts. With ARPACK, the default for sparse input, the "
+                "maximum is one less than that count.",
+                "An explicit count above the maximum causes a recoverable "
+                "PCA failure.",
+            ],
         },
     )
 

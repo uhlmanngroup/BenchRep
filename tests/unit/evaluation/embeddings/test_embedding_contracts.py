@@ -5,6 +5,7 @@ from unittest.mock import Mock
 import anndata as ad
 import numpy as np
 import pytest
+from scipy import sparse
 
 from benchrep.evaluation.embeddings import clustering, reductions
 from benchrep.evaluation.utils import RecoverableEvaluationStepError, validate_embedding_matrix
@@ -112,6 +113,43 @@ def test_default_pca_is_bounded_by_input_shape_and_protects_existing_coordinates
     np.testing.assert_array_equal(data.obsm["X_pca"], coords)
     reductions.run_pca(data, n_components=1, overwrite=True)
     assert data.obsm["X_pca"].shape == (3, 1)
+
+
+@pytest.mark.parametrize(
+    "matrix_type, shape, params, expected",
+    [
+        (sparse.csr_matrix, (4, 8), {}, 3),
+        (sparse.csc_matrix, (35, 32), {"svd_solver": "auto"}, 30),
+        (np.asarray, (8, 4), {"svd_solver": "arpack"}, 3),
+        (sparse.csr_matrix, (8, 4), {"svd_solver": "covariance_eigh"}, 4),
+        (sparse.csr_matrix, (8, 4), {"n_components": 2}, 2),
+    ],
+)
+def test_pca_component_count_respects_solver_and_request(
+    matrix_type, shape, params, expected
+):
+    data = ad.AnnData(matrix_type(np.random.default_rng(137).normal(size=shape)))
+    reductions.run_pca(data, **params)
+    assert data.obsm["X_pca"].shape == (shape[0], expected)
+    metadata = data.uns["benchrep"]["reductions"]["X_pca"]
+    assert metadata["n_components"] == expected
+    assert metadata["requested_n_components"] == params.get("n_components")
+
+
+@pytest.mark.parametrize(
+    "shape, params",
+    [
+        ((8, 4), {"n_components": 4}),
+        ((4, 8), {"n_components": 4}),
+        ((8, 1), {}),
+        ((1, 8), {}),
+    ],
+)
+def test_infeasible_arpack_pca_is_recoverable(shape, params):
+    data = ad.AnnData(sparse.csr_matrix(np.ones(shape)))
+    with pytest.raises(RecoverableEvaluationStepError, match="ARPACK"):
+        reductions.run_pca(data, **params)
+    assert not data.obsm and not data.uns
 
 
 @pytest.mark.parametrize(

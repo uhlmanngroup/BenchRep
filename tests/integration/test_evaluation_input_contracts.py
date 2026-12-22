@@ -21,7 +21,7 @@ def _embedding_config(tmp_path, path):
             "source": {"anndata_path": path},
             "run": {"output_root": tmp_path / "outputs"},
             "reductions": {
-                name: {"enabled": False} for name in ("pca", "umap", "tsne")
+                name: {"enabled": False} for name in ("umap", "tsne")
             },
             "clustering": {
                 name: {"enabled": False} for name in ("kmeans", "leiden", "hdbscan")
@@ -46,6 +46,11 @@ def test_sparse_embeddings_are_evaluated_with_implicit_zeros(tmp_path, matrix_ty
     result = evaluate(config=_embedding_config(tmp_path, path))
 
     assert result.status_report.status == "completed"
+    # Default PCA on sparse input uses ARPACK, so only one PC is possible.
+    evaluated = ad.read_h5ad(result.export_paths.evaluated_anndata_path)
+    assert evaluated.obsm["X_pca"].shape == (3, 1)
+    assert sparse.issparse(evaluated.X)
+    np.testing.assert_array_equal(evaluated.X.toarray(), dense)
     metrics = json.loads(result.export_paths.metrics_json_path.read_text())
     np.testing.assert_allclose(
         metrics["embedding"]["metrics"]["mean"]["values"],

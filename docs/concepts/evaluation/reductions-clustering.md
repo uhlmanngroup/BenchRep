@@ -39,7 +39,11 @@ clustering:
       n_clusters: 10
 ```
 
-PCA is enabled automatically when AnnData is available; its default number of components is the smaller of 30, the observation count, and the feature count. UMAP, t-SNE, and every clustering method require explicit activation. KMeans additionally requires `n_clusters`.
+BenchRep enables PCA automatically when AnnData is available. By default, it computes up to 30 components, capped at `min(n_obs, n_vars)`. ARPACK, the default solver for sparse input, lowers that cap to `min(n_obs, n_vars) - 1`. For example, a sparse matrix with 120 observations and 16 features yields 15 components by default.
+
+If you request more components than the solver allows, or if ARPACK cannot compute even one component, BenchRep reports a recoverable PCA failure. Independent analyses can still run.
+
+UMAP, t-SNE, and every clustering method require explicit activation. KMeans additionally requires `n_clusters`.
 
 [KMeans](https://scikit-learn.org/stable/modules/generated/sklearn.cluster.KMeans.html) uses a fixed cluster count; [Leiden](https://scanpy.scverse.org/en/stable/api/generated/scanpy.tl.leiden.html) finds graph communities at a chosen resolution; [HDBSCAN](https://scikit-learn.org/stable/modules/generated/sklearn.cluster.HDBSCAN.html) identifies density-based groups and can leave observations unassigned as noise.
 
