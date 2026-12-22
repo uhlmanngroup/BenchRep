@@ -411,7 +411,12 @@ def _validate_composite_prediction_output(
                     "have a batch dimension."
                 )
 
-            metadata_batch_size = int(value.shape[0])
+            metadata_batch_size = _validate_composite_prediction_tensor(
+                value=value,
+                structure="scalar",
+                description=f"batch metadata {name!r}",
+                batch_idx=batch_idx,
+            )
 
         elif isinstance(value, list):
             metadata_batch_size = len(value)
