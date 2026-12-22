@@ -129,7 +129,7 @@ See [Configuration semantics](../../concepts/workflows/configuration.md) for fie
 
 ## Python overrides
 
-The complete overrides example adapts the [MNIST](http://yann.lecun.com/exdb/mnist/) pipeline to [CIFAR-10](https://www.cs.toronto.edu/~kriz/cifar.html) by replacing the dataset and architecture sections.
+The complete overrides example adapts the [MNIST](../../concepts/data/datasets.md#toy-datasets) pipeline to [CIFAR-10](https://www.cs.toronto.edu/~kriz/cifar.html) by replacing the dataset and architecture sections.
 
 [:material-script-text-outline: View script](https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/examples/usage/02_yaml_override_pipeline.py){ .md-button }
 [:material-file-cog-outline: View configs](https://github.com/uhlmanngroup/BenchRep/tree/main/src/benchrep/examples/configs/01_yaml_pipeline){ .md-button }

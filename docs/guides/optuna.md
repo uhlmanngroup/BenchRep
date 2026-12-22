@@ -1,6 +1,6 @@
 # Tune with Optuna
 
-<strong class="highlight">How can I tune training hyperparameters for better digit clustering?</strong> This example uses [Optuna](https://optuna.readthedocs.io/en/stable/) to tune a composite variational autoencoder (VAE) on [MNIST](http://yann.lecun.com/exdb/mnist/). Each "trial" trains one configuration. Trials that finish training export validation embeddings and receive a clustering score. During training, Optuna can stop a trial early based on its validation reconstruction error.
+<strong class="highlight">How can I tune training hyperparameters for better digit clustering?</strong> This example uses [Optuna](https://optuna.readthedocs.io/en/stable/) to tune a composite variational autoencoder (VAE) on [MNIST](../concepts/data/datasets.md#toy-datasets). Each "trial" trains one configuration. Trials that finish training export validation embeddings and receive a clustering score. During training, Optuna can stop a trial early based on its validation reconstruction error.
 
 [:material-script-text-outline: View script](https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/examples/usage/10_optuna_composite_vae.py){ .md-button }
 [:material-file-cog-outline: View configs](https://github.com/uhlmanngroup/BenchRep/tree/main/src/benchrep/examples/configs/10_optuna_composite_vae){ .md-button }

@@ -1,6 +1,6 @@
 # Codebase map
 
-Use this page to locate implementations, identify related code, and find tests for a change. For the order of operations within a run, see [Workflow implementation](workflows/workflow-anatomy.md).
+Use this page to locate feature implementations, related code, and the tests that cover them. For the order of operations within a run, see [Workflow implementation](workflows/workflow-anatomy.md). If you’re preparing a pull request, see [Contributing](../contributing.md).
 
 ## Common changes
 
@@ -158,6 +158,7 @@ Expand a directory to see its main responsibilities. Links open the source repos
       <p class="br-leaf"><a href="https://github.com/uhlmanngroup/BenchRep/tree/main/docs_support/templates"><code>docs_support/templates/</code></a>: API and schema rendering templates.</p>
     </div>
   </details>
+  <p class="br-leaf"><a href="https://github.com/uhlmanngroup/BenchRep/blob/main/CITATION.cff"><code>CITATION.cff</code></a> provides the metadata for citing BenchRep.</p>
   <p class="br-leaf"><a href="https://github.com/uhlmanngroup/BenchRep/blob/main/mkdocs.yml"><code>mkdocs.yml</code></a>: documentation navigation and build configuration.</p>
   <p class="br-leaf"><a href="https://github.com/uhlmanngroup/BenchRep/blob/main/pyproject.toml"><code>pyproject.toml</code></a>: package metadata, dependencies, optional extras, test settings, and packaging rules.</p>
   <p class="br-leaf"><a href="https://github.com/uhlmanngroup/BenchRep/tree/main/.github/workflows"><code>.github/workflows/</code></a>: CI, distribution checks, and documentation publishing.</p>

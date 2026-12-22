@@ -2,7 +2,7 @@
 
 <strong class="highlight">How can I diagnose training problems, balance objectives, and adjust the learning process over time?</strong> BenchRep supports inspecting gradient norms, weighting individual loss terms, and scheduling both loss weights and learning rates.
 
-We use a single training script to fit a small VAE on [MNIST](http://yann.lecun.com/exdb/mnist/). The snippets show how to track the gradient contributions from reconstruction and regularization, gradually increase the KL-divergence weight, and lower the learning rate later in training. The script logs to CSV by default and can load an optional Weights & Biases logger config.
+We use a single training script to fit a small VAE on [MNIST](../concepts/data/datasets.md#toy-datasets). The snippets show how to track the gradient contributions from reconstruction and regularization, gradually increase the KL-divergence weight, and lower the learning rate later in training. The script logs to CSV by default and can load an optional Weights & Biases logger config.
 
 [:material-script-text-outline: View script](https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/examples/usage/06_schedule_and_monitor_training.py){ .md-button }
 [:material-file-cog-outline: View configs](https://github.com/uhlmanngroup/BenchRep/tree/main/src/benchrep/examples/configs/06_schedule_and_monitor_training){ .md-button }
@@ -97,7 +97,7 @@ optimizer:
       gamma: 0.25
 ```
 
-The registered scheduler wraps PyTorch's [`MultiStepLR`](https://docs.pytorch.org/docs/2.15/generated/torch.optim.lr_scheduler.MultiStepLR.html). Lightning advances it at epoch boundaries, changing the learning rate independently of the loss weights. See [Training and optimization](../concepts/training/optimization.md#schedule-the-learning-rate) and the [scheduler catalogue](../reference/components.md#catalogue-lr_scheduler).
+The registered scheduler wraps PyTorch's [`MultiStepLR`](https://docs.pytorch.org/docs/stable/generated/torch.optim.lr_scheduler.MultiStepLR.html). Lightning advances it at epoch boundaries, changing the learning rate independently of the loss weights. See [Training and optimization](../concepts/training/optimization.md#schedule-the-learning-rate) and the [scheduler catalogue](../reference/components.md#catalogue-lr_scheduler).
 
 <figure style="width: 640px; max-width: 100%; margin-inline: auto;">
   <a class="br-image-light" href="../assets/guides/schedule-and-monitor-training/learning-rate-and-kl-coefficient-light.png">

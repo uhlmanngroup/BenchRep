@@ -59,7 +59,7 @@ On Windows, XGBoost requires the Microsoft Visual C++ Redistributable. See the [
 
 ## Install for development
 
-If you plan to edit BenchRep itself, clone the repository and install it in editable mode. The `dev` extra includes `full`, the test dependencies, and the documentation tools.
+If you plan to edit BenchRep itself, clone the repository and install it in editable mode. The `dev` extra includes `full`, the test dependencies, and the documentation tools. On macOS, use the [development install without XGBoost](../known-issues.md#xgboost-on-macos).
 
 ```bash
 git clone https://github.com/uhlmanngroup/BenchRep.git
@@ -69,7 +69,7 @@ python -m pip install -e ".[dev]"
 
 To run the wizard’s automated browser tests, install Chromium with `python -m playwright install chromium`. On Linux, use `python -m playwright install --with-deps chromium` if you also need the system libraries. For ordinary wizard use, your regular browser is enough.
 
-From the repository root, run `python -m pytest` to run the test suite. Usage-example tests are opt-in via `--run-usage-examples`. Examples 07, 08A, 08B, and 09 also need the [`benchrep-leiden` plugin](#optional-dependencies). See the [usage-example test guide](https://github.com/uhlmanngroup/BenchRep/blob/main/tests/usage/README.md) for commands and options.
+From the repository root, run `python -m pytest` for the standard test suite. Run the optional usage examples separately with `python -m pytest tests/usage --run-usage-examples`. Examples 07, 08A, 08B, and 09 also require the [`benchrep-leiden` plugin](#optional-dependencies). On macOS, add `--usage-skip-xgboost` to the usage test command. See the [usage-example test guide](https://github.com/uhlmanngroup/BenchRep/blob/main/tests/usage/README.md) for setup and options.
 
 ## Verify the installation
 

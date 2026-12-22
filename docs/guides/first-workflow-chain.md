@@ -1,6 +1,6 @@
 # Run your first workflow chain
 
-<strong class="highlight">Do images of the same digit cluster together in a VAE’s learned representation?</strong> We’ll investigate this by training a convolutional variational autoencoder (VAE) on [MNIST](http://yann.lecun.com/exdb/mnist/) and examining its embeddings.
+<strong class="highlight">Do images of the same digit cluster together in a VAE’s learned representation?</strong> We’ll investigate this by training a convolutional variational autoencoder (VAE) on [MNIST](../concepts/data/datasets.md#toy-datasets) and examining its embeddings.
 
 One runnable example connects BenchRep’s 3 workflows, each configured through its own YAML. Training fits the model, prediction exports embeddings and reconstructions, and evaluation computes metrics and produces figures. The terminal command and the Python snippet run the same chain.
 
@@ -44,29 +44,31 @@ from benchrep import (
 )
 from benchrep.examples import example_config_path
 
-example = "01_yaml_pipeline"
+if __name__ == "__main__":
+    example = "01_yaml_pipeline"
 
-training_result = train_vae(
-    config=example_config_path(example, stage="training")
-)
+    training_result = train_vae(
+        config=example_config_path(example, stage="training")
+    )
 
-prediction_result = predict_vae(
-    config=example_config_path(example, stage="prediction"),
-    overrides=PredictionOverrides(
-        training_manifest_path=training_result.manifest_path,
-    ),
-)
+    prediction_result = predict_vae(
+        config=example_config_path(example, stage="prediction"),
+        overrides=PredictionOverrides(
+            training_manifest_path=training_result.manifest_path,
+        ),
+    )
 
-evaluation_result = evaluate(
-    config=example_config_path(example, stage="evaluation"),
-    overrides=EvaluationOverrides(
-        prediction_manifest_path=prediction_result.manifest_path,
-    ),
-)
+    evaluation_result = evaluate(
+        config=example_config_path(example, stage="evaluation"),
+        overrides=EvaluationOverrides(
+            prediction_manifest_path=prediction_result.manifest_path,
+        ),
+    )
+    print(f"Evaluation outputs: {evaluation_result.run_context.output_dir}")
 ```
 
 !!! note "Running BenchRep from a Python script"
-    When the data loader uses workers (`datamodule.num_workers` for training or `data.num_workers` for prediction), use a main guard (`if __name__ == "__main__":`) to prevent recursive process spawning.
+    Keep the `if __name__ == "__main__":` guard when using dataloader workers. It prevents worker processes from starting the workflow again when they import the script.
 
 The prediction YAML specifies `checkpoint: best` and leaves the training manifest path open. Passing [`training_result.manifest_path`][benchrep.workflows.train.TrainingWorkflowResult] tells prediction **which training run** to load that checkpoint from. Evaluation uses [`prediction_result.manifest_path`][benchrep.workflows.predict.PredictionWorkflowResult] to locate the exported embeddings and reconstructions. This lets you reuse the same YAMLs across runs.
 
@@ -102,7 +104,7 @@ Open `figures/anndata/` in the evaluation output directory printed by the script
   <figcaption>Each point represents one MNIST test image.</figcaption>
 </figure>
 
-External clustering metrics in `records/metrics/metrics.json` include adjusted mutual information (AMI), adjusted Rand index (ARI), and homogeneity. From Python, retrieve AMI directly from the evaluation result:
+External clustering metrics in `records/metrics/metrics.json` include adjusted mutual information (AMI), adjusted Rand index (ARI), and homogeneity. To print AMI, add these lines inside the main guard after evaluation.
 
 ```python
 ami = evaluation_result.get_metric(
