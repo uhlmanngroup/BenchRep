@@ -115,7 +115,9 @@ ami = evaluation_result.get_metric(
 )
 ```
 
-Use `evaluation_result.get_metric()` without arguments to inspect the complete mapping. A missing path raises an error; it does not imply a score of zero. Check the [status report](../results/statuses.md) when a requested measurement is absent.
+Use `evaluation_result.get_metric()` without arguments to inspect the complete mapping. Requesting a missing metric raises an error.
+
+For a fresh comparison, start from the original prediction export. If you reuse an evaluated AnnData file, `metrics.json` and `get_metric()` can include scores already stored in that file, even for a step that was disabled or failed in the current run. Check the [evaluation outcomes](../results/statuses.md#evaluation) to see which steps succeeded.
 
 ## Implementation
 

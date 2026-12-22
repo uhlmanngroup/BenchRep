@@ -20,6 +20,8 @@ See [Loading models for prediction](../prediction/loading-models.md) and [Evalua
 
 The original configuration preserves the supplied base YAML or config object. The resolved configuration includes applied overrides, inherited values, and resolver-derived settings.
 
+BenchRep saves the resolved configuration before loading evaluation inputs. For example, `metrics.clustering.external.enabled` can still be `null` because automatic activation depends on the reference labels available in `adata.obs`. Check the [evaluation outcomes](statuses.md#evaluation) to see what ran.
+
 The manifest embeds the resolved configuration under `appendix.resolved_config` and links to `records/configs/resolved_config.yaml`. **Prediction reads the embedded training configuration**, not the separate YAML file. Prediction and evaluation list inherited fields under `config_inheritance`.
 
 See [Configuration semantics](../workflows/configuration.md#defaults-and-inherited-settings) for inheritance rules and [Configuration wizards](../workflows/wizards.md#save-and-continue-in-python) for choosing authored or resolved configurations when starting another run.

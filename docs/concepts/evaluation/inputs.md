@@ -30,6 +30,11 @@ When a manifest contains one usable reconstruction pair, BenchRep selects it aut
 
 <strong class="highlight">`adata.X` is the primary matrix being evaluated.</strong> Rows represent observations and columns represent embedding dimensions or other features. `adata.obs` holds aligned annotations such as class labels, regression targets, grouping identifiers, and plot colors. The matrix must be two-dimensional, nonempty, real-valued, and finite. See [Prediction exports](../prediction/exports.md) for the expected structure.
 
+!!! note "Sparse embeddings"
+    Embedding statistics and predictability probes each convert sparse `adata.X` to a dense array. Allow enough memory for this conversion, especially since embedding statistics run by default.
+
+    For PCA with the ARPACK solver, set `reductions.pca.params.n_components` below both the number of observations and the number of features. Of the three built-in internal clustering metrics, only silhouette accepts sparse input. Select it with `metrics.clustering.internal.selected: [silhouette]`.
+
 Most analyses use `adata.X`; some can instead use a representation from `adata.obsm`. PCA, KMeans, HDBSCAN, embedding metrics, internal clustering metrics, and predictability probes use `X`. UMAP, t-SNE, and Leiden can select a different representation through `use_rep`; that choice affects only their own computation.
 
 To compare two representations consistently across analyses, provide separate AnnData inputs with each representation in `X`. [`package_matrix_as_anndata()`][benchrep.records.anndata_io.package_matrix_as_anndata] and [`write_h5ad()`][benchrep.records.anndata_io.write_h5ad] help prepare external matrices and annotations. Neither normalizes the values for you.

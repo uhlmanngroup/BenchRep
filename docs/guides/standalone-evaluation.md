@@ -2,7 +2,7 @@
 
 <strong class="highlight">How can I evaluate embeddings and reconstructions produced outside BenchRep?</strong> Pass an AnnData file, a reconstruction bundle, or both directly to evaluation.
 
-One runnable example uses embeddings and reconstructions from a VAE trained on an enriched version of [MNIST](http://yann.lecun.com/exdb/mnist/). The snippets show how the script supplies these artifacts, how the YAML configures the analyses, and how to prepare your own inputs.
+One runnable example uses embeddings and reconstructions from a VAE trained on an enriched version of [MNIST](../concepts/data/datasets.md#toy-datasets). The snippets show how the script supplies these artifacts, how the YAML configures the analyses, and how to prepare your own inputs.
 
 
 [:material-script-text-outline: View script](https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/examples/usage/09_standalone_evaluation_workflow.py){ .md-button }
@@ -16,7 +16,7 @@ The [artifact generation scripts](https://github.com/uhlmanngroup/BenchRep/tree/
 The evaluation YAML uses `scverse` for UMAP and t-SNE, `xgboost` for one regression probe, and the `benchrep-leiden` plugin for Leiden clustering.
 
 !!! warning "XGBoost on macOS"
-    Use `benchrep[scverse]` in the first command and install the plugin as shown. In a copy of the evaluation YAML, remove `xgboost` from `metrics.predictability.targets.mean_stroke_width.selected`. Run the Python call in the next section with your edited YAML as `config`. See [XGBoost on macOS](../known-issues.md#xgboost-on-macos).
+    Use `benchrep[scverse]` in the first command and install the plugin as shown. In a copy of the evaluation YAML, remove `xgboost` from `metrics.predictability.targets.mean_stroke_width.selected`. Skip the last command below and pass your edited YAML as `config` in the [Python example](#supply-artifacts-directly). See [XGBoost on macOS](../known-issues.md#xgboost-on-macos).
 
 ```bash
 python -m pip install "benchrep[scverse,xgboost] @ git+https://github.com/uhlmanngroup/BenchRep.git"
@@ -88,6 +88,9 @@ This puts the sample IDs in `adata.obs.index` and the labels in `adata.obs["labe
 
 #### Prepare a reconstruction bundle
 
+!!! warning "Only load reconstruction bundles from trusted sources"
+    BenchRep reads the bundle’s `.pt` files with [`torch.load`](https://docs.pytorch.org/docs/stable/generated/torch.load.html) using `weights_only=False`. Loading a malicious file can execute arbitrary code. If you supply a prediction manifest, check where it points before running evaluation.
+
 Put the following files in one directory and write each with `torch.save`, including when the images are NumPy arrays.
 
 | File | Required | Contents |
@@ -125,11 +128,13 @@ Configure predictability one target at a time under `metrics.predictability.targ
 
 | Target | Task | Five-fold split | Probes                                                                  |
 | --- | --- | --- |-------------------------------------------------------------------------|
-| `digit_label` | Classification | `stratified_group_kfold` holds out entire acquisition batches while aiming for similar digit proportions across folds. | Dummy, logistic regression, k-nearest neighbors, random forest, RBF-SVM |
+| `digit_label` | Classification | `stratified_group_kfold` holds out entire acquisition batches while aiming for similar digit proportions across folds. | Dummy, logistic regression, k-nearest neighbors, random forest, and RBF-SVM |
 | `mean_stroke_width` | Regression | `group_kfold` holds out entire acquisition batches. | Dummy, regression counterparts of the digit probes, plus XGBoost        |
 | `acquisition_batch` | Classification | `stratified_kfold` distributes examples from each batch across folds. | Dummy and logistic regression                                           |
 
-The first two targets use `cv.group_key: acquisition_batch` to test whether digit identity and stroke width are predictable on unseen batches. The batch target asks whether batch identity itself is predictable. Its configuration pairs a dummy baseline with a tuned linear probe on the same outer folds.
+For digit identity and stroke width, `cv.group_key: acquisition_batch` holds out whole batches **when fitting each probe**. The VAE trained on different images from the same ten simulated acquisition conditions. These scores measure how well the probes generalize across batches. Generalization of the VAE to new acquisition conditions remains untested.
+
+The third target asks whether batch identity itself is predictable. Its configuration pairs a dummy baseline with a tuned linear probe on the same outer folds.
 
 ```yaml
 metrics:
@@ -248,7 +253,7 @@ If an expected output is missing, check `evaluation_result.status_report.status`
 | Global reconstruction MAE | `reconstruction.metrics.global.mae.value` |
 | Reconstruction MAE for the morphology channel | `reconstruction.metrics.per_channel.morphology.mae.value` |
 
-Each entry under `scores` contains `fold_scores`, `mean`, `std` and `n_valid_folds`. A tuned probe also records the selected parameters in `best_params_by_fold`.
+Each entry under `scores` contains `fold_scores`, `mean`, `std`, and `n_valid_folds`. A tuned probe also records the selected parameters in `best_params_by_fold`.
 
 To retrieve the digit-label linear probe’s mean balanced accuracy from Python, pass the same keys in order to [`get_metric()`][benchrep.workflows.evaluate.EvaluationWorkflowResult.get_metric]:
 

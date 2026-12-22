@@ -119,7 +119,7 @@ score = evaluation_result.get_metric(
 print(score["fold_scores"], score["mean"], score["std"])
 ```
 
-Each score records the values in outer fold order (`fold_scores`), the number of valid folds (`n_valid_folds`), their unweighted mean (`mean`) and sample standard deviation (`std`). If a test fold has a single observation or a constant target, R² is undefined. Its place in the list is preserved as `null` in JSON and `NaN` in AnnData. The other scores remain available. A mean requires at least one valid fold and a sample standard deviation requires at least two.
+Each score records the values in outer fold order (`fold_scores`), the number of valid folds (`n_valid_folds`), the unweighted mean of valid folds (`mean`), and their sample standard deviation (`std`). If a test fold has a single observation or a constant target, R² is undefined. Its place in the list is preserved as `null` in JSON and `NaN` in AnnData. The other scores remain available. A mean requires at least one valid fold and a sample standard deviation requires at least two.
 
 For tuned probes, `best_params_by_fold` records the selected hyperparameters for each outer fold. The workflow does not export a final fitted probe. See [Read the results](metrics.md#read-the-results) for AnnData storage and JSON export.
 
@@ -160,7 +160,7 @@ During configuration resolution, each target becomes a `PredictabilityTargetSpec
 
 Registered probe builders return a `PredictabilityProbeSpec` containing an estimator and its parameter grid. When standardization is enabled, the builder wraps the estimator in a scikit-learn pipeline and adjusts tuning parameter names to address the wrapped estimator. See the [probe builders](https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/evaluation/embeddings/predictability_probes.py).
 
-`evaluate_predictability_probe()` clones the estimator for each outer fold. Without tuning, it fits on that fold's training observations and scores its test observations. With tuning, `GridSearchCV` selects parameters through inner CV and refits the best configuration on the full outer training fold before scoring the outer test fold. For grouped CV, BenchRep uses only the outer training groups to generate each set of inner splits, then passes those indices to `GridSearchCV`. The function returns a `PredictabilityProbeResult` containing the score summaries, tuning results, OOF predictions and fold indices. See the [predictability runner](https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/evaluation/embeddings/predictability.py).
+`evaluate_predictability_probe()` clones the estimator for each outer fold. Without tuning, it fits on that fold's training observations and scores its test observations. With tuning, `GridSearchCV` selects parameters through inner CV and refits the best configuration on the full outer training fold before scoring the outer test fold. For grouped CV, BenchRep uses only the outer training groups to generate each set of inner splits, then passes those indices to `GridSearchCV`. The function returns a `PredictabilityProbeResult` containing the score summaries, tuning results, OOF predictions, and fold indices. See the [predictability runner](https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/evaluation/embeddings/predictability.py).
 
 For k-NN, choose `n_neighbors` no larger than the smallest training set used for prediction, including inner training sets when tuning. If an outer training set contains too few observations for the fitted k-NN probe, BenchRep skips that probe.
 
