@@ -4,6 +4,7 @@ import pytest
 import torch
 from torch import nn
 
+from benchrep.architecture.data import BaseDataset, TransformedDataset, TransformPipeline
 from benchrep.architecture.losses.base import LossTerm
 from benchrep.architecture.losses.composite_model_contracts import LossComponent
 from benchrep.architecture.losses.custom_objective import BaseCustomObjectiveLoss
@@ -17,6 +18,7 @@ from benchrep.assembly.resolvers.composite_model_resolver import (
 )
 from benchrep.assembly.resolvers.loss_resolver import resolve_composite_loss_configs
 from benchrep.assembly.schemas import TrainingLossTermConfig
+from tests.fixtures.datasets import TinySyntheticDataset
 
 
 class PairedFeatures(nn.Module):
@@ -106,12 +108,60 @@ def batch():
     }
 
 
+@pytest.mark.parametrize("metadata,error", [
+    (None, TypeError),
+    (["plate"], TypeError),
+    ({1: "plate"}, TypeError),
+    ({"plate": {"id": 1}}, TypeError),
+    ({"sample_id": ["c", "d"]}, ValueError),
+])
+def test_metadata_contract_applies_to_samples_and_external_batches(
+    composite, batch, metadata, error
+):
+    with pytest.raises(error, match="(?i)metadata"):
+        BaseDataset.validate_sample({"sample_id": "a", "metadata": metadata})
+
+    # External datamodules can bypass dataset-level validation.
+    with pytest.raises(error, match="(?i)metadata"):
+        composite.predict_step({**batch, "metadata": metadata}, 0)
+
+
+def test_transform_cannot_create_an_ambiguous_field():
+    # The source sample already has metadata["group"].
+    dataset = TransformedDataset(
+        TinySyntheticDataset(n_samples=1),
+        pipelines=[TransformPipeline(input_key="x", output_key="group")],
+    )
+    with pytest.raises(ValueError, match="group"):
+        dataset[0]
+
+
+def test_nested_image_rejected_even_without_transforms(composite, batch):
+    batch["metadata"] = {"image": batch.pop("image")}
+    with pytest.raises(ValueError, match="image.*top-level"):
+        composite.predict_step(batch, 0)
+
+
+def test_nested_inputs_still_require_tensors(composite, batch):
+    roles = composite.model_spec.declarations.model_input_roles_by_name
+    roles["gene"] = "categorical_condition_scalar"
+    batch["metadata"] = {"gene": ["G1", "G2"]}
+    with pytest.raises(TypeError, match="gene.*Tensor"):
+        composite.training_step(batch, 0)
+
+
 def test_custom_objective_receives_full_context_and_backpropagates(composite, batch):
+    batch["metadata"] = {"sample_id": batch.pop("sample_id"), "plate": ["p1", "p2"]}
     loss = composite.training_step(batch, 0)
     objective = composite.losses_by_role["custom_objective"]["context"].loss
     flat = batch["image"].flatten(1)
 
     assert objective.seen_batch is batch
+    assert objective.seen_batch["metadata"] == {
+        "sample_id": ["a", "b"],
+        "plate": ["p1", "p2"],
+    }
+    assert "sample_id" not in batch and "plate" not in batch
     assert set(objective.seen_output) == {"embedding", "projection"}
     torch.testing.assert_close(objective.seen_output["embedding"], 2 * flat)
     torch.testing.assert_close(objective.seen_output["projection"], 2 * flat + 1)

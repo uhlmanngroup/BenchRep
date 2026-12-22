@@ -7,10 +7,16 @@ import pandas as pd
 import pytest
 import tifffile
 from pydantic import ValidationError
+from torch.utils.data import default_collate
 
 from benchrep.architecture.data import BBBC037Dataset
 from benchrep.architecture.data.builtins import bbbc037
+from benchrep.architecture.models.composite import extract_composite_batch_fields
 from benchrep.assembly.builders.data_builder import build_dataset
+from benchrep.assembly.resolvers.composite_model_resolver import (
+    CompositeModelDeclarationsSpec,
+    CompositeModelSpec,
+)
 from benchrep.assembly.schemas import BBBC037DatasetConfig
 
 
@@ -42,6 +48,29 @@ def screen(tmp_path, monkeypatch):
     local = {key: replace(file, sha256=None) for key, file in files.items()}
     monkeypatch.setattr(bbbc037, "_metadata_files", lambda directory: local)
     return tmp_path
+
+
+def test_composite_reads_plate_from_nested_screen_metadata(screen):
+    plates = ["41744", "41754"]
+    for plate in plates:
+        folder = screen / "images" / plate
+        folder.mkdir(parents=True)
+        tifffile.imwrite(folder / "A01_DNA.tif", np.ones((4, 6), dtype=np.uint16))
+    dataset = BBBC037Dataset(
+        root=screen, channels=["DNA"], show_progress=False,
+        filters={"plates": {"include": plates}, "genes": {"include": ["G1"]}},
+    )
+    batch = default_collate([dataset[0], dataset[1]])
+    declarations = CompositeModelDeclarationsSpec(
+        model_input_roles_by_name={"x": "sample_image"},
+        batch_metadata_roles_by_name={"sample_id": "index", "plate": "group"},
+        model_output_roles_by_name={"z": "embedding_vector"},
+    )
+    inputs, annotations = extract_composite_batch_fields(
+        batch=batch, model_spec=CompositeModelSpec(declarations, {}, {}),
+    )
+    assert set(inputs) == {"x"}
+    assert annotations == {"sample_id": ["41744_A01_s1", "41754_A01_s1"], "plate": plates}
 
 
 def test_builder_preserves_channels_metadata_and_global_label(screen):

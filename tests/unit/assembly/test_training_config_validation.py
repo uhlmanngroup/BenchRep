@@ -56,6 +56,16 @@ def test_bad_references_identify_both_assembly_and_loss_arguments(composite, sou
     assert source in message
 
 
+@pytest.mark.parametrize("section,role", [
+    ("expects", "continuous_condition_scalar"),
+    ("batch_metadata", "group"),
+])
+def test_composite_reserves_metadata_container_name(composite, section, role):
+    composite["composite_model_declarations"][section]["metadata"] = role
+    with pytest.raises(ValidationError, match="metadata.*reserved"):
+        TrainingConfig.model_validate(composite)
+
+
 def test_composite_rejects_multiple_observation_indices(composite):
     composite["composite_model_declarations"]["batch_metadata"]["cell_id"] = "index"
     with pytest.raises(ValidationError, match="at most one.*index"):

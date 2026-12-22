@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Any
 
@@ -11,7 +11,8 @@ import torch
 import anndata as ad
 import numpy as np
 
-from benchrep import PredictionOverrides
+from benchrep import PredictionOverrides, TrainingOverrides
+from benchrep.architecture.data import BenchRepDataModule
 from benchrep.architecture.models import CompositeModel
 from benchrep.assembly.config import load_yaml
 from benchrep.assembly.registries.core import DATASETS
@@ -534,6 +535,51 @@ def test_composite_architecture_trains_checkpoints_and_predicts(
 
         with pytest.raises(ValueError, match="has batch size"):
             prediction_result.model(mismatched_inputs)
+
+
+class _NestedTargetDataset(TinySyntheticDataset):
+    def __getitem__(self, index: int) -> dict[str, Any]:
+        sample = super().__getitem__(index)
+        for name in ("label", "sample_id"):
+            sample["metadata"][name] = sample.pop(name)
+        return self.validate_sample(sample)
+
+
+def test_nested_classification_target_and_annotations_survive_both_exports(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.chdir(tmp_path)
+    case = replace(_variational_multitask_case(), export_reconstructions=True)
+    case.declarations["batch_metadata"]["label_str"] = "group"
+
+    # Cross entropy still targets expects.label, even when only x is top-level.
+    samples = _NestedTargetDataset(**_tiny_dataset_params())
+    data = BenchRepDataModule(
+        train_dataset=samples, predict_dataset=samples,
+        batch_size=BATCH_SIZE, val_fraction=0.5, seed=137,
+    )
+    trained = train_composite(
+        config=_make_training_config(case),
+        overrides=TrainingOverrides(datamodule=data),
+    )
+    predicted = predict_composite(
+        config=_make_prediction_config(case),
+        overrides=PredictionOverrides(
+            training_manifest_path=trained.manifest_path, datamodule=data,
+        ),
+    )
+
+    exports = predicted.export_result
+    obs = ad.read_h5ad(exports.anndata.path).obs.reset_index()
+    bundle = torch.load(exports.reconstructions.pairs[0].paths.obs_path, weights_only=True)
+    expected = [samples[i]["metadata"] for i in range(BATCH_SIZE)]
+    assert set(obs.columns) == {"sample_id", "label", "label_str"}
+    assert set(bundle) == {"source_index", "sample_id", "label", "label_str"}
+    for name in ("sample_id", "label", "label_str"):
+        values = [row[name] for row in expected]
+        assert obs[name].tolist() == values
+        assert bundle[name] == values
 
 
 def test_composite_requires_at_least_one_sample_image() -> None:

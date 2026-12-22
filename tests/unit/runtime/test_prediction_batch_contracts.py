@@ -64,6 +64,20 @@ def test_count_includes_short_final_batch(run_spec):
         validate_prediction_outputs(predictions=[], run_spec=run_spec)
 
 
+def test_composite_accepts_one_metadata_value_per_observation(run_spec):
+    run_spec.composite_model_spec.declarations.batch_metadata_roles_by_name["plate"] = "group"
+    batch = _batch(2, batch_metadata={"id": ["a", "b"], "plate": torch.tensor([[1], [2]])})
+    validate_prediction_outputs(predictions=[batch], run_spec=run_spec)
+
+
+@pytest.mark.parametrize("shape", [(2, 0), (2, 2), (2, 1, 1)])
+def test_composite_rejects_nonscalar_annotations_before_export(run_spec, shape):
+    run_spec.composite_model_spec.declarations.batch_metadata_roles_by_name["plate"] = "group"
+    batch = _batch(2, batch_metadata={"id": ["a", "b"], "plate": torch.ones(shape)})
+    with pytest.raises(ValueError, match="plate.*shape.*scalar"):
+        validate_prediction_outputs(predictions=[batch], run_spec=run_spec)
+
+
 @pytest.mark.parametrize("changes,error,message", [
     ({"model_inputs": []}, TypeError, "mapping"),
     ({"model_outputs": {"wrong": torch.ones(1, 3)}}, ValueError, "missing=.*z.*unexpected=.*wrong"),

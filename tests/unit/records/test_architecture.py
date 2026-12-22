@@ -56,6 +56,20 @@ def test_composite_graph_passes_one_aligned_sample_as_a_single_mapping(spec):
         torch.testing.assert_close(inputs[0][key], batch[key][:1])
 
 
+def test_composite_graph_slices_nested_conditions_without_requiring_annotations(spec):
+    spec.declarations.model_input_roles_by_name["position"] = "continuous_condition_vector"
+    batch = {
+        "left": torch.ones(2, 1, 2, 2),
+        "right": torch.zeros(2, 1, 2, 2),
+        "metadata": {"position": torch.tensor([[1.0, 2.0], [3.0, 4.0]])},
+    }
+    (inputs,) = prepare_composite_torchview_input_data(
+        datamodule=_datamodule(batch), model_spec=spec,
+    )
+    assert set(inputs) == {"left", "right", "position"}
+    torch.testing.assert_close(inputs["position"], torch.tensor([[1.0, 2.0]]))
+
+
 @pytest.mark.parametrize("batch,error,match", [
     ((), TypeError, "mapping"),
     ({"left": torch.ones(2)}, KeyError, "right"),
