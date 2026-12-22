@@ -1,6 +1,6 @@
 # Installation
 
-BenchRep requires <strong class="highlight">Python 3.12 or newer</strong>. Activate the Python environment where you want to run it. The commands below install from GitHub and require Git.
+BenchRep requires <strong class="highlight">Python 3.12 or newer</strong>. Activate the Python environment where you want to run it. Release versions of this guide use PyPI installation commands. The `dev` version uses GitHub and requires Git.
 
 **Tested environments.** CI runs CPU tests with Python 3.12–3.14 on Ubuntu (24.04 and 26.04), macOS (15, 26, and 27 via a preview runner), and Windows Server 2025. See the [CI workflow](https://github.com/uhlmanngroup/BenchRep/blob/main/.github/workflows/ci.yml) for platform-specific test exclusions.
 

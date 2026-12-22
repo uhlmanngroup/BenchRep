@@ -28,8 +28,7 @@ def load_clustering_plugin(name: str) -> Callable[..., ad.AnnData]:
             raise ImportError(
                 "The `benchrep-leiden` plugin is not installed. "
                 "Run this command in your BenchRep environment.\n"
-                'python -m pip install "benchrep-leiden @ '
-                'git+https://github.com/uhlmanngroup/benchrep-leiden.git@main"'
+                'python -m pip install "benchrep-leiden==1.0.0a1"'
             )
         raise ImportError(f"Clustering plugin {name!r} is not installed.")
 

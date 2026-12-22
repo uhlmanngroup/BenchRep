@@ -14,7 +14,7 @@
 Built on PyTorch Lightning, **BenchRep** is an extensible, configuration-driven Python workbench for developing and benchmarking representation learning models in microscopy and beyond.
 
 > [!NOTE]
-> BenchRep is an early, pre-1.0 research project under active development. APIs, schemas, contracts, and supported components may still change.
+> BenchRep is in alpha. APIs, schemas, contracts, and supported components may still change.
 
 ## Why BenchRep?
 
@@ -55,41 +55,41 @@ All four families support training with pretrained weights. YOYO also supports p
 
 Registries let you select built-in or externally registered components by name, including datasets, transforms, encoders, decoders, heads, and losses.
 
-[Built-in datasets](https://uhlmanngroup.github.io/BenchRep/dev/concepts/data/datasets/#built-in-datasets) range from classic toy datasets such as MNIST to microscopy datasets from the Broad Bioimage Benchmark Collection (BBBC) and OpenCell. You can also [register your own dataset](https://uhlmanngroup.github.io/BenchRep/dev/guides/register-components/#adapt-an-external-dataset).
+[Built-in datasets](https://uhlmanngroup.github.io/BenchRep/1.0.0a1/concepts/data/datasets/#built-in-datasets) range from classic toy datasets such as MNIST to microscopy datasets from the Broad Bioimage Benchmark Collection (BBBC) and OpenCell. You can also [register your own dataset](https://uhlmanngroup.github.io/BenchRep/1.0.0a1/guides/register-components/#adapt-an-external-dataset).
 
 ## Installation
 
-BenchRep requires Python 3.12 or newer. Install directly from GitHub using Git.
+BenchRep requires Python 3.12 or newer. Install the alpha release from PyPI.
 
 ```bash
-python -m pip install "benchrep @ git+https://github.com/uhlmanngroup/BenchRep.git"
+python -m pip install "benchrep==1.0.0a1"
 ```
 
 > [!WARNING]
-> On macOS, [XGBoost evaluation can hang](https://uhlmanngroup.github.io/BenchRep/dev/known-issues/#xgboost-on-macos). Both `full` and `dev` include XGBoost. For the [quick start](#quick-start), the `scverse` extra is enough.
+> On macOS, [XGBoost evaluation can hang](https://uhlmanngroup.github.io/BenchRep/1.0.0a1/known-issues/#xgboost-on-macos). Both `full` and `dev` include XGBoost. For the [quick start](#quick-start), the `scverse` extra is enough.
 
 The `full` extra adds browser wizards, Optuna, UMAP, t-SNE, external loggers, model graphs, XGBoost probes, and example data preparation tools.
 
 ```bash
-python -m pip install "benchrep[full] @ git+https://github.com/uhlmanngroup/BenchRep.git"
+python -m pip install "benchrep[full]==1.0.0a1"
 ```
 
 For Leiden clustering, install the [`benchrep-leiden`](https://github.com/uhlmanngroup/benchrep-leiden) plugin separately in the same environment, even if you have already installed BenchRep with the `full` or `dev` extra.
 
 ```bash
-python -m pip install "benchrep-leiden @ git+https://github.com/uhlmanngroup/benchrep-leiden.git@main"
+python -m pip install "benchrep-leiden==1.0.0a1"
 ```
 
-Architecture diagrams additionally need the [Graphviz system executable](https://graphviz.org/download/). For individual extras and editable installations, see the [installation guide](https://uhlmanngroup.github.io/BenchRep/dev/guides/installation/).
+Architecture diagrams additionally need the [Graphviz system executable](https://graphviz.org/download/). For individual extras and editable installations, see the [installation guide](https://uhlmanngroup.github.io/BenchRep/1.0.0a1/guides/installation/).
 
 ## Quick start
 
-Train a variational autoencoder (VAE) on MNIST and see how well its embeddings separate handwritten digits. The [first tutorial](https://uhlmanngroup.github.io/BenchRep/dev/guides/first-workflow-chain/) walks through the resulting clusters, UMAP plots, and reconstructions.
+Train a variational autoencoder (VAE) on MNIST and see how well its embeddings separate handwritten digits. The [first tutorial](https://uhlmanngroup.github.io/BenchRep/1.0.0a1/guides/first-workflow-chain/) walks through the resulting clusters, UMAP plots, and reconstructions.
 
 The example uses the `scverse` extra for UMAP. Skip this installation step if you already installed `full` or `dev`.
 
 ```bash
-python -m pip install "benchrep[scverse] @ git+https://github.com/uhlmanngroup/BenchRep.git"
+python -m pip install "benchrep[scverse]==1.0.0a1"
 ```
 
 Run the packaged example from the directory where you want to keep downloaded data and outputs.
@@ -174,4 +174,4 @@ Want to report a bug, propose a fix, or extend BenchRep’s built-in functionali
 
 If you use BenchRep in your research, please cite the software using **Cite this repository** on GitHub or the metadata in [`CITATION.cff`](CITATION.cff). Include the version or Git commit you used.
 
-BenchRep is available under the [BSD-3-Clause license](LICENSE). The optional [`benchrep-leiden` plugin](https://github.com/uhlmanngroup/benchrep-leiden) is distributed separately under [GPL-3.0-or-later](https://github.com/uhlmanngroup/benchrep-leiden/blob/main/LICENSE). The [built-in datasets](https://uhlmanngroup.github.io/BenchRep/dev/concepts/data/datasets/#built-in-datasets) have their own licenses and attribution requirements.
+BenchRep is available under the [BSD-3-Clause license](LICENSE). The optional [`benchrep-leiden` plugin](https://github.com/uhlmanngroup/benchrep-leiden) is distributed separately under [GPL-3.0-or-later](https://github.com/uhlmanngroup/benchrep-leiden/blob/main/LICENSE). The [built-in datasets](https://uhlmanngroup.github.io/BenchRep/1.0.0a1/concepts/data/datasets/#built-in-datasets) have their own licenses and attribution requirements.

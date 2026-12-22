@@ -23,8 +23,7 @@ def test_missing_plugin_provides_installation_instructions(entry_points_stub):
         utils.load_clustering_plugin("leiden")
 
     assert str(exc.value).splitlines()[-1] == (
-        'python -m pip install "benchrep-leiden @ '
-        'git+https://github.com/uhlmanngroup/benchrep-leiden.git@main"'
+        'python -m pip install "benchrep-leiden==1.0.0a1"'
     )
 
     entry_points_stub.assert_called_once_with(
