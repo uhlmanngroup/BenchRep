@@ -71,16 +71,18 @@ Selected fields must agree on each batch's sample count and concatenate consiste
 
 ### Observation annotations
 
-AnnData stores sample identifiers in its `obs_names` index and other per-sample annotations as columns in `obs`. BenchRep obtains these from the model's prediction outputs:
+AnnData stores sample identifiers in `obs_names` and other per-sample annotations in `obs`. BenchRep reads these values from the results of `predict_step()`. Which fields reach the exporter depends on the model family.
 
-- **Canonical and YOYO:** the optional prediction output field `sample_id` supplies the observation index. The optional output field `label` becomes the `label` column in `obs`; entries in the optional output field `metadata`, a mapping of annotation names to per-sample values, become additional columns.
-- **Composite:** a field declared with role `index` under the config section `composite_model_declarations.batch_metadata` supplies the observation index; at most one is allowed. Fields declared with role `group`, declared scalar model inputs, and selected scalar model outputs become observation columns. Names must not collide across these sources, and declared fields must exist in the returned predictions.
+- **Canonical and YOYO.** The optional `sample_id` supplies the index, `label` becomes `obs["label"]`, and each entry in `metadata` becomes a separate column. The built-in AE and VAE forward these fields automatically when present in the batch. If you supply your own model, return the fields you want to retain from `predict_step()`.
+- **Composite.** Under [`composite_model_declarations.batch_metadata`](../models/composite.md#batch-metadata), declare at most one `index` field for `obs_names`. Each `group` field, each scalar input declared under `expects`, and each selected scalar model output becomes an `obs` column. Column names must be unique across these sources.
+
+For example, if `batch["metadata"]` contains `patient` and `plate`, the built-in AE and VAE forward both. In Composite, [declare `patient: group`](../data/datasets.md#declaring-sample-fields-in-composite) under `batch_metadata` and leave `plate` undeclared to export only the patient ID to `adata.obs`.
+
+Each Composite `batch_metadata` field must supply one value per sample. For a batch of `B` samples, use a list of length `B` or a tensor of shape `(B,)` or `(B, 1)`.
 
 **Without supplied identifiers, BenchRep generates `sample_0`, `sample_1`, … in export order.** This happens when canonical or YOYO predictions omit the output field `sample_id` or return `None` throughout, or when Composite declares no metadata field with role `index`. Supplied identifiers are converted to strings and must be unique across the export.
 
 Provided annotations must cover every sample across all batches, with consistent keys in any canonical or YOYO `metadata` output mapping.
-
-Built-in models carry supported batch fields into their prediction outputs. A supplied model's `predict_step()` method must return them explicitly; the exporter does not retrieve annotations from the dataset.
 
 !!! note "YOYO: annotation fields versus selected tensor outputs"
     YOYO allows arbitrary prediction output names, including `sample_id`, `label`, and `metadata`. If one of these fields is selected through the export config field `exports.anndata.keys`, BenchRep treats it as a tensor output rather than an annotation source.

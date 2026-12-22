@@ -91,6 +91,8 @@ losses:
 
 Here, `prediction` and `target` come from the loss's interface; `class_logits` and `label` come from the model declarations. Resolution checks their roles against the registered ports. An `embedding_vector`, for example, cannot supply this loss's `prediction` argument, even though it has the same vector structure as `categorical_prediction_vector`.
 
+To use `expects.label` in loss wiring, declare `label` under `expects`. [Composite resolves the field name](composite.md#how-composite-reads-a-batch) before calling the loss, regardless of whether the class indices are stored in `batch["label"]` or `batch["metadata"]["label"]`. However, declaring `label` only under `batch_metadata` makes it inaccessible to ordinary losses.
+
 Role compatibility does not guarantee correct tensor values or encodings. For this wiring, the built-in cross-entropy loss expects unnormalized class logits and integer class indices; the output component should not apply softmax beforehand. Shapes, dtypes, and other numerical requirements remain the responsibility of the selected implementation and its inputs.
 
 See [Declared roles](composite.md#declared-roles), [Loss registration](../extensibility/registration.md#loss-contracts), and the [loss implementation reference](../../reference/components/losses.md).
@@ -101,7 +103,7 @@ Custom objectives use the same interface in Autoencoder, VAE, and Composite mode
 
 The two mappings provide:
 
-- **`batch`:** the complete dataloader batch, including annotations and any fields not declared for Composite wiring.
+- **`batch`:** the complete dataloader batch in its original structure, including fields left undeclared in Composite. If the dataset stores `label` inside `metadata`, read it as `batch["metadata"]["label"]`.
 - **`model_output`:** the canonical forward outputs or, for Composite, all declared `produces` values. This is an output mapping, not the model instance.
 
 For example, a custom objective can contain a classifier that takes `model_output["embedding"]` and compares its logits with `batch["label"]`. This adds label supervision to a canonical model without changing its predefined forward graph. The [custom-loss example](https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/examples/usage/05_custom_loss_pipeline.py) demonstrates this alongside an external reconstruction loss.
@@ -196,7 +198,7 @@ Both store their losses in PyTorch `ModuleDict` containers. `LossTerm` inherits 
 
 Each model's `_compute_loss_step()` runs the forward computation and prepares the loss arguments. Canonical models supply a fixed argument mapping for each role.
 
-Composite iterates over its `LossSpec` objects and retrieves each `LossTerm` by role and identity. It builds the loss's keyword arguments from `LossSpec.inputs_from_model_inputs`, which selects batch fields declared under `expects`, and `LossSpec.inputs_from_model_outputs`, which selects computed values from `model_output`. The mapping keys identify the loss arguments; their values identify the source fields. For example, `{"prediction": "class_logits"}` supplies `prediction=model_output["class_logits"]`. For custom objectives, `context_inputs` supplies the complete `batch` and `model_output` mappings instead.
+Composite retrieves each `LossTerm` by role and identity. For ordinary losses, `LossSpec.inputs_from_model_inputs` selects tensors from the [flat `model_inputs` dictionary](composite.md#execute-one-batch), and `LossSpec.inputs_from_model_outputs` selects tensors from `model_output`. The classification example above passes `target=model_inputs["label"]` and `prediction=model_output["class_logits"]`. For custom objectives, `context_inputs` supplies the original `batch` and the complete `model_output` mapping.
 
 The weighting and aggregation then follow the same pattern:
 

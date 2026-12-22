@@ -37,7 +37,7 @@ See [Loading models for prediction](../prediction/loading-models.md), [Evaluatio
 
 ## Model families
 
-Training and prediction support 4 model families. Autoencoder and VAE are the **canonical families**; Composite and YOYO (You're On Your Own) are the **non-canonical families**. Each family defines how a model is constructed and which interfaces its components and runtime overrides must satisfy.
+Training and prediction support 4 model families. Autoencoder and VAE are the **canonical families**; Composite and YOYO (You're On Your Own) are the **non-canonical families**. Each family defines how a model is constructed, [how it interprets a batch](../data/datasets.md#fields-have-different-roles), and which interfaces its components and runtime overrides must satisfy.
 
 <figure>
   <a class="br-image-light" href="../../assets/model-families-concise-light.svg">

@@ -1,6 +1,10 @@
 # Canonical families
 
-The canonical autoencoder and VAE families provide predefined model implementations. You configure compatible encoders and decoders, choose losses, and let BenchRep connect them. These implementations expect a dictionary batch containing an image tensor under `x`; reconstruction losses compare the reconstructed image with `x`.
+The canonical autoencoder and VAE families provide predefined model implementations. You configure compatible encoders and decoders, choose losses, and let BenchRep connect them.
+
+Both built-in models use `batch["x"]` as the encoder input and reconstruction target. During prediction, they automatically forward `sample_id`, `label`, and `metadata` when present. For example, with [AnnData export](../prediction/exports.md#observation-annotations) enabled, `batch["metadata"]["patient"]` becomes `adata.obs["patient"]`. An extra top-level field such as `batch["patient"]` is not forwarded automatically.
+
+BenchRep passes [predefined tensor arguments](losses.md#canonical-models-supply-loss-inputs) to reconstruction and regularization losses. To use annotations during training, write a [custom objective](losses.md#custom-objectives) that reads them directly from the batch.
 
 You can also supply a complete canonical model through a runtime override. Its required batch format depends on whether you also replace the datamodule, while the family's prediction contract applies in both cases. See the [contract comparison](../extensibility/runtime-implementations.md#compatibility-checks-and-runtime-checks) and [runtime-override tutorial](../../guides/bring-your-own-model-or-datamodule.md#custom-canonical-autoencoder-and-datamodule). Use [YOYO](yoyo.md) when your implementation does not fit the canonical model or output interfaces.
 

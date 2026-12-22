@@ -1,6 +1,6 @@
 # Models & objectives
 
-As a workbench designed for both benchmarking and experimentation, BenchRep provides predefined structures for conventional models alongside the flexibility to explore custom architectures and learning objectives. As introduced in [Workflows and model families](../workflows/workflows.md), BenchRep supports these different ways of working by defining **model families**, each with its own rules for model topology and construction, objective specification, and integration with the surrounding workflows.
+BenchRep’s [model families](../workflows/workflows.md) define how models are built, how they read a batch, and how you specify the training objective. You can start with a predefined architecture, assemble one from components, or supply your own model.
 
 ## Choose a model family
 
@@ -9,6 +9,8 @@ Choose a **[canonical family](canonical.md)** when you want BenchRep to connect 
 Choose the **[Composite family](composite.md)** when the architecture is part of your experiment in a way that the canonical families cannot accommodate. For example, you can pass two views of an image through the same encoder, send one representation to a classification head, and train both views with a contrastive loss.
 
 Choose the **[YOYO family](yoyo.md)** (You're On Your Own) when you want to supply a complete LightningModule, including its training and prediction behavior. This supports existing research models, custom training logic, and standalone prediction with pretrained models.
+
+Consider a [sample dictionary](../data/datasets.md#a-sample-becomes-a-batch) where the top-level field `label` identifies the cell type. The built-in AE and VAE retain `label` as a prediction annotation. In Composite, you can also declare it as a classification target and [wire it to a loss](losses.md#wire-composite-losses). In YOYO, [your implementation](yoyo.md#choose-the-data-interface) decides how to use it.
 
 Autoencoder and VAE support construction from configuration or whole-model overrides that satisfy their family contracts; Composite is assembled from configuration only, while YOYO requires a supplied implementation.
 
