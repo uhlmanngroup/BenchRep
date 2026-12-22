@@ -136,7 +136,9 @@ Use it as a starting point for fine-tuning, or [use YOYO to benchmark it without
 
 ## Credits and licensing
 
-BenchRep is an open-source project developed and maintained by [Kamal Hamid](https://github.com/akmhamid) in [Prof. Virginie Uhlmann](https://github.com/vuhlmann)’s [BioImage Representations and Data analysis (BIRD) group](https://www.mls.uzh.ch/en/research/uhlmann.html) at the University of Zurich. We thank [Lorenzo Cerrone](https://github.com/lorenzocerrone) for his valuable technical feedback and discussions throughout development.
+BenchRep is an open-source project developed and maintained by [Kamal Hamid](https://github.com/akmhamid) at the University of Zurich, within the BioImage Representations and Data analysis ([BIRD](https://www.mls.uzh.ch/en/research/uhlmann.html)) group led by [Prof. Virginie Uhlmann](https://github.com/vuhlmann).
+
+Special thanks to [Lorenzo Cerrone](https://github.com/lorenzocerrone) for his valuable technical feedback and discussions throughout development.
 
 **Citation.** If BenchRep contributes to your research, please cite the software using **Cite this repository** on [GitHub](https://github.com/uhlmanngroup/BenchRep) or the metadata in [`CITATION.cff`](https://github.com/uhlmanngroup/BenchRep/blob/main/CITATION.cff). Include the version or Git commit used. Your run’s [runtime environment record](concepts/results/reproducibility.md#runtime-environment-records) includes the installed version and, when available, the Git commit.
 
