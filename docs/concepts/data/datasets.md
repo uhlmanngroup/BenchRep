@@ -54,16 +54,16 @@ Compare whole wells or individual worms after exposure to *Enterococcus faecalis
 - The image archive is about **66 MiB**. Worm samples also require the individual masks (**2.7 MiB**). BenchRep extracts only the selected wells and channels.
 
 !!! note "Channel assignments"
-    The [BBBC010 description](https://bbbc.broadinstitute.org/BBBC010) incorrectly identifies channels 1 and 2 as brightfield and GFP, respectively. In the downloadable v2 archive, `w1` corresponds to SYTOX Orange fluorescence and `w2` to brightfield. BenchRep follows the acquisition metadata embedded in the TIFFs, consistent with the imaging modalities described by [Moy et al. (2009)](https://doi.org/10.1021/cb900084y).
+    The [BBBC010 description](https://bbbc.broadinstitute.org/BBBC010) incorrectly identifies channels 1 and 2 as brightfield and GFP, respectively. In the downloadable v2 archive, `w1` corresponds to SYTOX Orange fluorescence and `w2` to brightfield. BenchRep follows the acquisition metadata embedded in the TIFFs, consistent with the imaging modalities described by [Moy et al. (2009)](https://doi.org/10.1021/cb900084v).
 
 !!! warning "Weak supervision for individual worms"
-    Each worm inherits its well's label. [Moy et al. (2009), Fig. 1b](https://doi.org/10.1021/cb900084y) show that both control conditions can contain a mix of live and dead worms. [ShapeEmbed, Fig. 9](https://arxiv.org/abs/2507.01009) illustrates how individual worm shapes can disagree with the experimental labels. A probe scored against these labels measures agreement with the well condition. Individual viability remains unknown.
+    Each worm inherits its well's label. [Moy et al. (2009), Fig. 1b](https://doi.org/10.1021/cb900084v) show that both control conditions can contain a mix of live and dead worms. [ShapeEmbed, Fig. 9](https://arxiv.org/abs/2507.01009) illustrates how individual worm shapes can disagree with the experimental labels. A probe scored against these labels measures agreement with the well condition. Individual viability remains unknown.
 
     **Keep wells disjoint across splits.** The default `val_fraction` splits individual samples, so crops from the same well can appear in both sets. For validation by well, supply [separate training and validation datasets](datamodules.md#supply-your-own-partitions-or-loaders) with `val_fraction: 0`. For [predictability probes](../evaluation/predictability.md#estimate-performance-on-held-out-observations), use `stratified_group_kfold` with `group_key: well`.
 
     To train without validation, set both `datamodule.val_fraction: 0` and `trainer.limit_val_batches: 0`. Choose a training metric for checkpointing and disable any callbacks that require validation metrics.
 
-[BBBC010](https://bbbc.broadinstitute.org/BBBC010) · [Moy et al. (2009)](https://doi.org/10.1021/cb900084y) · [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)
+[BBBC010](https://bbbc.broadinstitute.org/BBBC010) · [Moy et al. (2009)](https://doi.org/10.1021/cb900084v) · [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)
 
 #### BBBC037 · Gene overexpression in U2OS cells
 

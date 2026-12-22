@@ -102,7 +102,7 @@ class BBBC010Dataset(BaseDataset):
 
     [BBBC010](https://bbbc.broadinstitute.org/BBBC010) is available under
     [CC0](https://creativecommons.org/publicdomain/zero/1.0/).
-    See [Moy et al. (2009)](https://doi.org/10.1021/cb900084y).
+    See [Moy et al. (2009)](https://doi.org/10.1021/cb900084v).
     """
 
     classes = ("mostly_dead", "mostly_live")
