@@ -3637,7 +3637,7 @@
 <p>Where you start depends on what you already have. Canonical and Composite prediction require a training manifest, while YOYO can also start from a supplied model. If you already have embeddings or reconstructions, even if produced outside BenchRep, you can pass their paths directly to evaluation.</p>
 <p>See <a href="../../prediction/loading-models/">Loading models for prediction</a>, <a href="../../evaluation/inputs/">Evaluation inputs</a>, and <a href="../../results/provenance/">Manifests and provenance</a>.</p>
 <h2 id="model-families">Model families<a class="headerlink" href="#model-families" title="Permanent link">&para;</a></h2>
-<p>Training and prediction support 4 model families. Autoencoder and VAE are the <strong>canonical families</strong>; Composite and YOYO (You're On Your Own) are the <strong>non-canonical families</strong>. Each family defines how a model is constructed and which interfaces its components and runtime overrides must satisfy.</p>
+<p>Training and prediction support 4 model families. Autoencoder and VAE are the <strong>canonical families</strong>; Composite and YOYO (You're On Your Own) are the <strong>non-canonical families</strong>. Each family defines how a model is constructed, <a href="../../data/datasets/#fields-have-different-roles">how it interprets a batch</a>, and which interfaces its components and runtime overrides must satisfy.</p>
 <figure>
   <a class="br-image-light" href="../../../assets/model-families-concise-light.svg">
     <img src="../../../assets/model-families-concise-light.svg" alt="Comparison of BenchRep’s autoencoder, VAE, Composite, and YOYO families, including their architectures, customization, use cases, and entrypoints.">

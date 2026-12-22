@@ -7319,12 +7319,21 @@ arguments to its constructor.</p>
 
 
 
-        <p>Declares named model inputs, contextual metadata, and model outputs.</p>
+        <p>Declare named model inputs, contextual metadata, and model outputs.</p>
 <p>Each mapping associates user-defined names with semantic roles. Roles
 determine the expected data structure and inform graph compatibility,
 transform routing, loss wiring, and prediction export.</p>
-<p>Declarations describe the data contract; they do not create tensors or
-architecture components. Assembly steps generate the declared outputs.</p>
+<p>Fields declared under <code>expects</code> and <code>batch_metadata</code> are resolved
+by name across the top-level batch and its optional <code>metadata</code>
+mapping. For example, declare <code>patient</code> to retrieve either
+<code>batch["patient"]</code> or <code>batch["metadata"]["patient"]</code>.
+Names must be unique across both locations, and image-valued inputs
+must reside at the top level.</p>
+<p>All declared inputs and annotations must be present in the batch
+after any configured dataset transforms.</p>
+<p>Declarations describe the data contract. They do not create tensors
+or architecture components. Assembly steps generate the declared
+outputs.</p>
 
 
 
@@ -7354,7 +7363,7 @@ architecture components. Assembly steps generate the declared outputs.</p>
           <p>Not allowed.</p>
         </div>
       <div class="br-schema-notes"><strong>Notes</strong><ul>
-<li><p>At least one input must have role <code>sample_image</code>.</p></li><li><p>Inputs must be available in the batch passed to the model, after any configured dataset transforms.</p></li><li><p>Assembly steps and ordinary losses reference these fields using <code>expects.&lt;name&gt;</code>.</p></li><li><p>Multiple inputs may share a role; features relying on a unique input may then require explicit field selection.</p></li>      </ul></div>
+<li><p>At least one input must have role <code>sample_image</code>.</p></li><li><p>Inputs must be available in the batch passed to the model, after any configured dataset transforms.</p></li><li><p>Assembly steps and ordinary losses reference these fields using <code>expects.&lt;name&gt;</code>.</p></li><li><p>Multiple inputs may share a role; features relying on a unique input may then require explicit field selection.</p></li><li><p>Image-valued inputs must be top-level batch fields. Other inputs may also reside in the batch's <code>metadata</code> mapping.</p></li><li><p>Declare fields by name regardless of their location. Metadata keys must be distinct from all top-level batch keys.</p></li>      </ul></div>
   </details>
   <details class="br-schema-field" id="benchrep.assembly.schemas.composite_model_config_schema.CompositeModelDeclarationsConfig.batch_metadata">
     <summary>
@@ -7372,7 +7381,7 @@ architecture components. Assembly steps generate the declared outputs.</p>
           <p>Equivalent to omission.</p>
         </div>
       <div class="br-schema-notes"><strong>Notes</strong><ul>
-<li><p>An empty mapping also declares no batch metadata.</p></li><li><p>At most one field may have role <code>index</code>.</p></li><li><p>For AnnData export, index metadata supplies observation identifiers and group metadata supplies observation columns.</p></li><li><p>These declarations are not valid sources for assembly inputs or ordinary loss wiring; those use <code>expects</code> and <code>produces</code> references.</p></li>      </ul></div>
+<li><p>An empty mapping also declares no batch metadata.</p></li><li><p>At most one field may have role <code>index</code>.</p></li><li><p>For AnnData export, index metadata supplies observation identifiers and group metadata supplies observation columns.</p></li><li><p>These declarations are not valid sources for assembly inputs or ordinary loss wiring; those use <code>expects</code> and <code>produces</code> references.</p></li><li><p>Annotations may reside at the top level of the batch or within its <code>metadata</code> mapping. Declare them by name in either case.</p></li><li><p>Metadata keys must be distinct from all top-level batch keys.</p></li>      </ul></div>
   </details>
   <details class="br-schema-field" id="benchrep.assembly.schemas.composite_model_config_schema.CompositeModelDeclarationsConfig.produces">
     <summary>
@@ -7479,7 +7488,7 @@ architecture components. Assembly steps generate the declared outputs.</p>
 <a href="#benchrep.assembly.schemas.composite_model_config_schema.CompositeModelComponentConfig" class="headerlink" title="Permanent link">&para;</a></h3>
   <div class="br-api-location">
     <span>Defined in <code>benchrep.assembly.schemas.composite_model_config_schema</code></span>
-      <a class="br-api-source" href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/assembly/schemas/composite_model_config_schema.py#L133">Source</a>
+      <a class="br-api-source" href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/assembly/schemas/composite_model_config_schema.py#L168">Source</a>
   </div>
   
 
@@ -7578,7 +7587,7 @@ the model.</p>
 <a href="#benchrep.assembly.schemas.composite_model_config_schema.CompositeModelAssemblyStepConfig" class="headerlink" title="Permanent link">&para;</a></h3>
   <div class="br-api-location">
     <span>Defined in <code>benchrep.assembly.schemas.composite_model_config_schema</code></span>
-      <a class="br-api-source" href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/assembly/schemas/composite_model_config_schema.py#L170">Source</a>
+      <a class="br-api-source" href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/assembly/schemas/composite_model_config_schema.py#L205">Source</a>
   </div>
   
 

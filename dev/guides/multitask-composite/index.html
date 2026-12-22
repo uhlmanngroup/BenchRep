@@ -3772,7 +3772,7 @@
 
 
 <h1 id="build-a-composite-model">Build a composite model<a class="headerlink" href="#build-a-composite-model" title="Permanent link">&para;</a></h1>
-<p><strong class="highlight">How can I combine multiple inputs and objectives in one config-built model?</strong> Here we build a dual-input, multitask VAE in the Composite family. An enriched <a href="http://yann.lecun.com/exdb/mnist/">MNIST</a> dataset supplies two image representations of each digit. The model combines them to reconstruct both images and predict digit identity and stroke width.</p>
+<p><strong class="highlight">How can I combine multiple inputs and objectives in one config-built model?</strong> Here we build a dual-input, multitask VAE in the Composite family. An enriched <a href="../../concepts/data/datasets/#toy-datasets">MNIST</a> dataset supplies two image representations of each digit. The model combines them to reconstruct both images and predict digit identity and stroke width.</p>
 <p>The main script defines and registers the custom <code>EnrichedMNISTDataset</code> and a small fusion component, then calls <a class="autorefs autorefs-internal" title="train_composite
 
     function" href="../../reference/workflows/#benchrep.train_composite"><code>train_composite()</code></a>, <a class="autorefs autorefs-internal" title="predict_composite
@@ -3784,13 +3784,13 @@
 <a class="md-button" href="https://github.com/uhlmanngroup/BenchRep/tree/main/src/benchrep/examples/configs/08_dual_input_multitask_composite_vae_pipeline"><span aria-hidden="true" class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M6 2a2 2 0 0 0-2 2v16c0 1.11.89 2 2 2h6v-2H6V4h7v5h5v3h2V8l-6-6m4 12a.26.26 0 0 0-.26.21l-.19 1.32c-.3.13-.59.29-.85.47l-1.24-.5c-.11 0-.24 0-.31.13l-1 1.73c-.06.11-.04.24.06.32l1.06.82a4.2 4.2 0 0 0 0 1l-1.06.82a.26.26 0 0 0-.06.32l1 1.73c.06.13.19.13.31.13l1.24-.5c.26.18.54.35.85.47l.19 1.32c.02.12.12.21.26.21h2c.11 0 .22-.09.24-.21l.19-1.32c.3-.13.57-.29.84-.47l1.23.5c.13 0 .26 0 .33-.13l1-1.73a.26.26 0 0 0-.06-.32l-1.07-.82c.02-.17.04-.33.04-.5s-.01-.33-.04-.5l1.06-.82a.26.26 0 0 0 .06-.32l-1-1.73c-.06-.13-.19-.13-.32-.13l-1.23.5c-.27-.18-.54-.35-.85-.47l-.19-1.32A.236.236 0 0 0 20 14m-1 3.5c.83 0 1.5.67 1.5 1.5s-.67 1.5-1.5 1.5c-.84 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5"/></svg></span> View configs</a></p>
 <h2 id="run-the-example">Run the example<a class="headerlink" href="#run-the-example" title="Permanent link">&para;</a></h2>
 <p>Both the YAML and wizard examples use the following extras for dataset preparation, evaluation, and model diagrams. Their shared evaluation config also requires the <code>benchrep-leiden</code> plugin for Leiden clustering.</p>
+<div class="admonition warning">
+<p class="admonition-title">XGBoost on macOS</p>
+<p>Example 08A uses the packaged YAML, which selects XGBoost. Replace <code>xgboost</code> with <code>gui</code> in the first installation command below and run the <a href="#configure-the-same-model-interactively">wizard example (08B)</a>. In the evaluation wizard, remove <code>xgboost</code> from <code>metrics.predictability.targets.mean_stroke_width.selected</code> before saving. See <a href="../../known-issues/#xgboost-on-macos">XGBoost on macOS</a>.</p>
+</div>
 <div class="highlight"><pre><span></span><code>python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"benchrep[artifact_generation,scverse,xgboost,model_graph] @ git+https://github.com/uhlmanngroup/BenchRep.git"</span>
 python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"benchrep-leiden @ git+https://github.com/uhlmanngroup/benchrep-leiden.git@main"</span>
 </code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">XGBoost on macOS</p>
-<p>Omit the <code>xgboost</code> extra and remove <code>xgboost</code> from <code>metrics.predictability.targets.mean_stroke_width.selected</code> before evaluation. You can make that change in the <a href="#configure-the-same-model-interactively">evaluation wizard</a>. See <a href="../../known-issues/#xgboost-on-macos">XGBoost on macOS</a>.</p>
-</div>
 <p>Graph export also requires the Graphviz system executable. If a graph dependency is missing, BenchRep logs the reason and skips the export so the workflow can continue. See <a href="../installation/">Installation</a> for Graphviz setup.</p>
 <p>From the directory where you want to keep your data and outputs, run:</p>
 <div class="highlight"><pre><span></span><code>python<span class="w"> </span>-m<span class="w"> </span>benchrep.examples.usage.08A_dual_input_multitask_composite_vae_yaml
@@ -3802,7 +3802,7 @@ python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </sp
 <p>Lower <code>trainer.max_epochs</code> or add training and validation batch limits to shorten training. Lower <code>datamodule.batch_size</code> for GPU memory, or select fewer probes under <code>metrics.predictability.targets</code> to shorten evaluation. Batch limits do not reduce dataset preparation.</p>
 </details>
 <h2 id="define-the-inputs-and-outputs">Define the inputs and outputs<a class="headerlink" href="#define-the-inputs-and-outputs" title="Permanent link">&para;</a></h2>
-<p>The custom dataset enriches <a href="http://yann.lecun.com/exdb/mnist/">MNIST</a> with a skeleton image, an estimated stroke width, and simulated acquisition effects. Each sample contains the following fields.</p>
+<p>The custom dataset enriches <a href="../../concepts/data/datasets/#toy-datasets">MNIST</a> with a skeleton image, an estimated stroke width, and simulated acquisition effects. Each sample contains the following fields.</p>
 <table>
 <thead>
 <tr>
@@ -3842,6 +3842,7 @@ python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </sp
 <span class="w">    </span><span class="nt">sample_id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">index</span>
 <span class="w">    </span><span class="nt">acquisition_batch</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">group</span>
 </code></pre></div>
+<p>Here, <code>acquisition_batch</code> is a top-level sample field. If your dataset stores it in <code>metadata</code> instead, the declaration <code>acquisition_batch: group</code> stays the same. <a href="../../concepts/models/composite/#how-composite-reads-a-batch">Composite looks up non-image fields by name</a> in either location.</p>
 <h3 id="route-the-image-transforms">Route the image transforms<a class="headerlink" href="#route-the-image-transforms" title="Permanent link">&para;</a></h3>
 <p>A transform pipeline reads a sample field, applies its configured steps, and writes the result to an output field. Here, two pipelines convert the images to <code>float32</code> in <code>[0, 1]</code> for training and validation.</p>
 <p>For composite models, BenchRep infers a pipeline’s <code>input</code> only when exactly one field has the <code>sample_image</code> role. Here, <code>morphology</code> and <code>skeleton</code> both have that role, so each pipeline sets <code>input</code> explicitly. An omitted <code>output</code> defaults to <code>input</code>, so each pipeline writes back to the field it read.</p>
@@ -4099,6 +4100,7 @@ python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </sp
 
 <details class="note">
 <summary>What can linear probes predict from the embeddings?</summary>
+<p>The VAE learned to predict digit identity and stroke width during training. The probes test how well those targets can be recovered from the embeddings of new images. Acquisition batch was recorded as metadata and was never a training target.</p>
 <p>Scores come from five-fold cross-validation on the full <code>z_mu</code> vectors. The digit and stroke-width probes hold out whole acquisition batches in each fold. The acquisition-batch logistic regression probe uses <a href="../../concepts/evaluation/predictability/#tune-inside-the-training-folds">nested cross-validation</a> to tune regularization with three inner folds.</p>
 <table>
 <thead>

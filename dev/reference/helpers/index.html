@@ -4225,7 +4225,9 @@ Tensors are detached and moved to CPU. Values are not normalized.</p>
           –
           <div class="doc-md-description">
             <p>Unique identifiers, converted to strings and used as obs.index.
-If omitted, generate sample_0, sample_1, and so on.</p>
+If omitted, generate sample_0, sample_1, and so on.
+The index is named <code>sample_id</code> unless an observation column
+already uses that name, in which case the index is unnamed.</p>
           </div>
         </li>
         <li class="doc-section-item field-body">
@@ -4387,7 +4389,7 @@ A DataFrame's existing index is replaced by sample_ids.</p>
 <a href="#benchrep.records.architecture.export_torchview_graph" class="headerlink" title="Permanent link">&para;</a></h3>
   <div class="br-api-location">
     <span>Defined in <code>benchrep.records.architecture</code></span>
-      <a class="br-api-source" href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/records/architecture.py#L77">Source</a>
+      <a class="br-api-source" href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/records/architecture.py#L79">Source</a>
   </div>
 <div class="doc-signature highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">export_torchview_graph</span><span class="p">(</span>
     <span class="o">*</span><span class="p">,</span>
@@ -4512,7 +4514,7 @@ of input_size and input_data.</p>
 <a href="#benchrep.records.architecture.build_composite_model_spec_graph" class="headerlink" title="Permanent link">&para;</a></h3>
   <div class="br-api-location">
     <span>Defined in <code>benchrep.records.architecture</code></span>
-      <a class="br-api-source" href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/records/architecture.py#L256">Source</a>
+      <a class="br-api-source" href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/records/architecture.py#L226">Source</a>
   </div>
 <div class="doc-signature highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">build_composite_model_spec_graph</span><span class="p">(</span>
     <span class="n">model_spec</span><span class="p">:</span> <span class="n"><span title="benchrep.assembly.resolvers.composite_model_resolver.CompositeModelSpec">CompositeModelSpec</span></span><span class="p">,</span>
@@ -4602,7 +4604,7 @@ rather than internal PyTorch operations.</p>
 <a href="#benchrep.records.architecture.export_composite_model_spec_graph" class="headerlink" title="Permanent link">&para;</a></h3>
   <div class="br-api-location">
     <span>Defined in <code>benchrep.records.architecture</code></span>
-      <a class="br-api-source" href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/records/architecture.py#L684">Source</a>
+      <a class="br-api-source" href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/records/architecture.py#L654">Source</a>
   </div>
 <div class="doc-signature highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">export_composite_model_spec_graph</span><span class="p">(</span>
     <span class="n">model_spec</span><span class="p">:</span> <span class="n"><span title="benchrep.assembly.resolvers.composite_model_resolver.CompositeModelSpec">CompositeModelSpec</span></span><span class="p">,</span>
@@ -4699,7 +4701,7 @@ rather than internal PyTorch operations.</p>
 <a href="#benchrep.records.architecture.ModelGraphDependencyError" class="headerlink" title="Permanent link">&para;</a></h3>
   <div class="br-api-location">
     <span>Defined in <code>benchrep.records.architecture</code></span>
-      <a class="br-api-source" href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/records/architecture.py#L70">Source</a>
+      <a class="br-api-source" href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/records/architecture.py#L72">Source</a>
   </div>
   
 

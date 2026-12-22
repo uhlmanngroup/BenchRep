@@ -5153,7 +5153,7 @@
 <a href="#benchrep.assembly.schemas.evaluation_config_schema.EvaluationConfig" class="headerlink" title="Permanent link">&para;</a></h3>
   <div class="br-api-location">
     <span>Defined in <code>benchrep.assembly.schemas.evaluation_config_schema</code></span>
-      <a class="br-api-source" href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/assembly/schemas/evaluation_config_schema.py#L3184">Source</a>
+      <a class="br-api-source" href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/assembly/schemas/evaluation_config_schema.py#L3190">Source</a>
   </div>
   
 
@@ -5538,7 +5538,7 @@ the run name prefix and model identity are inferred from it when possible.</p>
 <a href="#benchrep.assembly.schemas.evaluation_config_schema.EvaluationReductionsConfig" class="headerlink" title="Permanent link">&para;</a></h3>
   <div class="br-api-location">
     <span>Defined in <code>benchrep.assembly.schemas.evaluation_config_schema</code></span>
-      <a class="br-api-source" href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/assembly/schemas/evaluation_config_schema.py#L906">Source</a>
+      <a class="br-api-source" href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/assembly/schemas/evaluation_config_schema.py#L912">Source</a>
   </div>
   
 
@@ -5633,7 +5633,7 @@ compute one internally.</p>
 <a href="#benchrep.assembly.schemas.evaluation_config_schema.EvaluationPCAConfig" class="headerlink" title="Permanent link">&para;</a></h3>
   <div class="br-api-location">
     <span>Defined in <code>benchrep.assembly.schemas.evaluation_config_schema</code></span>
-      <a class="br-api-source" href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/assembly/schemas/evaluation_config_schema.py#L565">Source</a>
+      <a class="br-api-source" href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/assembly/schemas/evaluation_config_schema.py#L571">Source</a>
   </div>
   
 
@@ -5742,11 +5742,13 @@ in place.</p>
     <p><strong>Type:</strong> <code class="br-schema-type">PositiveInt | None</code></p>
     <p>Number of components passed to <code>sklearn.decomposition.PCA</code>.</p>
         <div class="br-schema-behavior"><strong>If omitted</strong>
-          <p>Uses the smallest of 30, the number of observations, and the number of embedding dimensions.</p>
+          <p>Uses up to 30 components, subject to the solver's limit.</p>
         </div>
         <div class="br-schema-behavior"><strong>If null</strong>
           <p>Equivalent to omission.</p>
         </div>
+      <div class="br-schema-notes"><strong>Notes</strong><ul>
+<li><p>The maximum is the smaller of the observation and feature counts. With ARPACK, the default for sparse input, the maximum is one less than that count.</p></li><li><p>An explicit count above the maximum causes a recoverable PCA failure.</p></li>      </ul></div>
   </details>
   <details class="br-schema-field" id="benchrep.assembly.schemas.evaluation_config_schema.EvaluationPCAParams.key_added">
     <summary>
@@ -5808,7 +5810,7 @@ in place.</p>
 <a href="#benchrep.assembly.schemas.evaluation_config_schema.EvaluationUMAPConfig" class="headerlink" title="Permanent link">&para;</a></h3>
   <div class="br-api-location">
     <span>Defined in <code>benchrep.assembly.schemas.evaluation_config_schema</code></span>
-      <a class="br-api-source" href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/assembly/schemas/evaluation_config_schema.py#L751">Source</a>
+      <a class="br-api-source" href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/assembly/schemas/evaluation_config_schema.py#L757">Source</a>
   </div>
   
 
@@ -5883,7 +5885,7 @@ during configuration resolution.</p>
 <a href="#benchrep.assembly.schemas.evaluation_config_schema.EvaluationUMAPParams" class="headerlink" title="Permanent link">&para;</a></h3>
   <div class="br-api-location">
     <span>Defined in <code>benchrep.assembly.schemas.evaluation_config_schema</code></span>
-      <a class="br-api-source" href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/assembly/schemas/evaluation_config_schema.py#L593">Source</a>
+      <a class="br-api-source" href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/assembly/schemas/evaluation_config_schema.py#L599">Source</a>
   </div>
   
 
@@ -6090,7 +6092,7 @@ and otherwise reuses or computes <code>adata.obsm["X_pca"]</code>.</p>
 <a href="#benchrep.assembly.schemas.evaluation_config_schema.EvaluationTSNEConfig" class="headerlink" title="Permanent link">&para;</a></h3>
   <div class="br-api-location">
     <span>Defined in <code>benchrep.assembly.schemas.evaluation_config_schema</code></span>
-      <a class="br-api-source" href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/assembly/schemas/evaluation_config_schema.py#L880">Source</a>
+      <a class="br-api-source" href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/assembly/schemas/evaluation_config_schema.py#L886">Source</a>
   </div>
   
 
@@ -6164,7 +6166,7 @@ explicitly enabled without anndata.</p>
 <a href="#benchrep.assembly.schemas.evaluation_config_schema.EvaluationTSNEParams" class="headerlink" title="Permanent link">&para;</a></h3>
   <div class="br-api-location">
     <span>Defined in <code>benchrep.assembly.schemas.evaluation_config_schema</code></span>
-      <a class="br-api-source" href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/assembly/schemas/evaluation_config_schema.py#L780">Source</a>
+      <a class="br-api-source" href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/assembly/schemas/evaluation_config_schema.py#L786">Source</a>
   </div>
   
 
@@ -6297,7 +6299,7 @@ fields are forwarded to <code>scanpy.tl.tsne()</code>.</p>
 <a href="#benchrep.assembly.schemas.evaluation_config_schema.EvaluationClusteringConfig" class="headerlink" title="Permanent link">&para;</a></h3>
   <div class="br-api-location">
     <span>Defined in <code>benchrep.assembly.schemas.evaluation_config_schema</code></span>
-      <a class="br-api-source" href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/assembly/schemas/evaluation_config_schema.py#L1438">Source</a>
+      <a class="br-api-source" href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/assembly/schemas/evaluation_config_schema.py#L1444">Source</a>
   </div>
   
 
@@ -6392,7 +6394,7 @@ from its configured representation.</p>
 <a href="#benchrep.assembly.schemas.evaluation_config_schema.EvaluationKMeansConfig" class="headerlink" title="Permanent link">&para;</a></h3>
   <div class="br-api-location">
     <span>Defined in <code>benchrep.assembly.schemas.evaluation_config_schema</code></span>
-      <a class="br-api-source" href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/assembly/schemas/evaluation_config_schema.py#L1035">Source</a>
+      <a class="br-api-source" href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/assembly/schemas/evaluation_config_schema.py#L1041">Source</a>
   </div>
   
 
@@ -6467,7 +6469,7 @@ an error during configuration resolution.</p>
 <a href="#benchrep.assembly.schemas.evaluation_config_schema.EvaluationKMeansParams" class="headerlink" title="Permanent link">&para;</a></h3>
   <div class="br-api-location">
     <span>Defined in <code>benchrep.assembly.schemas.evaluation_config_schema</code></span>
-      <a class="br-api-source" href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/assembly/schemas/evaluation_config_schema.py#L949">Source</a>
+      <a class="br-api-source" href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/assembly/schemas/evaluation_config_schema.py#L955">Source</a>
   </div>
   
 
@@ -6584,7 +6586,7 @@ restoring <code>adata.X</code> in place can introduce rounding errors.</p>
 <a href="#benchrep.assembly.schemas.evaluation_config_schema.EvaluationLeidenConfig" class="headerlink" title="Permanent link">&para;</a></h3>
   <div class="br-api-location">
     <span>Defined in <code>benchrep.assembly.schemas.evaluation_config_schema</code></span>
-      <a class="br-api-source" href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/assembly/schemas/evaluation_config_schema.py#L1244">Source</a>
+      <a class="br-api-source" href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/assembly/schemas/evaluation_config_schema.py#L1250">Source</a>
   </div>
   
 
@@ -6663,7 +6665,7 @@ configuration resolution and for the plugin during input validation.</p>
 <a href="#benchrep.assembly.schemas.evaluation_config_schema.EvaluationLeidenParams" class="headerlink" title="Permanent link">&para;</a></h3>
   <div class="br-api-location">
     <span>Defined in <code>benchrep.assembly.schemas.evaluation_config_schema</code></span>
-      <a class="br-api-source" href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/assembly/schemas/evaluation_config_schema.py#L1076">Source</a>
+      <a class="br-api-source" href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/assembly/schemas/evaluation_config_schema.py#L1082">Source</a>
   </div>
   
 
@@ -6874,7 +6876,7 @@ otherwise reuses or computes <code>adata.obsm["X_pca"]</code>.</p>
 <a href="#benchrep.assembly.schemas.evaluation_config_schema.EvaluationHDBSCANConfig" class="headerlink" title="Permanent link">&para;</a></h3>
   <div class="br-api-location">
     <span>Defined in <code>benchrep.assembly.schemas.evaluation_config_schema</code></span>
-      <a class="br-api-source" href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/assembly/schemas/evaluation_config_schema.py#L1405">Source</a>
+      <a class="br-api-source" href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/assembly/schemas/evaluation_config_schema.py#L1411">Source</a>
   </div>
   
 
@@ -6952,7 +6954,7 @@ raises an error during configuration resolution.</p>
 <a href="#benchrep.assembly.schemas.evaluation_config_schema.EvaluationHDBSCANParams" class="headerlink" title="Permanent link">&para;</a></h3>
   <div class="br-api-location">
     <span>Defined in <code>benchrep.assembly.schemas.evaluation_config_schema</code></span>
-      <a class="br-api-source" href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/assembly/schemas/evaluation_config_schema.py#L1282">Source</a>
+      <a class="br-api-source" href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/assembly/schemas/evaluation_config_schema.py#L1288">Source</a>
   </div>
   
 
@@ -7114,7 +7116,7 @@ With <code>metric="precomputed"</code>, BenchRep defaults to <code>copy=True</co
 <a href="#benchrep.assembly.schemas.evaluation_config_schema.EvaluationMetricsConfig" class="headerlink" title="Permanent link">&para;</a></h3>
   <div class="br-api-location">
     <span>Defined in <code>benchrep.assembly.schemas.evaluation_config_schema</code></span>
-      <a class="br-api-source" href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/assembly/schemas/evaluation_config_schema.py#L2865">Source</a>
+      <a class="br-api-source" href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/assembly/schemas/evaluation_config_schema.py#L2871">Source</a>
   </div>
   
 
@@ -7236,7 +7238,7 @@ in-memory arrays and scalar types into JSON-compatible representations.</p>
 <a href="#benchrep.assembly.schemas.evaluation_config_schema.EvaluationClusteringMetricsConfig" class="headerlink" title="Permanent link">&para;</a></h3>
   <div class="br-api-location">
     <span>Defined in <code>benchrep.assembly.schemas.evaluation_config_schema</code></span>
-      <a class="br-api-source" href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/assembly/schemas/evaluation_config_schema.py#L1751">Source</a>
+      <a class="br-api-source" href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/assembly/schemas/evaluation_config_schema.py#L1757">Source</a>
   </div>
   
 
@@ -7312,7 +7314,7 @@ both internal and external metrics.</p>
 <a href="#benchrep.assembly.schemas.evaluation_config_schema.EvaluationInternalClusteringMetricConfig" class="headerlink" title="Permanent link">&para;</a></h3>
   <div class="br-api-location">
     <span>Defined in <code>benchrep.assembly.schemas.evaluation_config_schema</code></span>
-      <a class="br-api-source" href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/assembly/schemas/evaluation_config_schema.py#L1600">Source</a>
+      <a class="br-api-source" href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/assembly/schemas/evaluation_config_schema.py#L1606">Source</a>
   </div>
   
 
@@ -7426,7 +7428,7 @@ clustering result and depends on that clustering step completing successfully.</
 <a href="#benchrep.assembly.schemas.evaluation_config_schema.EvaluationExternalClusteringMetricConfig" class="headerlink" title="Permanent link">&para;</a></h3>
   <div class="br-api-location">
     <span>Defined in <code>benchrep.assembly.schemas.evaluation_config_schema</code></span>
-      <a class="br-api-source" href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/assembly/schemas/evaluation_config_schema.py#L1670">Source</a>
+      <a class="br-api-source" href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/assembly/schemas/evaluation_config_schema.py#L1676">Source</a>
   </div>
   
 
@@ -7554,7 +7556,7 @@ clustering result and depends on that clustering step completing successfully.</
 <a href="#benchrep.assembly.schemas.evaluation_config_schema.EvaluationEmbeddingMetricConfig" class="headerlink" title="Permanent link">&para;</a></h3>
   <div class="br-api-location">
     <span>Defined in <code>benchrep.assembly.schemas.evaluation_config_schema</code></span>
-      <a class="br-api-source" href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/assembly/schemas/evaluation_config_schema.py#L1782">Source</a>
+      <a class="br-api-source" href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/assembly/schemas/evaluation_config_schema.py#L1788">Source</a>
   </div>
   
 
@@ -7665,7 +7667,7 @@ results cause a recoverable step failure unless overwriting is enabled.</p>
 <a href="#benchrep.assembly.schemas.evaluation_config_schema.EvaluationReconstructionMetricConfig" class="headerlink" title="Permanent link">&para;</a></h3>
   <div class="br-api-location">
     <span>Defined in <code>benchrep.assembly.schemas.evaluation_config_schema</code></span>
-      <a class="br-api-source" href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/assembly/schemas/evaluation_config_schema.py#L1848">Source</a>
+      <a class="br-api-source" href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/assembly/schemas/evaluation_config_schema.py#L1854">Source</a>
   </div>
   
 
@@ -7775,7 +7777,7 @@ reconstruction channel, or both.</p>
 <a href="#benchrep.assembly.schemas.evaluation_config_schema.EvaluationPredictabilityConfig" class="headerlink" title="Permanent link">&para;</a></h3>
   <div class="br-api-location">
     <span>Defined in <code>benchrep.assembly.schemas.evaluation_config_schema</code></span>
-      <a class="br-api-source" href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/assembly/schemas/evaluation_config_schema.py#L2790">Source</a>
+      <a class="br-api-source" href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/assembly/schemas/evaluation_config_schema.py#L2796">Source</a>
   </div>
   
 
@@ -7853,7 +7855,7 @@ tuning, parameters, and overwrite policy.</p>
 <a href="#benchrep.assembly.schemas.evaluation_config_schema.EvaluationPredictabilityTargetConfig" class="headerlink" title="Permanent link">&para;</a></h3>
   <div class="br-api-location">
     <span>Defined in <code>benchrep.assembly.schemas.evaluation_config_schema</code></span>
-      <a class="br-api-source" href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/assembly/schemas/evaluation_config_schema.py#L2698">Source</a>
+      <a class="br-api-source" href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/assembly/schemas/evaluation_config_schema.py#L2704">Source</a>
   </div>
   
 
@@ -8001,7 +8003,7 @@ and outer fold indices. Target summaries are stored under
 <a href="#benchrep.assembly.schemas.evaluation_config_schema.EvaluationCrossValidationConfig" class="headerlink" title="Permanent link">&para;</a></h3>
   <div class="br-api-location">
     <span>Defined in <code>benchrep.assembly.schemas.evaluation_config_schema</code></span>
-      <a class="br-api-source" href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/assembly/schemas/evaluation_config_schema.py#L1911">Source</a>
+      <a class="br-api-source" href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/assembly/schemas/evaluation_config_schema.py#L1917">Source</a>
   </div>
   
 
@@ -8129,7 +8131,7 @@ negative root mean squared error. Set
 <a href="#benchrep.assembly.schemas.evaluation_config_schema.EvaluationCVTuningConfig" class="headerlink" title="Permanent link">&para;</a></h3>
   <div class="br-api-location">
     <span>Defined in <code>benchrep.assembly.schemas.evaluation_config_schema</code></span>
-      <a class="br-api-source" href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/assembly/schemas/evaluation_config_schema.py#L2045">Source</a>
+      <a class="br-api-source" href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/assembly/schemas/evaluation_config_schema.py#L2051">Source</a>
   </div>
   
 
@@ -8221,7 +8223,7 @@ inner cross-validation, leaving the corresponding outer test fold untouched.</p>
 <a href="#benchrep.assembly.schemas.evaluation_config_schema.EvaluationTuningInnerCVConfig" class="headerlink" title="Permanent link">&para;</a></h3>
   <div class="br-api-location">
     <span>Defined in <code>benchrep.assembly.schemas.evaluation_config_schema</code></span>
-      <a class="br-api-source" href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/assembly/schemas/evaluation_config_schema.py#L2028">Source</a>
+      <a class="br-api-source" href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/assembly/schemas/evaluation_config_schema.py#L2034">Source</a>
   </div>
   
 
@@ -8276,7 +8278,7 @@ inner cross-validation, leaving the corresponding outer test fold untouched.</p>
 <a href="#benchrep.assembly.schemas.evaluation_config_schema.EvaluationPredictabilityParamsConfig" class="headerlink" title="Permanent link">&para;</a></h3>
   <div class="br-api-location">
     <span>Defined in <code>benchrep.assembly.schemas.evaluation_config_schema</code></span>
-      <a class="br-api-source" href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/assembly/schemas/evaluation_config_schema.py#L2623">Source</a>
+      <a class="br-api-source" href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/assembly/schemas/evaluation_config_schema.py#L2629">Source</a>
   </div>
   
 
@@ -8426,7 +8428,7 @@ parameters define search grids and therefore require tuning to be enabled.</p>
 <a href="#benchrep.assembly.schemas.evaluation_config_schema.EvaluationDummyProbeConfig" class="headerlink" title="Permanent link">&para;</a></h3>
   <div class="br-api-location">
     <span>Defined in <code>benchrep.assembly.schemas.evaluation_config_schema</code></span>
-      <a class="br-api-source" href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/assembly/schemas/evaluation_config_schema.py#L2118">Source</a>
+      <a class="br-api-source" href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/assembly/schemas/evaluation_config_schema.py#L2124">Source</a>
   </div>
   
 
@@ -8495,7 +8497,7 @@ parameters define search grids and therefore require tuning to be enabled.</p>
 <a href="#benchrep.assembly.schemas.evaluation_config_schema.EvaluationLogisticRegressionProbeConfig" class="headerlink" title="Permanent link">&para;</a></h3>
   <div class="br-api-location">
     <span>Defined in <code>benchrep.assembly.schemas.evaluation_config_schema</code></span>
-      <a class="br-api-source" href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/assembly/schemas/evaluation_config_schema.py#L2158">Source</a>
+      <a class="br-api-source" href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/assembly/schemas/evaluation_config_schema.py#L2164">Source</a>
   </div>
   
 
@@ -8611,7 +8613,7 @@ Additional fields are accepted and forwarded to scikit-learn's
 <a href="#benchrep.assembly.schemas.evaluation_config_schema.EvaluationRidgeProbeConfig" class="headerlink" title="Permanent link">&para;</a></h3>
   <div class="br-api-location">
     <span>Defined in <code>benchrep.assembly.schemas.evaluation_config_schema</code></span>
-      <a class="br-api-source" href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/assembly/schemas/evaluation_config_schema.py#L2233">Source</a>
+      <a class="br-api-source" href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/assembly/schemas/evaluation_config_schema.py#L2239">Source</a>
   </div>
   
 
@@ -8699,7 +8701,7 @@ parameters. List-valued parameters define hyperparameter grids.</p>
 <a href="#benchrep.assembly.schemas.evaluation_config_schema.EvaluationKNNProbeConfig" class="headerlink" title="Permanent link">&para;</a></h3>
   <div class="br-api-location">
     <span>Defined in <code>benchrep.assembly.schemas.evaluation_config_schema</code></span>
-      <a class="br-api-source" href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/assembly/schemas/evaluation_config_schema.py#L2293">Source</a>
+      <a class="br-api-source" href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/assembly/schemas/evaluation_config_schema.py#L2299">Source</a>
   </div>
   
 
@@ -8810,7 +8812,7 @@ define hyperparameter grids.</p>
 <a href="#benchrep.assembly.schemas.evaluation_config_schema.EvaluationRandomForestProbeConfig" class="headerlink" title="Permanent link">&para;</a></h3>
   <div class="br-api-location">
     <span>Defined in <code>benchrep.assembly.schemas.evaluation_config_schema</code></span>
-      <a class="br-api-source" href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/assembly/schemas/evaluation_config_schema.py#L2366">Source</a>
+      <a class="br-api-source" href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/assembly/schemas/evaluation_config_schema.py#L2372">Source</a>
   </div>
   
 
@@ -8933,7 +8935,7 @@ parameters define hyperparameter grids.</p>
 <a href="#benchrep.assembly.schemas.evaluation_config_schema.EvaluationXGBoostProbeConfig" class="headerlink" title="Permanent link">&para;</a></h3>
   <div class="br-api-location">
     <span>Defined in <code>benchrep.assembly.schemas.evaluation_config_schema</code></span>
-      <a class="br-api-source" href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/assembly/schemas/evaluation_config_schema.py#L2447">Source</a>
+      <a class="br-api-source" href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/assembly/schemas/evaluation_config_schema.py#L2453">Source</a>
   </div>
   
 
@@ -9057,7 +9059,7 @@ grids.</p>
 <a href="#benchrep.assembly.schemas.evaluation_config_schema.EvaluationSVMRBFProbeConfig" class="headerlink" title="Permanent link">&para;</a></h3>
   <div class="br-api-location">
     <span>Defined in <code>benchrep.assembly.schemas.evaluation_config_schema</code></span>
-      <a class="br-api-source" href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/assembly/schemas/evaluation_config_schema.py#L2527">Source</a>
+      <a class="br-api-source" href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/assembly/schemas/evaluation_config_schema.py#L2533">Source</a>
   </div>
   
 
@@ -9199,7 +9201,7 @@ List-valued parameters define hyperparameter grids.</p>
 <a href="#benchrep.assembly.schemas.evaluation_config_schema.EvaluationReconstructionConfig" class="headerlink" title="Permanent link">&para;</a></h3>
   <div class="br-api-location">
     <span>Defined in <code>benchrep.assembly.schemas.evaluation_config_schema</code></span>
-      <a class="br-api-source" href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/assembly/schemas/evaluation_config_schema.py#L1538">Source</a>
+      <a class="br-api-source" href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/assembly/schemas/evaluation_config_schema.py#L1544">Source</a>
   </div>
   
 
@@ -9290,7 +9292,7 @@ their own example selection but reuse the error-map settings defined here.</p>
 <a href="#benchrep.assembly.schemas.evaluation_config_schema.EvaluationErrorMapParams" class="headerlink" title="Permanent link">&para;</a></h3>
   <div class="br-api-location">
     <span>Defined in <code>benchrep.assembly.schemas.evaluation_config_schema</code></span>
-      <a class="br-api-source" href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/assembly/schemas/evaluation_config_schema.py#L1480">Source</a>
+      <a class="br-api-source" href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/assembly/schemas/evaluation_config_schema.py#L1486">Source</a>
   </div>
   
 
@@ -9380,7 +9382,7 @@ when another kind fails recoverably.</p>
 <a href="#benchrep.assembly.schemas.evaluation_config_schema.EvaluationPlotsConfig" class="headerlink" title="Permanent link">&para;</a></h3>
   <div class="br-api-location">
     <span>Defined in <code>benchrep.assembly.schemas.evaluation_config_schema</code></span>
-      <a class="br-api-source" href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/assembly/schemas/evaluation_config_schema.py#L3146">Source</a>
+      <a class="br-api-source" href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/assembly/schemas/evaluation_config_schema.py#L3152">Source</a>
   </div>
   
 
@@ -9457,7 +9459,7 @@ data was produced or supplied.</p>
 <a href="#benchrep.assembly.schemas.evaluation_config_schema.EvaluationPlotParams" class="headerlink" title="Permanent link">&para;</a></h3>
   <div class="br-api-location">
     <span>Defined in <code>benchrep.assembly.schemas.evaluation_config_schema</code></span>
-      <a class="br-api-source" href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/assembly/schemas/evaluation_config_schema.py#L3067">Source</a>
+      <a class="br-api-source" href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/assembly/schemas/evaluation_config_schema.py#L3073">Source</a>
   </div>
   
 
@@ -9580,7 +9582,7 @@ reconstruction grids where relevant.</p>
 <a href="#benchrep.assembly.schemas.evaluation_config_schema.ColorByConfig" class="headerlink" title="Permanent link">&para;</a></h3>
   <div class="br-api-location">
     <span>Defined in <code>benchrep.assembly.schemas.evaluation_config_schema</code></span>
-      <a class="br-api-source" href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/assembly/schemas/evaluation_config_schema.py#L3007">Source</a>
+      <a class="br-api-source" href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/assembly/schemas/evaluation_config_schema.py#L3013">Source</a>
   </div>
   
 
@@ -9668,7 +9670,7 @@ specifying only <code>key</code>.</p>
 <a href="#benchrep.assembly.schemas.evaluation_config_schema.EvaluationReconstructionGridConfig" class="headerlink" title="Permanent link">&para;</a></h3>
   <div class="br-api-location">
     <span>Defined in <code>benchrep.assembly.schemas.evaluation_config_schema</code></span>
-      <a class="br-api-source" href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/assembly/schemas/evaluation_config_schema.py#L2926">Source</a>
+      <a class="br-api-source" href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/assembly/schemas/evaluation_config_schema.py#L2932">Source</a>
   </div>
   
 
@@ -10203,7 +10205,7 @@ stratum and the results are divided into pages of at most 12 examples.</p>
 <a href="#benchrep.assembly.schemas.evaluation_config_schema.EvaluationLinearProbeConfig" class="headerlink" title="Permanent link">&para;</a></h3>
   <div class="br-api-location">
     <span>Defined in <code>benchrep.assembly.schemas.evaluation_config_schema</code></span>
-      <a class="br-api-source" href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/assembly/schemas/evaluation_config_schema.py#L2287">Source</a>
+      <a class="br-api-source" href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/assembly/schemas/evaluation_config_schema.py#L2293">Source</a>
   </div>
     <div class="br-schema-alias"><code>Annotated[<a class="autorefs autorefs-internal" title="EvaluationLogisticRegressionProbeConfig
 

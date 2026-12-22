@@ -3552,7 +3552,7 @@
 
 
 <h1 id="run-your-first-workflow-chain">Run your first workflow chain<a class="headerlink" href="#run-your-first-workflow-chain" title="Permanent link">&para;</a></h1>
-<p><strong class="highlight">Do images of the same digit cluster together in a VAE’s learned representation?</strong> We’ll investigate this by training a convolutional variational autoencoder (VAE) on <a href="http://yann.lecun.com/exdb/mnist/">MNIST</a> and examining its embeddings.</p>
+<p><strong class="highlight">Do images of the same digit cluster together in a VAE’s learned representation?</strong> We’ll investigate this by training a convolutional variational autoencoder (VAE) on <a href="../../concepts/data/datasets/#toy-datasets">MNIST</a> and examining its embeddings.</p>
 <p>One runnable example connects BenchRep’s 3 workflows, each configured through its own YAML. Training fits the model, prediction exports embeddings and reconstructions, and evaluation computes metrics and produces figures. The terminal command and the Python snippet run the same chain.</p>
 <p class="br-tutorial-resources"><a class="md-button" href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/examples/usage/01_yaml_pipeline.py"><span aria-hidden="true" class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M15 20a1 1 0 0 0 1-1V4H8a1 1 0 0 0-1 1v11H5V5a3 3 0 0 1 3-3h11a3 3 0 0 1 3 3v1h-2V5a1 1 0 0 0-1-1 1 1 0 0 0-1 1v14a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3v-1h11a2 2 0 0 0 2 2M9 6h5v2H9zm0 4h5v2H9zm0 4h5v2H9z"/></svg></span> View script</a>
 <a class="md-button" href="https://github.com/uhlmanngroup/BenchRep/tree/main/src/benchrep/examples/configs/01_yaml_pipeline"><span aria-hidden="true" class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M6 2a2 2 0 0 0-2 2v16c0 1.11.89 2 2 2h6v-2H6V4h7v5h5v3h2V8l-6-6m4 12a.26.26 0 0 0-.26.21l-.19 1.32c-.3.13-.59.29-.85.47l-1.24-.5c-.11 0-.24 0-.31.13l-1 1.73c-.06.11-.04.24.06.32l1.06.82a4.2 4.2 0 0 0 0 1l-1.06.82a.26.26 0 0 0-.06.32l1 1.73c.06.13.19.13.31.13l1.24-.5c.26.18.54.35.85.47l.19 1.32c.02.12.12.21.26.21h2c.11 0 .22-.09.24-.21l.19-1.32c.3-.13.57-.29.84-.47l1.23.5c.13 0 .26 0 .33-.13l1-1.73a.26.26 0 0 0-.06-.32l-1.07-.82c.02-.17.04-.33.04-.5s-.01-.33-.04-.5l1.06-.82a.26.26 0 0 0 .06-.32l-1-1.73c-.06-.13-.19-.13-.32-.13l-1.23.5c-.27-.18-.54-.35-.85-.47l-.19-1.32A.236.236 0 0 0 20 14m-1 3.5c.83 0 1.5.67 1.5 1.5s-.67 1.5-1.5 1.5c-.84 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5"/></svg></span> View configs</a></p>
@@ -3597,29 +3597,31 @@
 <span class="p">)</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">benchrep.examples</span><span class="w"> </span><span class="kn">import</span> <span class="n">example_config_path</span>
 
-<span class="n">example</span> <span class="o">=</span> <span class="s2">"01_yaml_pipeline"</span>
+<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
+    <span class="n">example</span> <span class="o">=</span> <span class="s2">"01_yaml_pipeline"</span>
 
-<span class="n">training_result</span> <span class="o">=</span> <span class="n">train_vae</span><span class="p">(</span>
-    <span class="n">config</span><span class="o">=</span><span class="n">example_config_path</span><span class="p">(</span><span class="n">example</span><span class="p">,</span> <span class="n">stage</span><span class="o">=</span><span class="s2">"training"</span><span class="p">)</span>
-<span class="p">)</span>
+    <span class="n">training_result</span> <span class="o">=</span> <span class="n">train_vae</span><span class="p">(</span>
+        <span class="n">config</span><span class="o">=</span><span class="n">example_config_path</span><span class="p">(</span><span class="n">example</span><span class="p">,</span> <span class="n">stage</span><span class="o">=</span><span class="s2">"training"</span><span class="p">)</span>
+    <span class="p">)</span>
 
-<span class="n">prediction_result</span> <span class="o">=</span> <span class="n">predict_vae</span><span class="p">(</span>
-    <span class="n">config</span><span class="o">=</span><span class="n">example_config_path</span><span class="p">(</span><span class="n">example</span><span class="p">,</span> <span class="n">stage</span><span class="o">=</span><span class="s2">"prediction"</span><span class="p">),</span>
-    <span class="n">overrides</span><span class="o">=</span><span class="n">PredictionOverrides</span><span class="p">(</span>
-        <span class="n">training_manifest_path</span><span class="o">=</span><span class="n">training_result</span><span class="o">.</span><span class="n">manifest_path</span><span class="p">,</span>
-    <span class="p">),</span>
-<span class="p">)</span>
+    <span class="n">prediction_result</span> <span class="o">=</span> <span class="n">predict_vae</span><span class="p">(</span>
+        <span class="n">config</span><span class="o">=</span><span class="n">example_config_path</span><span class="p">(</span><span class="n">example</span><span class="p">,</span> <span class="n">stage</span><span class="o">=</span><span class="s2">"prediction"</span><span class="p">),</span>
+        <span class="n">overrides</span><span class="o">=</span><span class="n">PredictionOverrides</span><span class="p">(</span>
+            <span class="n">training_manifest_path</span><span class="o">=</span><span class="n">training_result</span><span class="o">.</span><span class="n">manifest_path</span><span class="p">,</span>
+        <span class="p">),</span>
+    <span class="p">)</span>
 
-<span class="n">evaluation_result</span> <span class="o">=</span> <span class="n">evaluate</span><span class="p">(</span>
-    <span class="n">config</span><span class="o">=</span><span class="n">example_config_path</span><span class="p">(</span><span class="n">example</span><span class="p">,</span> <span class="n">stage</span><span class="o">=</span><span class="s2">"evaluation"</span><span class="p">),</span>
-    <span class="n">overrides</span><span class="o">=</span><span class="n">EvaluationOverrides</span><span class="p">(</span>
-        <span class="n">prediction_manifest_path</span><span class="o">=</span><span class="n">prediction_result</span><span class="o">.</span><span class="n">manifest_path</span><span class="p">,</span>
-    <span class="p">),</span>
-<span class="p">)</span>
+    <span class="n">evaluation_result</span> <span class="o">=</span> <span class="n">evaluate</span><span class="p">(</span>
+        <span class="n">config</span><span class="o">=</span><span class="n">example_config_path</span><span class="p">(</span><span class="n">example</span><span class="p">,</span> <span class="n">stage</span><span class="o">=</span><span class="s2">"evaluation"</span><span class="p">),</span>
+        <span class="n">overrides</span><span class="o">=</span><span class="n">EvaluationOverrides</span><span class="p">(</span>
+            <span class="n">prediction_manifest_path</span><span class="o">=</span><span class="n">prediction_result</span><span class="o">.</span><span class="n">manifest_path</span><span class="p">,</span>
+        <span class="p">),</span>
+    <span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Evaluation outputs: </span><span class="si">{</span><span class="n">evaluation_result</span><span class="o">.</span><span class="n">run_context</span><span class="o">.</span><span class="n">output_dir</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 </code></pre></div>
 <div class="admonition note">
 <p class="admonition-title">Running BenchRep from a Python script</p>
-<p>When the data loader uses workers (<code>datamodule.num_workers</code> for training or <code>data.num_workers</code> for prediction), use a main guard (<code>if __name__ == "__main__":</code>) to prevent recursive process spawning.</p>
+<p>Keep the <code>if __name__ == "__main__":</code> guard when using dataloader workers. It prevents worker processes from starting the workflow again when they import the script.</p>
 </div>
 <p>The prediction YAML specifies <code>checkpoint: best</code> and leaves the training manifest path open. Passing <a class="autorefs autorefs-internal" title="TrainingWorkflowResult
 
@@ -3656,7 +3658,7 @@
   <figcaption>Each point represents one MNIST test image.</figcaption>
 </figure>
 
-<p>External clustering metrics in <code>records/metrics/metrics.json</code> include adjusted mutual information (AMI), adjusted Rand index (ARI), and homogeneity. From Python, retrieve AMI directly from the evaluation result:</p>
+<p>External clustering metrics in <code>records/metrics/metrics.json</code> include adjusted mutual information (AMI), adjusted Rand index (ARI), and homogeneity. To print AMI, add these lines inside the main guard after evaluation.</p>
 <div class="highlight"><pre><span></span><code><span class="n">ami</span> <span class="o">=</span> <span class="n">evaluation_result</span><span class="o">.</span><span class="n">get_metric</span><span class="p">(</span>
     <span class="s2">"clustering"</span><span class="p">,</span> <span class="s2">"external"</span><span class="p">,</span> <span class="s2">"kmeans"</span><span class="p">,</span> <span class="s2">"metrics"</span><span class="p">,</span> <span class="s2">"adjusted_mutual_info"</span><span class="p">,</span> <span class="s2">"value"</span>
 <span class="p">)</span>

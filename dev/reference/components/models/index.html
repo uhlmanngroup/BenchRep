@@ -5049,7 +5049,7 @@ are also returned.</p>
 <a href="#benchrep.architecture.models.composite.CompositeModel" class="headerlink" title="Permanent link">&para;</a></h3>
   <div class="br-api-location">
     <span>Defined in <code>benchrep.architecture.models.composite</code></span>
-      <a class="br-api-source" href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/architecture/models/composite.py#L31">Source</a>
+      <a class="br-api-source" href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/architecture/models/composite.py#L32">Source</a>
   </div>
   <div class="doc-signature highlight"><pre><span></span><code><span class="nf">CompositeModel</span><span class="p">(</span>
     <span class="o">*</span><span class="p">,</span>
@@ -5171,7 +5171,7 @@ and runtime wiring.</p>
 <a href="#benchrep.architecture.models.composite.CompositeModel.forward" class="headerlink" title="Permanent link">&para;</a></h4>
   <div class="br-api-location">
     <span>Defined in <code>benchrep.architecture.models.composite</code></span>
-      <a class="br-api-source" href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/architecture/models/composite.py#L130">Source</a>
+      <a class="br-api-source" href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/architecture/models/composite.py#L131">Source</a>
   </div>
 <div class="doc-signature highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">forward</span><span class="p">(</span><span class="n">model_inputs</span><span class="p">:</span> <span class="n"><span title="collections.abc.Mapping">Mapping</span></span><span class="p">[</span><span class="n"><span title="str">str</span></span><span class="p">,</span> <span class="n"><span title="torch.Tensor">Tensor</span></span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n"><span title="dict">dict</span></span><span class="p">[</span><span class="n"><span title="str">str</span></span><span class="p">,</span> <span class="n"><span title="torch.Tensor">Tensor</span></span><span class="p">]</span><span class="p">:</span>
 </code></pre></div>
@@ -5223,7 +5223,7 @@ repeated references to a component ID use the same module instance.</p>
 <a href="#benchrep.architecture.models.composite.CompositeModel.training_step" class="headerlink" title="Permanent link">&para;</a></h4>
   <div class="br-api-location">
     <span>Defined in <code>benchrep.architecture.models.composite</code></span>
-      <a class="br-api-source" href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/architecture/models/composite.py#L222">Source</a>
+      <a class="br-api-source" href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/architecture/models/composite.py#L223">Source</a>
   </div>
 <div class="doc-signature highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">training_step</span><span class="p">(</span><span class="n">batch</span><span class="p">:</span> <span class="n"><span title="collections.abc.Mapping">Mapping</span></span><span class="p">[</span><span class="n"><span title="str">str</span></span><span class="p">,</span> <span class="n"><span title="typing.Any">Any</span></span><span class="p">],</span> <span class="n">batch_idx</span><span class="p">:</span> <span class="n"><span title="int">int</span></span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n"><span title="torch.Tensor">Tensor</span></span><span class="p">:</span>
 </code></pre></div>
@@ -5250,7 +5250,7 @@ bindings; custom objectives receive the full batch and model-output mappings.</p
 <a href="#benchrep.architecture.models.composite.CompositeModel.validation_step" class="headerlink" title="Permanent link">&para;</a></h4>
   <div class="br-api-location">
     <span>Defined in <code>benchrep.architecture.models.composite</code></span>
-      <a class="br-api-source" href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/architecture/models/composite.py#L238">Source</a>
+      <a class="br-api-source" href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/architecture/models/composite.py#L239">Source</a>
   </div>
 <div class="doc-signature highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">validation_step</span><span class="p">(</span><span class="n">batch</span><span class="p">:</span> <span class="n"><span title="collections.abc.Mapping">Mapping</span></span><span class="p">[</span><span class="n"><span title="str">str</span></span><span class="p">,</span> <span class="n"><span title="typing.Any">Any</span></span><span class="p">],</span> <span class="n">batch_idx</span><span class="p">:</span> <span class="n"><span title="int">int</span></span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n"><span title="torch.Tensor">Tensor</span></span><span class="p">:</span>
 </code></pre></div>
@@ -5277,7 +5277,7 @@ bindings; custom objectives receive the full batch and model-output mappings.</p
 <a href="#benchrep.architecture.models.composite.CompositeModel.test_step" class="headerlink" title="Permanent link">&para;</a></h4>
   <div class="br-api-location">
     <span>Defined in <code>benchrep.architecture.models.composite</code></span>
-      <a class="br-api-source" href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/architecture/models/composite.py#L253">Source</a>
+      <a class="br-api-source" href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/architecture/models/composite.py#L254">Source</a>
   </div>
 <div class="doc-signature highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">test_step</span><span class="p">(</span><span class="n">batch</span><span class="p">:</span> <span class="n"><span title="collections.abc.Mapping">Mapping</span></span><span class="p">[</span><span class="n"><span title="str">str</span></span><span class="p">,</span> <span class="n"><span title="typing.Any">Any</span></span><span class="p">],</span> <span class="n">batch_idx</span><span class="p">:</span> <span class="n"><span title="int">int</span></span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n"><span title="torch.Tensor">Tensor</span></span><span class="p">:</span>
 </code></pre></div>
@@ -5304,7 +5304,7 @@ bindings; custom objectives receive the full batch and model-output mappings.</p
 <a href="#benchrep.architecture.models.composite.CompositeModel.predict_step" class="headerlink" title="Permanent link">&para;</a></h4>
   <div class="br-api-location">
     <span>Defined in <code>benchrep.architecture.models.composite</code></span>
-      <a class="br-api-source" href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/architecture/models/composite.py#L268">Source</a>
+      <a class="br-api-source" href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/architecture/models/composite.py#L269">Source</a>
   </div>
 <div class="doc-signature highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">predict_step</span><span class="p">(</span>
     <span class="n">batch</span><span class="p">:</span> <span class="n"><span title="collections.abc.Mapping">Mapping</span></span><span class="p">[</span><span class="n"><span title="str">str</span></span><span class="p">,</span> <span class="n"><span title="typing.Any">Any</span></span><span class="p">],</span> <span class="n">batch_idx</span><span class="p">:</span> <span class="n"><span title="int">int</span></span>
@@ -5333,7 +5333,7 @@ bindings; custom objectives receive the full batch and model-output mappings.</p
 <a href="#benchrep.architecture.models.composite.CompositeModel.configure_optimizers" class="headerlink" title="Permanent link">&para;</a></h4>
   <div class="br-api-location">
     <span>Defined in <code>benchrep.architecture.models.composite</code></span>
-      <a class="br-api-source" href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/architecture/models/composite.py#L297">Source</a>
+      <a class="br-api-source" href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/architecture/models/composite.py#L289">Source</a>
   </div>
 <div class="doc-signature highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">configure_optimizers</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n"><span title="torch.optim.Optimizer">Optimizer</span></span> <span class="o">|</span> <span class="n"><span title="dict">dict</span></span><span class="p">[</span><span class="n"><span title="str">str</span></span><span class="p">,</span> <span class="n"><span title="typing.Any">Any</span></span><span class="p">]</span><span class="p">:</span>
 </code></pre></div>

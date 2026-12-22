@@ -3497,7 +3497,7 @@
 </tr>
 </tbody>
 </table>
-<p>The consuming model determines both the batch structure and its required fields. Canonical models expect <code>x</code>; composite models use declared input names and roles; YOYO models consume whichever batch format their implementation expects. A <a href="../workflows/overrides/#supply-an-implementation">datamodule override</a> can replace this data preparation and loading machinery while still supplying batches that satisfy the model's contract.</p>
+<p>The model family determines <a href="datasets/#fields-have-different-roles">how the model uses the fields in a batch</a>. The built-in AE and VAE read images from <code>x</code>, Composite uses the fields you declare, and YOYO leaves the batch format to your implementation. A <a href="../workflows/overrides/#supply-an-implementation">datamodule override</a> can replace this data preparation and loading machinery while still supplying batches that satisfy the model's contract.</p>
 <p>The sequence below shows how these layers turn your configuration into batches for training.</p>
 <div class="admonition abstract">
 <p class="admonition-title">From configuration to batches</p>
@@ -3541,7 +3541,7 @@
 </div>
 <p>Explore each layer in more detail:</p>
 <ul>
-<li><strong><a href="datasets/">Datasets and sample structure</a>:</strong> dataset selection, sample fields, batching, and the distinction between model inputs and metadata.</li>
+<li><strong><a href="datasets/">Datasets and sample structure</a>:</strong> dataset selection, sample dictionaries, batching, and field validation.</li>
 <li><strong><a href="transforms/">Transform pipelines</a>:</strong> field routing, execution order, split-specific steps, and prediction inheritance.</li>
 <li><strong><a href="datamodules/">Splits and dataloaders</a>:</strong> validation partitioning, loading settings, and when to supply a datamodule yourself.</li>
 </ul>

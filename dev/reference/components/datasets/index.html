@@ -4286,7 +4286,7 @@
 
 
 <h1 id="built-in-datasets">Built-in datasets<a class="headerlink" href="#built-in-datasets" title="Permanent link">&para;</a></h1>
-<p>Each dataset returns a sample dictionary containing <code>x</code>, <code>label</code> and <code>sample_id</code>. The biological datasets also return <code>metadata</code>. Shapes below describe the image tensor before configured transforms.</p>
+<p>Each dataset returns a sample dictionary containing <code>x</code>, <code>label</code>, and <code>sample_id</code>. The biological datasets also return <code>metadata</code>. Shapes below describe the image tensor before configured transforms.</p>
 <p>Import these classes from <code>benchrep.architecture.data</code>. Their implementations live in <a href="https://github.com/uhlmanngroup/BenchRep/tree/main/src/benchrep/architecture/data/builtins"><code>architecture/data/builtins/</code></a>.</p>
 <p>For custom datasets and field-routed transforms, see <a href="../../interfaces/#datasets-and-transforms">Extension interfaces</a>. The <a href="../../schemas/shared/#datasets">dataset schemas</a> describe their YAML configuration.</p>
 
@@ -4454,17 +4454,40 @@ are applied separately. The STL-10 unlabeled split uses label -1.</p>
 <a href="#benchrep.architecture.data.builtins.torchvision.MNISTDataset.validate_sample" class="headerlink" title="Permanent link">&para;</a></h3>
   <div class="br-api-location">
     <span>Defined in <code>benchrep.architecture.data.datasets</code></span>
-      <a class="br-api-source" href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/architecture/data/datasets.py#L53">Source</a>
+      <a class="br-api-source" href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/architecture/data/datasets.py#L101">Source</a>
   </div>
 <div class="doc-signature highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">validate_sample</span><span class="p">(</span><span class="n">sample</span><span class="p">:</span> <span class="n"><span title="dict">dict</span></span><span class="p">[</span><span class="n"><span title="str">str</span></span><span class="p">,</span> <span class="n"><span title="typing.Any">Any</span></span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n"><span title="dict">dict</span></span><span class="p">[</span><span class="n"><span title="str">str</span></span><span class="p">,</span> <span class="n"><span title="typing.Any">Any</span></span><span class="p">]</span><span class="p">:</span>
 </code></pre></div>
 
     <div class="doc doc-contents ">
 
-        <p>Check the sample container and return the same dictionary unchanged.</p>
-<p>Raises <code>TypeError</code> if the sample is not a dictionary. This check
-leaves keys, tensor shapes, dtypes and model-specific requirements
-to the dataset and its consumers.</p>
+        <p>Validate the sample structure and return the original dictionary.</p>
+<p>Checks that the sample is a dictionary and validates its optional
+<code>"metadata"</code> mapping using <code>validate_sample_metadata()</code>.</p>
+<p>Required fields, tensor shapes, dtypes, and other model-specific
+requirements are left to the dataset and its consumers.</p>
+<p>Subclasses must explicitly call this method to validate samples
+during retrieval.</p>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+              <code><span title="TypeError">TypeError</span></code>
+            –
+          <div class="doc-md-description">
+            <p>If the sample is not a dictionary or its metadata has an
+invalid structure.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+              <code><span title="ValueError">ValueError</span></code>
+            –
+          <div class="doc-md-description">
+            <p>If a metadata key also exists at the top level.</p>
+          </div>
+        </li>
+    </ul>
 
 
     </div>
@@ -4643,17 +4666,40 @@ are applied separately. The STL-10 unlabeled split uses label -1.</p>
 <a href="#benchrep.architecture.data.builtins.torchvision.CIFAR10Dataset.validate_sample" class="headerlink" title="Permanent link">&para;</a></h3>
   <div class="br-api-location">
     <span>Defined in <code>benchrep.architecture.data.datasets</code></span>
-      <a class="br-api-source" href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/architecture/data/datasets.py#L53">Source</a>
+      <a class="br-api-source" href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/architecture/data/datasets.py#L101">Source</a>
   </div>
 <div class="doc-signature highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">validate_sample</span><span class="p">(</span><span class="n">sample</span><span class="p">:</span> <span class="n"><span title="dict">dict</span></span><span class="p">[</span><span class="n"><span title="str">str</span></span><span class="p">,</span> <span class="n"><span title="typing.Any">Any</span></span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n"><span title="dict">dict</span></span><span class="p">[</span><span class="n"><span title="str">str</span></span><span class="p">,</span> <span class="n"><span title="typing.Any">Any</span></span><span class="p">]</span><span class="p">:</span>
 </code></pre></div>
 
     <div class="doc doc-contents ">
 
-        <p>Check the sample container and return the same dictionary unchanged.</p>
-<p>Raises <code>TypeError</code> if the sample is not a dictionary. This check
-leaves keys, tensor shapes, dtypes and model-specific requirements
-to the dataset and its consumers.</p>
+        <p>Validate the sample structure and return the original dictionary.</p>
+<p>Checks that the sample is a dictionary and validates its optional
+<code>"metadata"</code> mapping using <code>validate_sample_metadata()</code>.</p>
+<p>Required fields, tensor shapes, dtypes, and other model-specific
+requirements are left to the dataset and its consumers.</p>
+<p>Subclasses must explicitly call this method to validate samples
+during retrieval.</p>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+              <code><span title="TypeError">TypeError</span></code>
+            –
+          <div class="doc-md-description">
+            <p>If the sample is not a dictionary or its metadata has an
+invalid structure.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+              <code><span title="ValueError">ValueError</span></code>
+            –
+          <div class="doc-md-description">
+            <p>If a metadata key also exists at the top level.</p>
+          </div>
+        </li>
+    </ul>
 
 
     </div>
@@ -4838,17 +4884,40 @@ are applied separately. The STL-10 unlabeled split uses label -1.</p>
 <a href="#benchrep.architecture.data.builtins.torchvision.STL10Dataset.validate_sample" class="headerlink" title="Permanent link">&para;</a></h3>
   <div class="br-api-location">
     <span>Defined in <code>benchrep.architecture.data.datasets</code></span>
-      <a class="br-api-source" href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/architecture/data/datasets.py#L53">Source</a>
+      <a class="br-api-source" href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/architecture/data/datasets.py#L101">Source</a>
   </div>
 <div class="doc-signature highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">validate_sample</span><span class="p">(</span><span class="n">sample</span><span class="p">:</span> <span class="n"><span title="dict">dict</span></span><span class="p">[</span><span class="n"><span title="str">str</span></span><span class="p">,</span> <span class="n"><span title="typing.Any">Any</span></span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n"><span title="dict">dict</span></span><span class="p">[</span><span class="n"><span title="str">str</span></span><span class="p">,</span> <span class="n"><span title="typing.Any">Any</span></span><span class="p">]</span><span class="p">:</span>
 </code></pre></div>
 
     <div class="doc doc-contents ">
 
-        <p>Check the sample container and return the same dictionary unchanged.</p>
-<p>Raises <code>TypeError</code> if the sample is not a dictionary. This check
-leaves keys, tensor shapes, dtypes and model-specific requirements
-to the dataset and its consumers.</p>
+        <p>Validate the sample structure and return the original dictionary.</p>
+<p>Checks that the sample is a dictionary and validates its optional
+<code>"metadata"</code> mapping using <code>validate_sample_metadata()</code>.</p>
+<p>Required fields, tensor shapes, dtypes, and other model-specific
+requirements are left to the dataset and its consumers.</p>
+<p>Subclasses must explicitly call this method to validate samples
+during retrieval.</p>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+              <code><span title="TypeError">TypeError</span></code>
+            –
+          <div class="doc-md-description">
+            <p>If the sample is not a dictionary or its metadata has an
+invalid structure.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+              <code><span title="ValueError">ValueError</span></code>
+            –
+          <div class="doc-md-description">
+            <p>If a metadata key also exists at the top level.</p>
+          </div>
+        </li>
+    </ul>
 
 
     </div>
@@ -5004,7 +5073,7 @@ and cross-validation folds. The source masks can overlap. Two masks
 the largest connected component.</p>
 <p><a href="https://bbbc.broadinstitute.org/BBBC010">BBBC010</a> is available under
 <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0</a>.
-See <a href="https://doi.org/10.1021/cb900084y">Moy et al. (2009)</a>.</p>
+See <a href="https://doi.org/10.1021/cb900084v">Moy et al. (2009)</a>.</p>
 </details>
 
 
@@ -5084,17 +5153,40 @@ See <a href="https://doi.org/10.1021/cb900084y">Moy et al. (2009)</a>.</p>
 <a href="#benchrep.architecture.data.builtins.bbbc010.BBBC010Dataset.validate_sample" class="headerlink" title="Permanent link">&para;</a></h3>
   <div class="br-api-location">
     <span>Defined in <code>benchrep.architecture.data.datasets</code></span>
-      <a class="br-api-source" href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/architecture/data/datasets.py#L53">Source</a>
+      <a class="br-api-source" href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/architecture/data/datasets.py#L101">Source</a>
   </div>
 <div class="doc-signature highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">validate_sample</span><span class="p">(</span><span class="n">sample</span><span class="p">:</span> <span class="n"><span title="dict">dict</span></span><span class="p">[</span><span class="n"><span title="str">str</span></span><span class="p">,</span> <span class="n"><span title="typing.Any">Any</span></span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n"><span title="dict">dict</span></span><span class="p">[</span><span class="n"><span title="str">str</span></span><span class="p">,</span> <span class="n"><span title="typing.Any">Any</span></span><span class="p">]</span><span class="p">:</span>
 </code></pre></div>
 
     <div class="doc doc-contents ">
 
-        <p>Check the sample container and return the same dictionary unchanged.</p>
-<p>Raises <code>TypeError</code> if the sample is not a dictionary. This check
-leaves keys, tensor shapes, dtypes and model-specific requirements
-to the dataset and its consumers.</p>
+        <p>Validate the sample structure and return the original dictionary.</p>
+<p>Checks that the sample is a dictionary and validates its optional
+<code>"metadata"</code> mapping using <code>validate_sample_metadata()</code>.</p>
+<p>Required fields, tensor shapes, dtypes, and other model-specific
+requirements are left to the dataset and its consumers.</p>
+<p>Subclasses must explicitly call this method to validate samples
+during retrieval.</p>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+              <code><span title="TypeError">TypeError</span></code>
+            –
+          <div class="doc-md-description">
+            <p>If the sample is not a dictionary or its metadata has an
+invalid structure.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+              <code><span title="ValueError">ValueError</span></code>
+            –
+          <div class="doc-md-description">
+            <p>If a metadata key also exists at the top level.</p>
+          </div>
+        </li>
+    </ul>
 
 
     </div>
@@ -5354,17 +5446,40 @@ See <a href="https://doi.org/10.7554/eLife.24060">Rohban et al. (2017)</a>.</p>
 <a href="#benchrep.architecture.data.builtins.bbbc037.BBBC037Dataset.validate_sample" class="headerlink" title="Permanent link">&para;</a></h3>
   <div class="br-api-location">
     <span>Defined in <code>benchrep.architecture.data.datasets</code></span>
-      <a class="br-api-source" href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/architecture/data/datasets.py#L53">Source</a>
+      <a class="br-api-source" href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/architecture/data/datasets.py#L101">Source</a>
   </div>
 <div class="doc-signature highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">validate_sample</span><span class="p">(</span><span class="n">sample</span><span class="p">:</span> <span class="n"><span title="dict">dict</span></span><span class="p">[</span><span class="n"><span title="str">str</span></span><span class="p">,</span> <span class="n"><span title="typing.Any">Any</span></span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n"><span title="dict">dict</span></span><span class="p">[</span><span class="n"><span title="str">str</span></span><span class="p">,</span> <span class="n"><span title="typing.Any">Any</span></span><span class="p">]</span><span class="p">:</span>
 </code></pre></div>
 
     <div class="doc doc-contents ">
 
-        <p>Check the sample container and return the same dictionary unchanged.</p>
-<p>Raises <code>TypeError</code> if the sample is not a dictionary. This check
-leaves keys, tensor shapes, dtypes and model-specific requirements
-to the dataset and its consumers.</p>
+        <p>Validate the sample structure and return the original dictionary.</p>
+<p>Checks that the sample is a dictionary and validates its optional
+<code>"metadata"</code> mapping using <code>validate_sample_metadata()</code>.</p>
+<p>Required fields, tensor shapes, dtypes, and other model-specific
+requirements are left to the dataset and its consumers.</p>
+<p>Subclasses must explicitly call this method to validate samples
+during retrieval.</p>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+              <code><span title="TypeError">TypeError</span></code>
+            –
+          <div class="doc-md-description">
+            <p>If the sample is not a dictionary or its metadata has an
+invalid structure.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+              <code><span title="ValueError">ValueError</span></code>
+            –
+          <div class="doc-md-description">
+            <p>If a metadata key also exists at the top level.</p>
+          </div>
+        </li>
+    </ul>
 
 
     </div>
@@ -5614,17 +5729,40 @@ See <a href="https://doi.org/10.1038/s41467-017-00623-3">Eulenberg et al. (2017)
 <a href="#benchrep.architecture.data.builtins.bbbc048.BBBC048Dataset.validate_sample" class="headerlink" title="Permanent link">&para;</a></h3>
   <div class="br-api-location">
     <span>Defined in <code>benchrep.architecture.data.datasets</code></span>
-      <a class="br-api-source" href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/architecture/data/datasets.py#L53">Source</a>
+      <a class="br-api-source" href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/architecture/data/datasets.py#L101">Source</a>
   </div>
 <div class="doc-signature highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">validate_sample</span><span class="p">(</span><span class="n">sample</span><span class="p">:</span> <span class="n"><span title="dict">dict</span></span><span class="p">[</span><span class="n"><span title="str">str</span></span><span class="p">,</span> <span class="n"><span title="typing.Any">Any</span></span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n"><span title="dict">dict</span></span><span class="p">[</span><span class="n"><span title="str">str</span></span><span class="p">,</span> <span class="n"><span title="typing.Any">Any</span></span><span class="p">]</span><span class="p">:</span>
 </code></pre></div>
 
     <div class="doc doc-contents ">
 
-        <p>Check the sample container and return the same dictionary unchanged.</p>
-<p>Raises <code>TypeError</code> if the sample is not a dictionary. This check
-leaves keys, tensor shapes, dtypes and model-specific requirements
-to the dataset and its consumers.</p>
+        <p>Validate the sample structure and return the original dictionary.</p>
+<p>Checks that the sample is a dictionary and validates its optional
+<code>"metadata"</code> mapping using <code>validate_sample_metadata()</code>.</p>
+<p>Required fields, tensor shapes, dtypes, and other model-specific
+requirements are left to the dataset and its consumers.</p>
+<p>Subclasses must explicitly call this method to validate samples
+during retrieval.</p>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+              <code><span title="TypeError">TypeError</span></code>
+            –
+          <div class="doc-md-description">
+            <p>If the sample is not a dictionary or its metadata has an
+invalid structure.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+              <code><span title="ValueError">ValueError</span></code>
+            –
+          <div class="doc-md-description">
+            <p>If a metadata key also exists at the top level.</p>
+          </div>
+        </li>
+    </ul>
 
 
     </div>
@@ -5875,17 +6013,40 @@ See <a href="https://doi.org/10.1002/cyto.a.24274">Woloshuk et al. (2020)</a>.</
 <a href="#benchrep.architecture.data.builtins.bbbc051.BBBC051Dataset.validate_sample" class="headerlink" title="Permanent link">&para;</a></h3>
   <div class="br-api-location">
     <span>Defined in <code>benchrep.architecture.data.datasets</code></span>
-      <a class="br-api-source" href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/architecture/data/datasets.py#L53">Source</a>
+      <a class="br-api-source" href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/architecture/data/datasets.py#L101">Source</a>
   </div>
 <div class="doc-signature highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">validate_sample</span><span class="p">(</span><span class="n">sample</span><span class="p">:</span> <span class="n"><span title="dict">dict</span></span><span class="p">[</span><span class="n"><span title="str">str</span></span><span class="p">,</span> <span class="n"><span title="typing.Any">Any</span></span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n"><span title="dict">dict</span></span><span class="p">[</span><span class="n"><span title="str">str</span></span><span class="p">,</span> <span class="n"><span title="typing.Any">Any</span></span><span class="p">]</span><span class="p">:</span>
 </code></pre></div>
 
     <div class="doc doc-contents ">
 
-        <p>Check the sample container and return the same dictionary unchanged.</p>
-<p>Raises <code>TypeError</code> if the sample is not a dictionary. This check
-leaves keys, tensor shapes, dtypes and model-specific requirements
-to the dataset and its consumers.</p>
+        <p>Validate the sample structure and return the original dictionary.</p>
+<p>Checks that the sample is a dictionary and validates its optional
+<code>"metadata"</code> mapping using <code>validate_sample_metadata()</code>.</p>
+<p>Required fields, tensor shapes, dtypes, and other model-specific
+requirements are left to the dataset and its consumers.</p>
+<p>Subclasses must explicitly call this method to validate samples
+during retrieval.</p>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+              <code><span title="TypeError">TypeError</span></code>
+            –
+          <div class="doc-md-description">
+            <p>If the sample is not a dictionary or its metadata has an
+invalid structure.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+              <code><span title="ValueError">ValueError</span></code>
+            –
+          <div class="doc-md-description">
+            <p>If a metadata key also exists at the top level.</p>
+          </div>
+        </li>
+    </ul>
 
 
     </div>
@@ -6116,17 +6277,40 @@ See <a href="https://doi.org/10.1126/science.abi6983">Cho et al. (2022)</a>.</p>
 <a href="#benchrep.architecture.data.builtins.opencell.OpenCellDataset.validate_sample" class="headerlink" title="Permanent link">&para;</a></h3>
   <div class="br-api-location">
     <span>Defined in <code>benchrep.architecture.data.datasets</code></span>
-      <a class="br-api-source" href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/architecture/data/datasets.py#L53">Source</a>
+      <a class="br-api-source" href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/architecture/data/datasets.py#L101">Source</a>
   </div>
 <div class="doc-signature highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">validate_sample</span><span class="p">(</span><span class="n">sample</span><span class="p">:</span> <span class="n"><span title="dict">dict</span></span><span class="p">[</span><span class="n"><span title="str">str</span></span><span class="p">,</span> <span class="n"><span title="typing.Any">Any</span></span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n"><span title="dict">dict</span></span><span class="p">[</span><span class="n"><span title="str">str</span></span><span class="p">,</span> <span class="n"><span title="typing.Any">Any</span></span><span class="p">]</span><span class="p">:</span>
 </code></pre></div>
 
     <div class="doc doc-contents ">
 
-        <p>Check the sample container and return the same dictionary unchanged.</p>
-<p>Raises <code>TypeError</code> if the sample is not a dictionary. This check
-leaves keys, tensor shapes, dtypes and model-specific requirements
-to the dataset and its consumers.</p>
+        <p>Validate the sample structure and return the original dictionary.</p>
+<p>Checks that the sample is a dictionary and validates its optional
+<code>"metadata"</code> mapping using <code>validate_sample_metadata()</code>.</p>
+<p>Required fields, tensor shapes, dtypes, and other model-specific
+requirements are left to the dataset and its consumers.</p>
+<p>Subclasses must explicitly call this method to validate samples
+during retrieval.</p>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+              <code><span title="TypeError">TypeError</span></code>
+            –
+          <div class="doc-md-description">
+            <p>If the sample is not a dictionary or its metadata has an
+invalid structure.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+              <code><span title="ValueError">ValueError</span></code>
+            –
+          <div class="doc-md-description">
+            <p>If a metadata key also exists at the top level.</p>
+          </div>
+        </li>
+    </ul>
 
 
     </div>

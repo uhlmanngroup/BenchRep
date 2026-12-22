@@ -4,8 +4,8 @@
     "title": "dev",
     "aliases": [],
     "properties": {
-      "benchrep_version": "0.1.0.dev1",
-      "commit": "35d19ea946085a63f7315f53278aeb01ba04f72d"
+      "benchrep_version": "1.0.0a1",
+      "commit": "b413f8c8d2ca395681a8ad8113e5a971386fba64"
     }
   }
 ]

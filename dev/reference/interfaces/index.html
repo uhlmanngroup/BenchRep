@@ -5372,7 +5372,7 @@
 <a href="#benchrep.architecture.data.datasets.BaseDataset" class="headerlink" title="Permanent link">&para;</a></h3>
   <div class="br-api-location">
     <span>Defined in <code>benchrep.architecture.data.datasets</code></span>
-      <a class="br-api-source" href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/architecture/data/datasets.py#L15">Source</a>
+      <a class="br-api-source" href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/architecture/data/datasets.py#L54">Source</a>
   </div>
   
 
@@ -5386,13 +5386,20 @@
 
         <p>Base interface for BenchRep-compatible datasets.</p>
 <p>Subclasses follow the standard PyTorch Dataset API and implement
-<code>__len__</code> and <code>__getitem__</code>. Each sample must be a dictionary mapping field
-names to values.</p>
-<p>Required fields are determined by the consuming model family. Canonical
-autoencoders and VAEs require a tensor under <code>"x"</code>. Composite models require
-the tensor fields declared under <code>composite_model_declarations.expects</code>.
-Samples may additionally contain labels, identifiers, metadata, paths,
-coordinates, or other workflow-specific values.</p>
+<code>__len__</code> and <code>__getitem__</code>. Each sample must be a dictionary
+mapping field names to values.</p>
+<p>Required fields and their interpretation depend on the consuming
+model family. Built-in autoencoders and VAEs require an image tensor
+under <code>"x"</code> and support additional annotations for prediction export.
+Composite models consume fields declared under <code>expects</code> and
+<code>batch_metadata</code>. YOYO models define their own batch requirements.</p>
+<p>The optional <code>"metadata"</code> field is reserved for a flat mapping of
+additional sample annotations. Its keys must be strings distinct from
+all top-level sample keys. Composite models can retrieve non-image
+inputs and prediction annotations from either location. Image inputs
+and transform pipeline fields must remain at the top level.</p>
+<p>Call <code>self.validate_sample(sample)</code> before returning each sample
+from <code>__getitem__</code> to validate its structure.</p>
 
 
 <details class="note" open>
@@ -5440,7 +5447,7 @@ with missing annotations.</p>
 <a href="#benchrep.architecture.data.datasets.BaseDataset.__len__" class="headerlink" title="Permanent link">&para;</a></h4>
   <div class="br-api-location">
     <span>Defined in <code>benchrep.architecture.data.datasets</code></span>
-      <a class="br-api-source" href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/architecture/data/datasets.py#L43">Source</a>
+      <a class="br-api-source" href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/architecture/data/datasets.py#L91">Source</a>
   </div>
 <div class="doc-signature highlight"><pre><span></span><code><span class="nf">def</span><span class="w"> </span><span class="fm">__len__</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n"><span title="int">int</span></span><span class="p">:</span>
 </code></pre></div>
@@ -5465,7 +5472,7 @@ with missing annotations.</p>
 <a href="#benchrep.architecture.data.datasets.BaseDataset.__getitem__" class="headerlink" title="Permanent link">&para;</a></h4>
   <div class="br-api-location">
     <span>Defined in <code>benchrep.architecture.data.datasets</code></span>
-      <a class="br-api-source" href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/architecture/data/datasets.py#L48">Source</a>
+      <a class="br-api-source" href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/architecture/data/datasets.py#L96">Source</a>
   </div>
 <div class="doc-signature highlight"><pre><span></span><code><span class="nf">def</span><span class="w"> </span><span class="fm">__getitem__</span><span class="p">(</span><span class="n">index</span><span class="p">:</span> <span class="n"><span title="int">int</span></span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n"><span title="dict">dict</span></span><span class="p">[</span><span class="n"><span title="str">str</span></span><span class="p">,</span> <span class="n"><span title="typing.Any">Any</span></span><span class="p">]</span><span class="p">:</span>
 </code></pre></div>
@@ -5490,17 +5497,40 @@ with missing annotations.</p>
 <a href="#benchrep.architecture.data.datasets.BaseDataset.validate_sample" class="headerlink" title="Permanent link">&para;</a></h4>
   <div class="br-api-location">
     <span>Defined in <code>benchrep.architecture.data.datasets</code></span>
-      <a class="br-api-source" href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/architecture/data/datasets.py#L53">Source</a>
+      <a class="br-api-source" href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/architecture/data/datasets.py#L101">Source</a>
   </div>
 <div class="doc-signature highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">validate_sample</span><span class="p">(</span><span class="n">sample</span><span class="p">:</span> <span class="n"><span title="dict">dict</span></span><span class="p">[</span><span class="n"><span title="str">str</span></span><span class="p">,</span> <span class="n"><span title="typing.Any">Any</span></span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n"><span title="dict">dict</span></span><span class="p">[</span><span class="n"><span title="str">str</span></span><span class="p">,</span> <span class="n"><span title="typing.Any">Any</span></span><span class="p">]</span><span class="p">:</span>
 </code></pre></div>
 
     <div class="doc doc-contents ">
 
-        <p>Check the sample container and return the same dictionary unchanged.</p>
-<p>Raises <code>TypeError</code> if the sample is not a dictionary. This check
-leaves keys, tensor shapes, dtypes and model-specific requirements
-to the dataset and its consumers.</p>
+        <p>Validate the sample structure and return the original dictionary.</p>
+<p>Checks that the sample is a dictionary and validates its optional
+<code>"metadata"</code> mapping using <code>validate_sample_metadata()</code>.</p>
+<p>Required fields, tensor shapes, dtypes, and other model-specific
+requirements are left to the dataset and its consumers.</p>
+<p>Subclasses must explicitly call this method to validate samples
+during retrieval.</p>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+              <code><span title="TypeError">TypeError</span></code>
+            –
+          <div class="doc-md-description">
+            <p>If the sample is not a dictionary or its metadata has an
+invalid structure.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+              <code><span title="ValueError">ValueError</span></code>
+            –
+          <div class="doc-md-description">
+            <p>If a metadata key also exists at the top level.</p>
+          </div>
+        </li>
+    </ul>
 
 
     </div>
@@ -5698,7 +5728,7 @@ input lookup, cloning, validation, and output assignment.</p>
 <a href="#benchrep.architecture.data.datasets.TransformedDataset" class="headerlink" title="Permanent link">&para;</a></h3>
   <div class="br-api-location">
     <span>Defined in <code>benchrep.architecture.data.datasets</code></span>
-      <a class="br-api-source" href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/architecture/data/datasets.py#L71">Source</a>
+      <a class="br-api-source" href="https://github.com/uhlmanngroup/BenchRep/blob/main/src/benchrep/architecture/data/datasets.py#L133">Source</a>
   </div>
   <div class="doc-signature highlight"><pre><span></span><code><span class="nf">TransformedDataset</span><span class="p">(</span>
     <span class="n">dataset</span><span class="p">:</span> <span class="n"><span title="torch.utils.data.Dataset">Dataset</span></span><span class="p">[</span><span class="n"><span title="dict">dict</span></span><span class="p">[</span><span class="n"><span title="str">str</span></span><span class="p">,</span> <span class="n"><span title="typing.Any">Any</span></span><span class="p">]],</span>

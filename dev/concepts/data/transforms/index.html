@@ -3662,6 +3662,7 @@
 
     function" href="../../../reference/registries/#benchrep.inspect_registry"><code>inspect_registry("transform", "to_dtype")</code></a>. See <a href="../../extensibility/registration/">Registering components</a> for details.</p>
 <h2 id="route-fields-through-pipelines">Route fields through pipelines<a class="headerlink" href="#route-fields-through-pipelines" title="Permanent link">&para;</a></h2>
+<p>Before batching, pipelines read and write only <strong>top-level fields in the sample dictionary</strong>. They never look inside <code>metadata</code>. After batching, <a href="../../models/composite/#how-composite-reads-a-batch">Composite models</a> can read non-image fields such as class labels from <code>metadata</code>.</p>
 <p>Canonical AE/VAE workflows use the fixed route <code>x</code> to <code>x</code>. Omit both <code>input</code> and <code>output</code>, as above, or explicitly set both to <code>x</code>.</p>
 <p>Composite workflows can route between fields whose <a href="../../models/composite/">declared roles</a> are image-valued under <code>composite_model_declarations.expects</code>. If exactly 1 input has the role <code>sample_image</code>, an omitted pipeline input resolves to that field. Otherwise, specify <code>input</code>. An omitted <code>output</code> uses the effective input name.</p>
 <p>For a composite model declaring <code>image</code> and <code>augmented_image</code> as image-valued inputs, a pipeline could create the second view:</p>
@@ -3674,7 +3675,7 @@
 <span class="w">          </span><span class="nt">degrees</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">10</span>
 <span class="w">        </span><span class="nt">apply_to</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">training</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">validation</span><span class="p p-Indicator">]</span>
 </code></pre></div>
-<p>The resolver checks that both route names are declared and image-valued. At runtime, the input field must already exist; the output can create a new field or <strong class="highlight">overwrite an existing one without warning</strong>. Routing does not currently apply to arbitrary scalar targets or metadata fields.</p>
+<p>The resolver checks that both route names are declared and image-valued. At runtime, <code>image</code> must already exist. The pipeline can create <code>augmented_image</code> or <strong class="highlight">overwrite an existing top-level field of that name without warning</strong>. If <code>metadata</code> already contains <code>augmented_image</code>, <a href="../datasets/#where-validation-happens">sample validation</a> rejects the duplicate name.</p>
 <p><strong class="highlight">Pipelines and their steps run in their configured list order against the current sample state, so later pipelines read values written by earlier ones.</strong> When input and output differ, BenchRep clones the input tensor before transforming it, preserving the source field. Other fields remain in the sample dictionary.</p>
 <div class="admonition tip">
 <p class="admonition-title">Creating multiple views</p>

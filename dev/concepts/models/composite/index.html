@@ -1662,6 +1662,17 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
+  <a href="#how-composite-reads-a-batch" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        How Composite reads a batch
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#inputs-images-targets-and-conditions" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -3667,6 +3678,17 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
+  <a href="#how-composite-reads-a-batch" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        How Composite reads a batch
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#inputs-images-targets-and-conditions" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -3933,8 +3955,18 @@
 <p>Unlike canonical construction, <strong>Composite does not infer feature widths or decoder starting shapes</strong> from upstream components. Supply the required constructor dimensions; the example explicitly sets both the encoder's <code>output_dim</code> and decoder's <code>input_dim</code> to <code>32</code>. Structure checks distinguish images from vectors but do not verify numerical dimension compatibility.</p>
 <h2 id="declared-roles">Declared roles<a class="headerlink" href="#declared-roles" title="Permanent link">&para;</a></h2>
 <p>Names such as <code>x</code>, <code>z</code>, or <code>class_logits</code> are yours to choose, but assembly and loss wiring must refer to them by those exact names. Their <strong>roles</strong> must come from BenchRep's predefined set: they describe what the values represent and let BenchRep check or guide their use. A role also determines the expected <a href="../component-contracts/#supported-tensor-structures">tensor structure</a>.</p>
+<h3 id="how-composite-reads-a-batch">How Composite reads a batch<a class="headerlink" href="#how-composite-reads-a-batch" title="Permanent link">&para;</a></h3>
+<p>The optional <code>metadata</code> field in the <a href="../../data/datasets/#a-sample-becomes-a-batch">sample dictionary</a> and the <code>batch_metadata</code> section of the training config serve different purposes. The former determines where fields are stored, while the latter determines which fields to retain as prediction annotations.</p>
+<p>Composite lets you use fields from either the top level of the sample dictionary or its <code>metadata</code> mapping for different purposes:</p>
+<ul>
+<li>Declare a field under <code>expects</code> to make it available to components and ordinary losses. After batching, its value must be a tensor.</li>
+<li>Declare a field under <code>batch_metadata</code> to retain it as an identifier or annotation for <a href="../../prediction/exports/#observation-annotations">prediction export</a>.</li>
+</ul>
+<p>For example, a cell type label stored in <code>metadata</code> can serve as a classification target or simply accompany the exported embeddings.</p>
+<p><strong>Declare each field by name.</strong> Use <code>label</code> whether the value is in <code>batch["label"]</code> or <code>batch["metadata"]["label"]</code>. The name <code>metadata</code> itself is reserved for the optional flat mapping and cannot appear under <code>expects</code> or <code>batch_metadata</code>. Its keys must be strings distinct from every top-level key, even for fields you leave undeclared.</p>
+<p><strong>Image inputs must be top-level fields.</strong> <a href="../../data/transforms/#route-fields-through-pipelines">Transform pipelines</a> can create these fields before batching. All declared inputs and annotations must be present in the resulting batch during training, validation, and prediction.</p>
 <h3 id="inputs-images-targets-and-conditions">Inputs: images, targets, and conditions<a class="headerlink" href="#inputs-images-targets-and-conditions" title="Permanent link">&para;</a></h3>
-<p>All fields declared under <code>expects</code> must be available in the batch after <a href="../../data/transforms/">transforms</a>. A field can be consumed by an architecture component, a loss, or both.</p>
+<p>Choose a role for each field under <code>expects</code> according to how the model or loss will use it.</p>
 <table>
 <thead>
 <tr>
@@ -4048,7 +4080,7 @@
 </tr>
 </tbody>
 </table>
-<p>Declared metadata fields are required during training, validation, and prediction, but cannot feed ordinary components or losses. A classification target belongs in <code>expects</code>; a label used only to annotate predictions belongs in <code>batch_metadata</code>. Custom objectives receive the complete batch and can access both.</p>
+<p>For example, use <code>label: group</code> if you only want to annotate predictions with cell types. If you train a classifier, declare <code>label: categorical_prediction_target_scalar</code> under <code>expects</code> and <a href="../losses/#wire-composite-losses">wire it to the loss</a>. Scalar inputs already become AnnData observation columns, so omit <code>label</code> from <code>batch_metadata</code> in this case.</p>
 <h3 id="making-sense-of-declarations">Making sense of declarations<a class="headerlink" href="#making-sense-of-declarations" title="Permanent link">&para;</a></h3>
 <p>Between declarations, roles, component contracts, and assembly wiring, there is a lot to keep track of. The following rules bring together what must be declared, supplied, and connected; and what can be left unused.</p>
 <ol>
@@ -4166,7 +4198,8 @@
     method" href="../../../reference/components/models/#benchrep.architecture.models.composite.CompositeModel.configure_optimizers"><code>configure_optimizers()</code></a> passes <code>self.parameters()</code> to the optimizer factory, including trainable parameters inside custom objectives.</p>
 <p>Assembly steps reference component IDs, so repeated calls share one module's weights; separate IDs create separate instances.</p>
 <h3 id="execute-one-batch">Execute one batch<a class="headerlink" href="#execute-one-batch" title="Permanent link">&para;</a></h3>
-<p>During training, validation, and prediction, <code>_extract_model_inputs_from_batch()</code> requires every declared input and metadata field, but extracts only the <code>expects</code> tensors into <code>model_inputs</code> for the forward executor.</p>
+<p>During training, validation, and prediction, <code>extract_composite_batch_fields()</code> validates <code>metadata</code> and looks up the declared names across both levels of the batch. It collects the <code>expects</code> tensors in a flat <code>model_inputs</code> dictionary and the <code>batch_metadata</code> fields in a separate dictionary for prediction. Only <code>model_inputs</code> goes to <code>forward()</code>. The original batch retains its structure for <a href="../losses/#custom-objectives">custom objectives</a>. Field extraction neither copies nor detaches tensors, preserving the autograd graph.</p>
+<p>For <a href="../../training/inspection/#inspect-model-structure">Torchview</a>, <code>prepare_composite_torchview_input_data()</code> uses the same lookup with <code>inputs_only=True</code>. It takes the first sample from each input tensor and skips the annotation declarations.</p>
 <p><a class="autorefs autorefs-internal" title="forward
 
     method" href="../../../reference/components/models/#benchrep.architecture.models.composite.CompositeModel.forward"><code>CompositeModel.forward()</code></a> validates input tensor structures and batch sizes, initializes an empty <code>model_output</code>, and executes steps in dependency order. Each step gathers keyword arguments from <code>model_inputs</code> and existing <code>model_output</code> entries, then calls the module identified in <code>self.components_by_id</code>.</p>
@@ -4188,7 +4221,7 @@
     method" href="../../../reference/components/models/#benchrep.architecture.models.composite.CompositeModel.validation_step"><code>validation_step()</code></a> call <code>_compute_loss_step()</code>, which runs the forward computation, gathers loss arguments according to each <code>LossSpec</code>, and returns the weighted scalar objective. The reconstruction term above receives <code>model_output["x_hat"]</code> and <code>model_inputs["x"]</code>; custom objectives receive the original batch and complete output dictionary. See <a href="../losses/#implementation">Loss implementation</a> for construction, weighting, and logging.</p>
 <p><strong>BenchRep’s execution plan specifies calls and routing, not PyTorch’s autograd graph.</strong> Routing neither copies nor detaches tensors. Lightning backpropagates the summed loss through connected branches using autograd, accumulating gradients across calls to shared components. Outputs receive a training signal only if they contribute to a loss.</p>
 <h2 id="prediction-behavior">Prediction behavior<a class="headerlink" href="#prediction-behavior" title="Permanent link">&para;</a></h2>
-<p>Prediction reconstructs the composite model from the training run's recorded configuration and checkpoint. Its declared inputs are still required in the batch, even if unused. Export selection chooses which results to save, not which assembly steps to execute.</p>
+<p>Prediction reconstructs the composite model from the training run's recorded configuration and checkpoint. The batch must still supply every declared input and annotation, including targets used only by training losses. The model executes every assembly step regardless of which results you choose to export.</p>
 <p>Prediction configuration can override selected assembly input connections. For example, a composite VAE can reroute its decoder from the sampled latent to the posterior mean:</p>
 <div class="highlight"><pre><span></span><code><span class="nt">inference</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">composite_model_assembly_input_overrides</span><span class="p">:</span>

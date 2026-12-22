@@ -3695,6 +3695,12 @@
 </details>
 <h2 id="anndata-as-the-representation-interface">AnnData as the representation interface<a class="headerlink" href="#anndata-as-the-representation-interface" title="Permanent link">&para;</a></h2>
 <p><strong class="highlight"><code>adata.X</code> is the primary matrix being evaluated.</strong> Rows represent observations and columns represent embedding dimensions or other features. <code>adata.obs</code> holds aligned annotations such as class labels, regression targets, grouping identifiers, and plot colors. The matrix must be two-dimensional, nonempty, real-valued, and finite. See <a href="../../prediction/exports/">Prediction exports</a> for the expected structure.</p>
+<div class="admonition note">
+<p class="admonition-title">Sparse embeddings</p>
+<p>Embedding statistics and predictability probes each convert sparse <code>adata.X</code> to a dense array. Allow enough memory for this conversion, especially since embedding statistics run by default.</p>
+<p>PCA uses ARPACK by default for sparse input. BenchRep <a href="../reductions-clustering/#configure-reductions-and-clusters">limits the number of components</a> automatically. If you set <code>reductions.pca.params.n_components</code> explicitly with ARPACK, choose a value smaller than both the number of observations and the number of features.</p>
+<p>Of the three built-in internal clustering metrics, only silhouette accepts sparse input. Select it with <code>metrics.clustering.internal.selected: [silhouette]</code>.</p>
+</div>
 <p>Most analyses use <code>adata.X</code>; some can instead use a representation from <code>adata.obsm</code>. PCA, KMeans, HDBSCAN, embedding metrics, internal clustering metrics, and predictability probes use <code>X</code>. UMAP, t-SNE, and Leiden can select a different representation through <code>use_rep</code>; that choice affects only their own computation.</p>
 <p>To compare two representations consistently across analyses, provide separate AnnData inputs with each representation in <code>X</code>. <a class="autorefs autorefs-internal" title="package_matrix_as_anndata
 

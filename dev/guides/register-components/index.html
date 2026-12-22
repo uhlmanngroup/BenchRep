@@ -3832,6 +3832,7 @@
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">validate_sample</span><span class="p">(</span><span class="n">sample</span><span class="p">)</span>
 </code></pre></div>
 <p><code>ToImage()</code> converts the image to a tensor and preserves its pixel values. The configured <a href="../../concepts/data/transforms/">transform pipeline</a> converts those values to floating point in <code>[0, 1]</code>.</p>
+<p>The call to <a href="../../concepts/data/datasets/#where-validation-happens"><code>self.validate_sample(sample)</code></a> checks that the sample is a dictionary and validates the optional <code>metadata</code> mapping. <strong class="highlight">Subclassing <code>BaseDataset</code> alone does not run this check.</strong></p>
 <p>Register the dataset class as <code>fashion_mnist</code>, with <code>fashionmnist</code> as an optional alias.</p>
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">benchrep.assembly.registries</span><span class="w"> </span><span class="kn">import</span> <span class="n">DATASETS</span>
 

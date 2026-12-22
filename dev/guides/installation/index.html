@@ -3574,7 +3574,7 @@
 
 
 <h1 id="installation">Installation<a class="headerlink" href="#installation" title="Permanent link">&para;</a></h1>
-<p>BenchRep requires <strong class="highlight">Python 3.12 or newer</strong>. Activate the Python environment where you want to run it. The commands below install from GitHub and require Git.</p>
+<p>BenchRep requires <strong class="highlight">Python 3.12 or newer</strong>. Activate the Python environment where you want to run it. Release versions of this guide use PyPI installation commands. The <code>dev</code> version uses GitHub and requires Git.</p>
 <p><strong>Tested environments.</strong> CI runs CPU tests with Python 3.12–3.14 on Ubuntu (24.04 and 26.04), macOS (15, 26, and 27 via a preview runner), and Windows Server 2025. See the <a href="https://github.com/uhlmanngroup/BenchRep/blob/main/.github/workflows/ci.yml">CI workflow</a> for platform-specific test exclusions.</p>
 <div class="admonition warning">
 <p class="admonition-title">XGBoost on macOS</p>
@@ -3650,13 +3650,13 @@
 </div>
 <p>On Windows, XGBoost requires the Microsoft Visual C++ Redistributable. See the <a href="https://xgboost.readthedocs.io/en/stable/install.html#python">XGBoost installation guide</a>.</p>
 <h2 id="install-for-development">Install for development<a class="headerlink" href="#install-for-development" title="Permanent link">&para;</a></h2>
-<p>If you plan to edit BenchRep itself, clone the repository and install it in editable mode. The <code>dev</code> extra includes <code>full</code>, the test dependencies, and the documentation tools.</p>
+<p>If you plan to edit BenchRep itself, clone the repository and install it in editable mode. The <code>dev</code> extra includes <code>full</code>, the test dependencies, and the documentation tools. On macOS, use the <a href="../../known-issues/#xgboost-on-macos">development install without XGBoost</a>.</p>
 <div class="highlight"><pre><span></span><code>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/uhlmanngroup/BenchRep.git
 <span class="nb">cd</span><span class="w"> </span>BenchRep
 python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>-e<span class="w"> </span><span class="s2">".[dev]"</span>
 </code></pre></div>
 <p>To run the wizard’s automated browser tests, install Chromium with <code>python -m playwright install chromium</code>. On Linux, use <code>python -m playwright install --with-deps chromium</code> if you also need the system libraries. For ordinary wizard use, your regular browser is enough.</p>
-<p>From the repository root, run <code>python -m pytest</code> to run the test suite. Usage-example tests are opt-in via <code>--run-usage-examples</code>. Examples 07, 08A, 08B, and 09 also need the <a href="#optional-dependencies"><code>benchrep-leiden</code> plugin</a>. See the <a href="https://github.com/uhlmanngroup/BenchRep/blob/main/tests/usage/README.md">usage-example test guide</a> for commands and options.</p>
+<p>From the repository root, run <code>python -m pytest</code> for the standard test suite. Run the optional usage examples separately with <code>python -m pytest tests/usage --run-usage-examples</code>. Examples 07, 08A, 08B, and 09 also require the <a href="#optional-dependencies"><code>benchrep-leiden</code> plugin</a>. On macOS, add <code>--usage-skip-xgboost</code> to the usage test command. See the <a href="https://github.com/uhlmanngroup/BenchRep/blob/main/tests/usage/README.md">usage-example test guide</a> for setup and options.</p>
 <h2 id="verify-the-installation">Verify the installation<a class="headerlink" href="#verify-the-installation" title="Permanent link">&para;</a></h2>
 <p>See which encoders BenchRep has ready to use.</p>
 <div class="highlight"><pre><span></span><code>python<span class="w"> </span>-c<span class="w"> </span><span class="s2">"from benchrep import inspect_registry; inspect_registry('encoder')"</span>
