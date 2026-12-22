@@ -3368,8 +3368,9 @@ class TrainingConfig(_TrainingConfigBaseModel):
             "notes": [
                 "At least one input must have role `sample_image`.",
                 "At most one batch-metadata field may have role `index`.",
-                "Declared input and metadata names identify fields expected in "
-                "each dataset sample and collated batch.",
+                "Every declared input and annotation must be present in the "
+                "batch passed to the model. Transform pipelines can create "
+                "image inputs before batching.",
                 "Every declared output must be produced exactly once by the "
                 "assembly graph.",
                 "Ignored and removed from the resolved configuration when an "
