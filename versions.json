@@ -7,5 +7,14 @@
       "benchrep_version": "1.0.0a1",
       "commit": "b6d9cb153e49e06c1ec0f755175df431eff7ad4e"
     }
+  },
+  {
+    "version": "1.0.0a1",
+    "title": "1.0.0a1",
+    "aliases": [],
+    "properties": {
+      "benchrep_version": "1.0.0a1",
+      "commit": "b6d9cb153e49e06c1ec0f755175df431eff7ad4e"
+    }
   }
 ]
